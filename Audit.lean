@@ -1,4 +1,5 @@
 import YuruPhys
+import YuruPhys.Tests.PhysStep
 
 #check YuruPhys.Phi4.twoPoint
 #check YuruPhys.Phi4.twoPointOfIdentities
@@ -19,3 +20,7 @@ import YuruPhys
 #print axioms YuruPhys.QED.wardIncoming
 #print axioms YuruPhys.QED.wardOutgoing
 #print axioms YuruPhys.QED.wrongSign_counterexample
+
+#print axioms YuruPhys.QED.wardIncomingSteps
+#print axioms YuruPhys.QED.wardOutgoingSteps
+#print axioms YuruPhys.Formal.formalIBPStep

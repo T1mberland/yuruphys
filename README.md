@@ -25,6 +25,9 @@ Lean and Mathlib are pinned at v4.36.0. The initial pilot passed CI.
   polarization replacements, using only explicit local physical premises
   and standard linear algebra. The relative-sign error has an algebraic
   counterexample. See CI for the verification status of each revision.
+- [Checked calculation steps](docs/PHYS_STEP.md): use selected local rules
+  and a fixed algebraic basis to verify each step. Premise consistency is
+  not established by this tactic.
 - Follow [the practical-first roadmap](https://github.com/T1mberland/yuruphys/issues/4)
   one issue at a time. Analytic/model existence work is optional.
 
