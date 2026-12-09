@@ -31,6 +31,9 @@ Lean and Mathlib are pinned at v4.36.0. The initial pilot passed CI.
 - [Assumption ledger](docs/LEDGER.md): report actual Lean theorem premises,
   global axioms and limited direct-conflict diagnostics; no general consistency
   guarantee. The first release targets classical physics before further QFT.
+- [Small-angle pendulum](docs/PENDULUM.md): order-aware formal
+  truncation, a separate analytic residual bound, and negative tests
+  for invalid cancellation, substitution and exact sine equality.
 - Follow [the practical-first roadmap](https://github.com/T1mberland/yuruphys/issues/4)
   one issue at a time. Analytic/model existence work is optional.
 
@@ -43,6 +46,7 @@ set -o pipefail
 lake env lean Audit.lean | tee audit.log
 python3 scripts/check_axioms.py < audit.log
 lake env lean YuruPhys/Tests/PhysStep.lean
+lake env lean YuruPhys/Tests/Perturbation.lean
 lake env lean Reports.lean | python3 scripts/physics_report.py --suite production --json-out reports.json
 lake env lean YuruPhys/Tests/Ledger.lean | python3 scripts/physics_report.py --suite regression
 python3 -m unittest discover -s tests -v
