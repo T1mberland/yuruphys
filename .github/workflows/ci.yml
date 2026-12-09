@@ -15,3 +15,5 @@ jobs:
           build: true
       - name: Classical release verification gate
         run: bash scripts/verify_classical.sh
+      - name: Check RC initial-state scope counterexample
+        run: lake env lean experiments/rc-thermal-noise-d10/InitialVariance.lean
