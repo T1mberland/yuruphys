@@ -74,3 +74,4 @@ end ResonatorD11
 #print axioms ResonatorD11.steady_not_startup
 #phys_report ResonatorD11.startup_scope domain "positive damping startup; wrapped scope" source "experiments/resonator-startup-d11/REVIEW.md"
 #phys_report ResonatorD11.startup_scope_explicit domain "positive damping startup; expanded scope" source "experiments/resonator-startup-d11/REVIEW.md"
+#phys_report_unfold ResonatorD11.startup_scope domain "positive damping startup; opt-in unfolded scope" source "experiments/resonator-startup-d11/REVIEW.md"
