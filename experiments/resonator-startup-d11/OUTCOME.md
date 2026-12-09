@@ -1,0 +1,43 @@
+# D11 outcome: startup vs steady state
+
+This is a root candidate plus a separate numerical/analytic check against the
+frozen acceptance criteria. It is not an independent AI solver comparison.
+No Lean or premise report has been run at this stage.
+
+Let \(w=\sqrt{1-\gamma^2}\). The periodic particular solution is
+\(-\cos(t)/(2\gamma)\). The homogeneous transient cancels its nonzero
+initial displacement:
+\[
+q(t)=\frac{-\cos t+e^{-\gamma t}[\cos(wt)+(\gamma/w)\sin(wt)]}{2\gamma}.
+\]
+Differentiating the two summands separately verifies the forced and
+homogeneous equations. At time zero the numerator vanishes and its
+derivative is \(0-\gamma+\gamma=0\).
+
+At \(t=2\pi n\), put \(s=\gamma t\) and \(d=(1-w)t=\gamma s/(1+w)\).
+The reported value is
+\[
+y=1-e^{-s}[\cos d-(\gamma/w)\sin d].
+\]
+Thus \(y=1-e^{-s}+R\), with
+\[
+ |R|\le e^{-s}\{d^2/2+(\gamma/w)|d|\}
+       \le \gamma^2 e^{-s}(s^2/2+2s) \qquad(0<\gamma\le 1/2).
+\]
+The last inequality uses \(w\ge 1/2\) and \(0\le d\le \gamma s\).
+Since \(e^s\ge s^2/2\) and \(e^s\ge s\) for \(s\ge0\), the error
+bound is at most \(3\gamma^2\) **uniformly over all sample indices**.
+This is an accuracy claim for the startup envelope, not for the steady
+value 1.
+
+At fixed \(n\), the normalized readout tends to zero; if the sample
+indices grow with \(2\pi n\gamma\to s_*>0\), the readout tends to
+\(1-e^{-s_*}\). The error relative to the steady amplitude therefore tends
+to 1 or to \(e^{-s_*}\), respectively. Absolute displacement error at the
+sample times is \(|1-y|/(2\gamma)\), not \(|1-y|\).
+
+The script evaluates both predictions and integrates the original ODE
+by RK4 with two step sizes. For \(\gamma=0.001,n=3\), the normalized result
+is approximately 0.018673, not 1; \(n=159\) gives 0.631762. The script
+also tests the explicit envelope bound on all 16 cases. RK4 step refinement
+is a cross-check, not a certified error bound or experimental validation.
