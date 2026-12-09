@@ -84,7 +84,7 @@ theorem residualOfBound (e q qDD c B : ℝ)
         rw [scaled, abs_mul, abs_of_nonneg nonnegative]
       _ ≤ c * (B * |e| ^ 3) := mul_le_mul_of_nonneg_left taylorBound nonnegative
       _ = |e| * (c * B * |e| ^ 2) := by ring
-  exact (mul_le_mul_left₀ (abs_pos.mpr nonzero)).mp bound
+  exact le_of_mul_le_mul_left bound (abs_pos.mpr nonzero)
 
 /-- The sine approximation is available as a proved bound in Mathlib.
 It need not be assumed as a physical axiom. -/
