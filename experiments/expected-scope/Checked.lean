@@ -11,7 +11,7 @@ def Uniform (err : ℝ → ℝ → ℝ) : Prop :=
   ∃ C : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
     ∀ t : ℝ, 0 ≤ t → t ≤ 2 → |err ε t| ≤ C * ε ^ 2
 
-def bad (ε t : ℝ) : ℝ := ε ^ 2 / t
+noncomputable def bad (ε t : ℝ) : ℝ := ε ^ 2 / t
 def good (ε _ : ℝ) : ℝ := ε ^ 2
 
 theorem pointwise_bad : Pointwise bad := by
