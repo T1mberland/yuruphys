@@ -17,7 +17,7 @@ m₂ = 1 − 3g mod g² from normalization and the Schwinger–Dyson recurrence.
 The independent Python oracle checks higher-order coefficients.
 
 This is **not** a constructive QFT or a proof of convergence/asymptotics.
-Lean and Mathlib are pinned at v4.28.0. The initial pilot passed CI.
+Lean and Mathlib are pinned at v4.36.0. The initial pilot passed CI.
 
 ## Practical physics examples
 

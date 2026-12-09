@@ -73,7 +73,7 @@ not a claim about a physical spinor representation.
     lake build
     lake env lean Audit.lean
 
-Mathlib is pinned at v4.28.0, matching Lean. It is added for reusable,
+Mathlib is pinned at v4.36.0, matching Lean. It is added for reusable,
 typed linear algebra and algebra tactics, not for foundational physics.
 The imports are targeted. The Lake manifest is pinned to the upstream
 tag's exact transitive revisions.

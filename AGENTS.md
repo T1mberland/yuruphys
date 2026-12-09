@@ -15,3 +15,6 @@
 - Run `lake build`, the axiom audit and Python reference tests. Report failures
   or unavailable tools explicitly. Extend the audit when adding public results.
 - Keep PRs small and document what is genuinely new versus existing libraries.
+
+- Prefer the latest matching stable Lean/Mathlib release; pin both and all
+  transitive dependencies. Upgrade deliberately in a PR with green CI.
