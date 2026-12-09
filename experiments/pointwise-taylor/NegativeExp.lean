@@ -1,6 +1,8 @@
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import YuruPhys.Examples.DivergentPartition
 
 open Set
 open scoped BigOperators
@@ -45,5 +47,73 @@ theorem taylor_bound (n : ℕ) (z : ℝ) (hz : z ≤ 0) :
         exact (h (by simp)).elim
     rw [hsum, Real.exp_zero, sub_self, abs_zero]
     positivity
+
+end NegativeExponentialRemainder
+
+namespace NegativeExponentialRemainder
+
+open MeasureTheory
+open YuruPhys.Classical.DivergentPartition
+
+theorem quartic_pointwise (n : ℕ) (g x : ℝ) (hg : 0 ≤ g) :
+    |boltzmann g x - finiteWeight (n+1) g x| ≤
+      (g^(n+1) / (4^(n+1) * ((n+1).factorial : ℝ))) *
+        (x^(4*(n+1)) * gaussianWeight x) := by
+  let q : ℝ := g * x^4 / 4
+  have hq : 0 ≤ q := by dsimp [q]; positivity
+  have hG : 0 < gaussianWeight x := Real.exp_pos _
+  have hb : boltzmann g x = gaussianWeight x * Real.exp (-q) := by
+    unfold boltzmann gaussianWeight q
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  have hw : finiteWeight (n+1) g x =
+      gaussianWeight x * ∑ k ∈ Finset.range (n+1), (-q)^k / (k.factorial : ℝ) := by
+    unfold finiteWeight
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro k _
+    have hp : x^(2*(2*k)) = (x^4)^k := by
+      rw [← pow_mul]
+      congr 1
+      omega
+    unfold weightedTerm q
+    rw [hp, neg_pow, div_pow, mul_pow]
+    ring
+  rw [hb, hw, ← mul_sub, abs_mul, abs_of_pos hG]
+  calc
+    _ ≤ gaussianWeight x * (|-q|^(n+1) / ((n+1).factorial : ℝ)) :=
+      mul_le_mul_of_nonneg_left (taylor_bound n (-q) (neg_nonpos.mpr hq)) hG.le
+    _ = _ := by
+      rw [abs_neg, abs_of_nonneg hq]
+      dsimp [q]
+      rw [div_pow, mul_pow, ← pow_mul]
+      ring
+
+theorem quartic_integrated_remainder (n : ℕ) (g : ℝ) (hg : 0 ≤ g) :
+    Integrable (fun x : ℝ => |boltzmann g x - finiteWeight (n+1) g x|) ∧
+    (∫ x : ℝ, |boltzmann g x - finiteWeight (n+1) g x|) ≤
+      (g^(n+1) / (4^(n+1) * ((n+1).factorial : ℝ))) *
+        ∫ x : ℝ, x^(4*(n+1)) * gaussianWeight x := by
+  have hi : Integrable (fun x : ℝ => x^(4*(n+1)) * gaussianWeight x) := by
+    have hnonneg : (0:ℝ) ≤ ((4*(n+1):ℕ):ℝ) := by positivity
+    have h := integrable_rpow_mul_exp_neg_mul_sq (b := (1/2:ℝ)) (by norm_num)
+      (s := ((4*(n+1):ℕ):ℝ)) (by linarith)
+    convert h using 1
+    funext x
+    rw [Real.rpow_natCast]
+    unfold gaussianWeight
+    congr 2
+    ring
+  have hu := hi.const_mul (g^(n+1) / (4^(n+1) * ((n+1).factorial : ℝ)))
+  have hmeas : AEStronglyMeasurable
+      (fun x : ℝ => |boltzmann g x - finiteWeight (n+1) g x|) := by
+    unfold boltzmann finiteWeight weightedTerm gaussianWeight
+    fun_prop
+  have hl : Integrable (fun x : ℝ => |boltzmann g x - finiteWeight (n+1) g x|) :=
+    hu.mono' hmeas (ae_of_all _ fun x => by
+      simpa only [Real.norm_eq_abs, abs_abs] using quartic_pointwise n g x hg)
+  refine ⟨hl, ?_⟩
+  simpa only [integral_const_mul] using integral_mono hl hu (fun x => quartic_pointwise n g x hg)
 
 end NegativeExponentialRemainder
