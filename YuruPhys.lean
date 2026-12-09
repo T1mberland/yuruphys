@@ -8,3 +8,4 @@ import YuruPhys.Examples.Impulse
 import YuruPhys.Examples.Equipartition
 import YuruPhys.Examples.Continuum
 import YuruPhys.Examples.DivergentPartition
+import YuruPhys.Examples.WickD15

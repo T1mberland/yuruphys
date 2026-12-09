@@ -93,3 +93,7 @@ import YuruPhys
 #print axioms YuruPhys.Classical.DivergentPartition.finiteIntegral
 #print axioms YuruPhys.Classical.DivergentPartition.finiteApproximation
 #print axioms YuruPhys.Classical.DivergentPartition.finiteBigO
+
+#print axioms YuruPhys.Classical.WickD15.decomposition
+#print axioms YuruPhys.Classical.WickD15.cubic_scaled
+#print axioms YuruPhys.Classical.WickD15.linear_scaled

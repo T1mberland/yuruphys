@@ -1,0 +1,5 @@
+# Quintic Wick bookkeeping (D15)
+
+This is a **pedagogical, conditional negative control**, not an independent unseen solve and not an SPDE formalization. Motivated by [Chen and Kusuoka §1.1](https://arxiv.org/html/2609.21552v1#S1.SS1), the small scalar coefficient is specialized to ε=h^12 and α=11/12. For h>0, this is ε^α=h^11. The assumed scalar variance is v=c/h^12 with c>0. After decomposing the ordinary quintic, the cubic coefficient is 10c/h and the linear coefficient is 15c²/h^13, even though h^11 goes to zero. The source uses a suitable mollified field and renormalization; the elementary polynomial identity is neither a convergence proof nor a statement that one may drop the higher Wick component. 
+
+Ordinary Lean checks the exact degree-five identity and the two rescaled coefficient identities under h^12 v=c. The spectral variance estimate, passage to a stochastic limit, and choice of counterterms for the actual field are outside the module. No change to the core library or ledger is proposed.
