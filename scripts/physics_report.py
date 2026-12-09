@@ -66,6 +66,9 @@ PRODUCTION = {
     "YuruPhys.Classical.DivergentPartition.finiteIntegral": (3, "not_assessed"),
     "YuruPhys.Classical.DivergentPartition.finiteApproximation": (6, "not_assessed"),
     "YuruPhys.Classical.DivergentPartition.finiteBigO": (3, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.Remainder.taylor_bound": (1, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.Remainder.quartic_pointwise": (1, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.Remainder.quartic_integrated_remainder": (1, "not_assessed"),
 }
 REGRESSION = {
     "YuruPhys.LedgerTests." + name: (count, status)

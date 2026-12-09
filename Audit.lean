@@ -93,3 +93,7 @@ import YuruPhys
 #print axioms YuruPhys.Classical.DivergentPartition.finiteIntegral
 #print axioms YuruPhys.Classical.DivergentPartition.finiteApproximation
 #print axioms YuruPhys.Classical.DivergentPartition.finiteBigO
+
+#print axioms YuruPhys.Classical.DivergentPartition.Remainder.taylor_bound
+#print axioms YuruPhys.Classical.DivergentPartition.Remainder.quartic_pointwise
+#print axioms YuruPhys.Classical.DivergentPartition.Remainder.quartic_integrated_remainder

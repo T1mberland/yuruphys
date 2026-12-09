@@ -82,6 +82,9 @@ EXPECTED = {
     "YuruPhys.Classical.DivergentPartition.finiteIntegral",
     "YuruPhys.Classical.DivergentPartition.finiteApproximation",
     "YuruPhys.Classical.DivergentPartition.finiteBigO",
+    "YuruPhys.Classical.DivergentPartition.Remainder.taylor_bound",
+    "YuruPhys.Classical.DivergentPartition.Remainder.quartic_pointwise",
+    "YuruPhys.Classical.DivergentPartition.Remainder.quartic_integrated_remainder",
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 

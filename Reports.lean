@@ -59,3 +59,7 @@ import YuruPhys
 #phys_report YuruPhys.Classical.DivergentPartition.finiteIntegral domain "finite sum and integral interchange under integrability" source "docs/DIVERGENT_PARTITION.md"
 #phys_report YuruPhys.Classical.DivergentPartition.finiteApproximation domain "conditional finite approximation under explicit integrated remainder bound" source "docs/DIVERGENT_PARTITION.md"
 #phys_report YuruPhys.Classical.DivergentPartition.finiteBigO domain "conditional asymptotic estimate with uniform remainder premise" source "docs/DIVERGENT_PARTITION.md"
+
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.taylor_bound domain "negative real argument Taylor bound" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.quartic_pointwise domain "nonnegative coupling quartic weight pointwise bound" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.quartic_integrated_remainder domain "nonnegative coupling integrated quartic remainder with integrability" source "docs/DIVERGENT_PARTITION.md"

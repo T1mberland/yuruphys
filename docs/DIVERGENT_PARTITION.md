@@ -53,9 +53,15 @@ then finiteApproximation proves
 With one B and the assumptions eventually valid along the chosen
 filter, finiteBigO gives an actual Mathlib IsBigO statement.
 Use the right-sided neighborhood of zero for the physical expansion.
-The integrated remainder bound is a named hypothesis, not a theorem
-of this module. A Taylor remainder estimate for exp(-y) with y>=0
-and a finite Gaussian moment is one standard way to discharge it.
+The generic interface still takes the integrated remainder as a named
+hypothesis. For the actual quartic weight with nonnegative coupling,
+`Remainder.quartic_integrated_remainder` supplies the upper bound and
+proves integrability of the difference, using Mathlib's Lagrange remainder
+and Gaussian integrability. At cutoff N ≥ 1 the upper bound is
+`g^N / (4^N * N!)` times the unnormalized Gaussian moment of `x^(4*N)`.
+The separate moment recurrence and normalization in `finiteApproximation`
+are not discharged by that theorem. No optimal-cutoff lower bound or
+resummation claim is formalized.
 
 No infinite sum/integral exchange is performed. No Borel or other
 resummation is defined; any future such claim must carry a separate
@@ -72,7 +78,7 @@ premise when claiming the actual analytic approximation.
 The existing ledger reports the named assumptions and their types.
 The formal divergence proof does not depend on the Gaussian moment
 premises; those enter only when identifying the physical coefficients.
-No new package dependencies. The first draft awaits CI.
+No new package dependencies.
 
     lake build
     lake env lean YuruPhys/Tests/DivergentPartition.lean
