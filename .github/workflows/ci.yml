@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+      - name: Audit designated theorem axiom dependencies
+        run: |
+          set -o pipefail
+          lake env lean Audit.lean | tee audit.log
+          python3 scripts/check_axioms.py < audit.log
+      - name: Independent exact-arithmetic tests
+        run: python3 -m unittest discover -s tests -v
