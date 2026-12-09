@@ -61,7 +61,7 @@ private def allowedAxiom (n : Name) : Bool :=
   n == ``propext || n == ``Classical.choice || n == ``Quot.sound
 
 private def makeReport (name : Name) (type : Expr) (domain source : String)
-    (axioms : Array Name) (expand : Bool) : MetaM Json := do
+    (axioms : Array Name) (unfoldHead : Option Name) : MetaM Json := do
   let statement := (← ppExpr type).pretty
   let inspect (xs : Array Expr) (target : Expr) : MetaM Json := do
     let mut binders : Array Json := #[]
@@ -102,7 +102,7 @@ private def makeReport (name : Name) (type : Expr) (domain source : String)
       ("binders", .arr binders),
       ("declared_premises", .arr premises),
       ("conclusion", .str (← ppExpr target).pretty),
-      ("dependency_policy", .str (if expand then "conservative_reduced_outer_proposition_binders"
+      ("dependency_policy", .str (if unfoldHead.isSome then "conservative_one_named_outer_definition"
         else "conservative_all_outer_proposition_binders")),
       ("axioms", .arr (axioms.map fun a => .str a.toString)),
       ("axiom_policy_passed", .bool axiomOK),
@@ -112,30 +112,36 @@ private def makeReport (name : Name) (type : Expr) (domain source : String)
       ("consistency_status", .str (if conflicts.isEmpty then "not_assessed" else "known_conflict")),
       ("conflicts", .arr (conflicts.map Json.str))]
 
-  if expand then
-    withTransparency .default <| forallTelescopeReducing type inspect
-  else
-    forallTelescope type inspect
+  let reportType ← match unfoldHead with
+    | none => pure type
+    | some head => do
+      unless type.getAppFn.isConstOf head do
+        throwError m!"requested outer definition {head} does not match theorem type{indentExpr type}"
+      withTransparency .default do
+        let some body ← unfoldDefinition? type
+          | throwError m!"cannot unfold requested outer definition {head}"
+        pure body
+  forallTelescope reportType inspect
 
-private def reportDecl (name : Name) (domain source : String) (expand : Bool) :
+private def reportDecl (name : Name) (domain source : String) (unfoldHead : Option Name) :
     CommandElabM Unit := do
   let .thmInfo info ← getConstInfo name
     | throwError "physics report requires a fully qualified theorem name"
   let axioms ← collectAxioms name
-  let report ← liftTermElabM <| makeReport name info.type domain source axioms expand
+  let report ← liftTermElabM <| makeReport name info.type domain source axioms unfoldHead
   logInfo m!"YURUPHYS_REPORT {report.compress}"
 
 /-- Emit one JSON record for a fully qualified theorem name.
 Domain and provenance are user annotations, not verified facts.
 All outer proposition binders are listed, whether or not the proof uses them. -/
 elab "#phys_report " decl:ident " domain " d:str " source " src:str : command =>
-  reportDecl decl.getId d.getString src.getString false
+  reportDecl decl.getId d.getString src.getString none
 
-/-- Inspect outer proposition binders after weak-head reduction. This is
-opt-in: definitions that expose a function type may add binders, but
-hypotheses inside structures or remaining propositions are not searched.
-The displayed theorem type remains the original, unexpanded type. -/
-elab "#phys_report_unfold " decl:ident " domain " d:str " source " src:str : command =>
-  reportDecl decl.getId d.getString src.getString true
+/-- Unfold one explicitly named outer definition, then inspect its
+outer proposition binders without further reduction. This preserves
+nested conclusions, including negation, and leaves the original theorem
+type unchanged in the report. -/
+elab "#phys_report_unfold " decl:ident " via " wrapper:ident " domain " d:str " source " src:str : command =>
+  reportDecl decl.getId d.getString src.getString (some wrapper.getId)
 
 end YuruPhys.Reporting
