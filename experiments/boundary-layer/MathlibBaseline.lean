@@ -2,7 +2,7 @@ import Mathlib
 
 namespace HoldoutBoundaryLayer
 
-def fast (ε t : ℝ) : ℝ := ε * Real.exp (-(t / ε))
+noncomputable def fast (ε t : ℝ) : ℝ := ε * Real.exp (-(t / ε))
 
 /-- Promote a composite residual bound to a slow-only bound after the delay. -/
 theorem delay_sufficient (x slow : ℝ → ℝ) (ε d T C K : ℝ) (he : 0 < ε)
