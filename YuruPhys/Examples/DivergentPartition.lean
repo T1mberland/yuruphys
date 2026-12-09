@@ -3,6 +3,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic
 
 /-!
@@ -92,7 +93,7 @@ theorem firstCoefficients :
 /-- An actual formal power series, not an analytically evaluated function. -/
 def formalSeries : PowerSeries ℝ := PowerSeries.mk coefficient
 
-def truncation (N : ℕ) : ℝ[X] := PowerSeries.trunc N formalSeries
+def truncation (N : ℕ) : Polynomial ℝ := PowerSeries.trunc N formalSeries
 
 theorem truncation_coeff (N n : ℕ) (withinOrder : n < N) :
     (truncation N).coeff n = coefficient n := by
@@ -123,7 +124,8 @@ theorem divergent (g : ℝ) (nonzero : g ≠ 0) : ¬ Summable (term g) := by
     intro n hn
     have hcast : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
     have hlarge : (N : ℝ) ≤ ratio n := by
-      linarith [ratio_ge n, Nat.cast_nonneg n]
+      have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
+      linarith [ratio_ge n]
     have htwo : 2 ≤ ratio n * |g| :=
       hN'.trans (mul_le_mul_of_nonneg_right hlarge hg.le)
     rw [term_norm_succ]
