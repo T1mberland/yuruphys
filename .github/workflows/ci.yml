@@ -22,6 +22,8 @@ jobs:
         run: lake env lean YuruPhys/Tests/PhysStep.lean
       - name: Formal approximation regression tests
         run: lake env lean YuruPhys/Tests/Perturbation.lean
+      - name: Distribution and impulse regression tests
+        run: lake env lean YuruPhys/Tests/Impulse.lean
       - name: Physics premise ledger and conflict regressions
         run: |
           set -o pipefail

@@ -4,3 +4,4 @@ import YuruPhys.Examples.ComptonWard
 import YuruPhys.Examples.ComptonSteps
 import YuruPhys.Reporting.Ledger
 import YuruPhys.Examples.Pendulum
+import YuruPhys.Examples.Impulse
