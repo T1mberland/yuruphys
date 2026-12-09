@@ -65,6 +65,7 @@ theorem quartic_pointwise (n : ℕ) (g x : ℝ) (hg : 0 ≤ g) :
   have hb : boltzmann g x = gaussianWeight x * Real.exp (-q) := by
     unfold boltzmann gaussianWeight q
     rw [← Real.exp_add]
+    congr 1
   have hw : finiteWeight (n+1) g x =
       gaussianWeight x * ∑ k ∈ Finset.range (n+1), (-q)^k / (k.factorial : ℝ) := by
     unfold finiteWeight
