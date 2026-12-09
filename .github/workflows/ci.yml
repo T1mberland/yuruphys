@@ -20,5 +20,10 @@ jobs:
           python3 scripts/check_axioms.py < audit.log
       - name: Checked-step regression tests
         run: lake env lean YuruPhys/Tests/PhysStep.lean
+      - name: Physics premise ledger and conflict regressions
+        run: |
+          set -o pipefail
+          lake env lean Reports.lean | python3 scripts/physics_report.py --suite production --json-out reports.json
+          lake env lean YuruPhys/Tests/Ledger.lean | python3 scripts/physics_report.py --suite regression
       - name: Independent exact-arithmetic tests
         run: python3 -m unittest discover -s tests -v

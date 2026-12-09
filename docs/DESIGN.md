@@ -33,10 +33,11 @@ expands normalized Gaussian moments over exact rational coefficients.
 ## Roadmap
 
 The [practical-first roadmap](https://github.com/T1mberland/yuruphys/issues/4)
-is the source of truth. M1 begins with both Compton Ward identities, then
-short calculation scripts and assumption reports. M2 covers truncation and
-tensor/gamma algebra; M3 covers regulated loop integrals and an end-to-end
-AI-assisted benchmark. Foundational model witnesses are optional and not
+is the source of truth. C1 covers the checked-step tactic and premise ledger,
+using the existing Ward example as an algebraic regression. C2 covers small-angle
+pendulum, impulse, equipartition, mass-spring continuum limit, and divergent
+classical partition-function expansions. C3 is the first release gate. Further
+QFT work is deferred until after that gate. Foundational model witnesses are optional and not
 required for conditional calculations. Reuse Mathlib and Physlib where useful.
 
 This roadmap is provisional; first establish the practical difference from
