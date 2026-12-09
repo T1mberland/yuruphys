@@ -1,11 +1,26 @@
 import unittest
+from functools import lru_cache
 from scripts.phi4_reference import moment
 from scripts.check_axioms import audit, EXPECTED
+
+    
+@lru_cache(maxsize=None)
+def recurrence(k, n):
+    """Independent implementation of the Lean coefficient recursion."""
+    if n == 0:
+        return int(k == 0)
+    if n == 1:
+        return 0
+    return (n-1)*recurrence(k, n-2) - (recurrence(k-1, n+2) if k else 0)
 
 
 class Phi4Test(unittest.TestCase):
     def test_two_point(self):
         self.assertEqual(moment(2, 3), [1, -3, 24, -297])
+
+    def test_all_orders_recurrence_against_gaussian_oracle(self):
+        for n in range(15):
+            self.assertEqual([recurrence(k, n) for k in range(9)], moment(n, 8))
 
     def test_normalization(self):
         self.assertEqual(moment(0, 8), [1] + [0]*8)

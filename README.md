@@ -14,11 +14,15 @@ assumptions, never an unconditional claim.
 The assumption-context API and zero-dimensional quartic theory example
 are in `YuruPhys/`. The example derives the formal coefficient identity
 m₂ = 1 − 3g mod g² from normalization and the Schwinger–Dyson recurrence.
-The independent Python oracle checks higher-order coefficients.
+The all-orders formal model in `YuruPhys/Examples/Phi4Formal.lean`
+constructs a normalized solution of the recurrence, proves uniqueness of
+even coefficients, and computes m₂ through order four. It projects back
+to the first-order pilot. The Python oracle independently computes normalized
+Gaussian moments and cross-checks the recurrence.
 
 This is **not** a constructive QFT or a proof of convergence/asymptotics.
-Lean 4.28.0 is pinned; no Mathlib dependency yet. The draft has not been
-locally compiled. CI is the first real Lean verification.
+Lean 4.28.0 is pinned; no Mathlib dependency yet. The initial pilot has
+passed CI; the all-orders extension must pass its own CI.
 
 ## Run
 

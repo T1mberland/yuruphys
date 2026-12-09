@@ -30,6 +30,24 @@ these imply m₂ = 1 − 3g modulo g². The analytic realization of the identiti
 and the remainder estimate are not established here. Python independently
 expands normalized Gaussian moments over exact rational coefficients.
 
+## All-orders coefficient model
+
+Index the formal array by perturbation order k and moment degree n. Set
+a(0,0)=1, a(k+1,0)=0, and a(k,1)=0 (the reflection-symmetric choice).
+At order zero use Gaussian moments, and at order k+1 compute
+
+    a(k+1,n+2) = (n+1)*a(k+1,n) - a(k,n+4).
+
+This is well founded: the first index decreases in the final term and
+the second index decreases in the same-order term. The implementation
+uses two nested structural recursions. Normalization and the coefficient
+identities have a simultaneous formal witness; any solution has the same
+even coefficients. The odd moments need a separate reflection assumption
+for uniqueness. The formal model is an integer coefficient array rather
+than a general power series algebra. No analytic interpretation, summation
+or convergence claim is made. This resolves nonvacuity only for these two
+named formal rules.
+
 ## Roadmap
 
 1. Compile the initial example in CI and audit the designated results.
