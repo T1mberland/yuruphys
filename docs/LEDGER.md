@@ -66,3 +66,33 @@ supply their own reports and exact domains/order/side conditions.
 This is a conservative first version. It does not yet enforce domain tags,
 extract minimal proof dependencies or provide general consistency/model
 certificates. It does not replace reviewing the exact theorem statement.
+
+## Check the requested claim separately
+
+A green report says what the submitted theorem establishes. It does not
+say that this is the theorem the reviewer requested. For a risky
+approximation, freeze the goal before examining the candidate: write
+down the data preparation, observation window, quantifier order for
+error constants, and accepted analytic premises.
+
+If the goal is already written in Lean, use an ordinary type
+ascription in a reviewer-owned file:
+
+```lean
+-- `pointwise_or_uniform_offer` is the solver's declaration.
+example : ExpectedApproximation := pointwise_or_uniform_offer
+```
+
+Then inspect the ledger for the candidate's exact explicit premises.
+A proof valid at each fixed positive time is not automatically a proof
+with one constant valid for all times in an interval; a moving time
+such as `t = ε` can distinguish the two. If the statements really are
+equivalent but presented differently, prove a bridge instead of
+rewriting the expected goal to match the submission. Keep the raw
+Lean diagnostics as well as the rendered report in CI logs.
+
+[The small verification experiment](https://github.com/T1mberland/yuruphys/blob/5840225a9fef2d4d5e006b0756ceff5c5752302797ba2a1f330e4f16af2e733b/experiments/expected-scope/README.md#verified-outcome)
+checks both a uniform positive control and a pointwise substitute
+that passes the ledger but is rejected by the frozen target. This is
+ordinary Lean, not a change to the kernel or a judgment that a
+reviewer's physical assumptions hold.
