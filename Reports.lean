@@ -63,3 +63,7 @@ import YuruPhys
 #phys_report YuruPhys.Classical.DivergentPartition.Remainder.taylor_bound domain "negative real argument Taylor bound" source "docs/DIVERGENT_PARTITION.md"
 #phys_report YuruPhys.Classical.DivergentPartition.Remainder.quartic_pointwise domain "nonnegative coupling quartic weight pointwise bound" source "docs/DIVERGENT_PARTITION.md"
 #phys_report YuruPhys.Classical.DivergentPartition.Remainder.quartic_integrated_remainder domain "nonnegative coupling integrated quartic remainder with integrability" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.gaussianNormalization_pos domain "positive actual Gaussian normalization" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.actualMoment_zero domain "actual Gaussian zeroth normalized moment" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.actualMoment_succ domain "actual Gaussian normalized moment recurrence" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.observed_partition_bound domain "finite quartic approximation for nonnegative physical coupling" source "docs/DIVERGENT_PARTITION.md"

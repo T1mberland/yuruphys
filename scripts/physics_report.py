@@ -69,6 +69,10 @@ PRODUCTION = {
     "YuruPhys.Classical.DivergentPartition.Remainder.taylor_bound": (1, "not_assessed"),
     "YuruPhys.Classical.DivergentPartition.Remainder.quartic_pointwise": (1, "not_assessed"),
     "YuruPhys.Classical.DivergentPartition.Remainder.quartic_integrated_remainder": (1, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.Remainder.gaussianNormalization_pos": (0, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.Remainder.actualMoment_zero": (0, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.Remainder.actualMoment_succ": (0, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.Remainder.observed_partition_bound": (1, "not_assessed"),
 }
 REGRESSION = {
     "YuruPhys.LedgerTests." + name: (count, status)
