@@ -20,6 +20,8 @@ jobs:
           python3 scripts/check_axioms.py < audit.log
       - name: Checked-step regression tests
         run: lake env lean YuruPhys/Tests/PhysStep.lean
+      - name: Formal approximation regression tests
+        run: lake env lean YuruPhys/Tests/Perturbation.lean
       - name: Physics premise ledger and conflict regressions
         run: |
           set -o pipefail

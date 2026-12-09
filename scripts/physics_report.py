@@ -16,6 +16,15 @@ PRODUCTION = {
     "YuruPhys.QED.wardOutgoingSteps": (6, "not_assessed"),
     "YuruPhys.QED.wrongSign_counterexample": (0, "not_assessed"),
     "YuruPhys.Formal.formalIBPStep": (1, "not_assessed"),
+    "YuruPhys.Classical.Pendulum.formalLinearized": (3, "not_assessed"),
+    "YuruPhys.Classical.Pendulum.formalLeading": (3, "not_assessed"),
+    "YuruPhys.Classical.Pendulum.scaledTimeDerivatives": (2, "not_assessed"),
+    "YuruPhys.Classical.Pendulum.residualOfBound": (4, "not_assessed"),
+    "YuruPhys.Classical.Pendulum.sinTaylorBound": (0, "not_assessed"),
+    "YuruPhys.Classical.Pendulum.residualBounded": (4, "not_assessed"),
+    "YuruPhys.Classical.Pendulum.residualBigO": (2, "not_assessed"),
+    "YuruPhys.Classical.Pendulum.linearFrequency": (2, "not_assessed"),
+    "YuruPhys.Classical.Pendulum.sine_not_identity": (0, "not_assessed"),
 }
 REGRESSION = {
     "YuruPhys.LedgerTests." + name: (count, status)
