@@ -37,6 +37,9 @@ Lean and Mathlib are pinned at v4.36.0. The initial pilot passed CI.
 - [Classical impulse](docs/IMPULSE.md): genuine distributions, weak
   derivative and conditional boundary rule; endpoint energy calculation
   without undefined products of singular quantities.
+- [Classical equipartition](docs/EQUIPARTITION.md): real integrals,
+  explicit boundary cancellation and nonzero normalization, plus a
+  finite-interval counterexample to silently dropping the boundary term.
 - Follow [the practical-first roadmap](https://github.com/T1mberland/yuruphys/issues/4)
   one issue at a time. Analytic/model existence work is optional.
 
@@ -51,6 +54,7 @@ python3 scripts/check_axioms.py < audit.log
 lake env lean YuruPhys/Tests/PhysStep.lean
 lake env lean YuruPhys/Tests/Perturbation.lean
 lake env lean YuruPhys/Tests/Impulse.lean
+lake env lean YuruPhys/Tests/Equipartition.lean
 lake env lean Reports.lean | python3 scripts/physics_report.py --suite production --json-out reports.json
 lake env lean YuruPhys/Tests/Ledger.lean | python3 scripts/physics_report.py --suite regression
 python3 -m unittest discover -s tests -v

@@ -59,3 +59,10 @@ import YuruPhys
 #print axioms YuruPhys.Classical.Impulse.velocityAfterOfJump
 #print axioms YuruPhys.Classical.Impulse.energyChangeOfJump
 #print axioms YuruPhys.Classical.Impulse.kineticEnergyChange
+
+#print axioms YuruPhys.Classical.Equipartition.flux_hasDerivAt
+#print axioms YuruPhys.Classical.Equipartition.boundaryBalance
+#print axioms YuruPhys.Classical.Equipartition.equipartitionWithBoundary
+#print axioms YuruPhys.Classical.Equipartition.equipartition
+#print axioms YuruPhys.Classical.Equipartition.finiteBoundary
+#print axioms YuruPhys.Classical.Equipartition.zeroNormalizationNotEnough
