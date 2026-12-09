@@ -13,27 +13,5 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-      - name: Audit designated theorem axiom dependencies
-        run: |
-          set -o pipefail
-          lake env lean Audit.lean | tee audit.log
-          python3 scripts/check_axioms.py < audit.log
-      - name: Checked-step regression tests
-        run: lake env lean YuruPhys/Tests/PhysStep.lean
-      - name: Formal approximation regression tests
-        run: lake env lean YuruPhys/Tests/Perturbation.lean
-      - name: Distribution and impulse regression tests
-        run: lake env lean YuruPhys/Tests/Impulse.lean
-      - name: Equipartition and boundary regression tests
-        run: lake env lean YuruPhys/Tests/Equipartition.lean
-      - name: Continuum limit and differentiation regression tests
-        run: lake env lean YuruPhys/Tests/Continuum.lean
-      - name: Divergent perturbation series regression tests
-        run: lake env lean YuruPhys/Tests/DivergentPartition.lean
-      - name: Physics premise ledger and conflict regressions
-        run: |
-          set -o pipefail
-          lake env lean Reports.lean | python3 scripts/physics_report.py --suite production --json-out reports.json
-          lake env lean YuruPhys/Tests/Ledger.lean | python3 scripts/physics_report.py --suite regression
-      - name: Independent exact-arithmetic tests
-        run: python3 -m unittest discover -s tests -v
+      - name: Classical release verification gate
+        run: bash scripts/verify_classical.sh

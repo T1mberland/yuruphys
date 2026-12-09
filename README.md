@@ -49,10 +49,22 @@ Lean and Mathlib are pinned at v4.36.0. The initial pilot passed CI.
 - Follow [the practical-first roadmap](https://github.com/T1mberland/yuruphys/issues/4)
   one issue at a time. Analytic/model existence work is optional.
 
+## Classical release candidate
+
+See the [matched proof-body benchmark](docs/CLASSICAL_BENCHMARK.md) and
+[AI-agent quickstart](docs/AGENT_QUICKSTART.md). The five examples are
+conditional/typed demonstrations, not a claim of complete physical foundations.
+
 ## Run
 
 ```sh
 lake exe cache get
+bash scripts/verify_classical.sh
+```
+
+The gate is equivalent to the individual checks below, plus the paired benchmark:
+
+```sh
 lake build
 set -o pipefail
 lake env lean Audit.lean | tee audit.log
@@ -65,6 +77,8 @@ lake env lean YuruPhys/Tests/Continuum.lean
 lake env lean YuruPhys/Tests/DivergentPartition.lean
 lake env lean Reports.lean | python3 scripts/physics_report.py --suite production --json-out reports.json
 lake env lean YuruPhys/Tests/Ledger.lean | python3 scripts/physics_report.py --suite regression
+lake env lean Benchmark.lean | python3 scripts/physics_report.py --json-out benchmark-reports.json
+python3 scripts/benchmark_metrics.py --reports benchmark-reports.json --json-out benchmark-metrics.json
 python3 -m unittest discover -s tests -v
 ```
 

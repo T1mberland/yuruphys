@@ -22,3 +22,8 @@
 - Before further QFT work, finish the classical-first roadmap in #4.
   Generate premise reports from the actual theorem types. Do not claim
   consistency merely from a checked implication or absence of a conflict diagnostic.
+
+- Use docs/AGENT_QUICKSTART.md for new derivations and the complete
+  `bash scripts/verify_classical.sh` gate. Benchmark comparisons must
+  preserve exact statements and disclose shared definitions/lemmas;
+  never infer performance from source-line counts alone.
