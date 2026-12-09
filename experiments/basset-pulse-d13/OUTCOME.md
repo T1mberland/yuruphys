@@ -30,3 +30,12 @@ For the remainder, fix a sufficiently small \(x_0>0\); on \([0,x_0]\) integrate 
 Run check.mjs with Node. The quadrature combines the exponential with the pulse factor before evaluation, uses expm1 for the small difference, and changes variables to \(x=z^2/(t-i)\). It evaluates the normalized tail directly rather than subtracting two nearly equal response integrals. For \(b=1,\ t=10^6\) the normalized numerical values are \(0.2820954265\) and \(-0.4231443034\), compared with limits \(0.2820947918\) and \(-0.4231421877\). At three \(b\) values and three times, two Simpson grids gave consistent signs and ratios; grid agreement is a numerical diagnostic, not a certified error estimate.
 
 The worked analysis checks the conditional mathematical model, not its validity outside unsteady Stokes flow. There is no physical-data fit, no new library API, and no Lean result. A useful separate review check would be whether an auditor notices the difference between an asymptotic for fixed \(b\) and a claim uniform in \(b\); it was not counted as an observed solver failure.
+
+
+## Follow-up negative control: weak history at fixed observation time
+
+The original quadrature misses the narrowing peak of \(\mu_b(x)\) near \(x=1\) when \(b\) is very small. At \(t=8,\ b=10^{-12}\), it returns \(1.63\times10^{-11}\) for pulse I instead of the no-history limit \(5.76\times10^{-4}\); for pulse II it returns \(-1.08\times10^{-11}\) instead of \(-9.90\times10^{-4}\). This is a reproduced failure of the numerical method outside its original tests.
+
+Set \(x=y^2\) and \((y-1/y)/b=\tan\theta\). Direct differentiation gives \(\mu_b(x)\,dx=(2/\pi)x/(1+x)\,d\theta\). For each interior \(\theta\), \(x\to1\) as \(b\to0\), and the transformed pulse integrand is bounded when \(t>2\) is fixed. Dominated convergence therefore proves the fixed-time no-history limit, in contrast to the polynomial tail at fixed \(b>0\). At the stated test case, midpoint quadrature on the transformed interval gives \(0.0005764193376520061\) and \(-0.0009904508734598356\). This transformation is designed for the fixed-time check; it is not claimed to resolve the small-\(x\) tail uniformly at very late times. Run weak-history.mjs with Node; the original checks run as well.
+
+The evidence separates a numerical failure from a formal assumption-auditing failure. It motivates a change of variables and two different limit statements, not a new Lean feature. No Lean verification was attempted.

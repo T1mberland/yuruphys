@@ -1,5 +1,5 @@
 // Reproduce: node check.mjs
-function scaled(b, t, pulse, n) {
+export function scaled(b, t, pulse, n) {
   const L = t - pulse;
   if (!(L > 0 && b > 0 && (pulse === 1 || pulse === 2) && n % 2 === 0)) throw Error("bad input");
   const dz = 12 / n;
