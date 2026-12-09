@@ -12,3 +12,6 @@ lake env lean YuruPhys/Tests/Ledger.lean | python3 scripts/physics_report.py --s
 lake env lean Benchmark.lean | python3 scripts/physics_report.py --json-out benchmark-reports.json
 python3 scripts/benchmark_metrics.py --reports benchmark-reports.json --json-out benchmark-metrics.json
 python3 -m unittest discover -s tests -v
+
+# Pointwise Taylor bound behind the quartic partition remainder.
+lake env lean experiments/pointwise-taylor/NegativeExp.lean
