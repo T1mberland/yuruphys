@@ -14,7 +14,7 @@ The front-mass cosine coefficients give F(τ)=1+2∑_{n≥1}(-1)^n exp(−π²n�
 
 At τ=0.1, the two representations give 0.2928996518422408 and 0.2928996518422409. At 0.001, the alternating cosine sum reports about 1.40×10⁻¹⁷, whereas the positive images series gives 9.52×10⁻¹⁰⁸. At 0.0001, the spectral residual is about 3.85×10⁻¹⁶; even the positive binary64 temperature underflows, but the natural logarithm remains finite (−2495.274). An absolute stopping tolerance cannot justify even a rough *relative* claim at these times. A positive rounding residue is just as misleading as a negative value. Use the image representation in logarithmic form for short times; do not infer a zero rear-face temperature from underflow.
 
-Run `node compare.mjs`. The data in `reference-v8.json` are the observed run. The tool-independent check above is a mathematical bound for the exact positive image series, not a binary64 error certification. The two series are equal by Neumann reflection / Poisson summation. No independent solver, Lean verification, or library feature in this step.
+Run `node compare.mjs`. The data in `reference-v8.json` are the observed run. The tool-independent check above is a mathematical bound for the exact positive image series, not a binary64 error certification. The two series are equal by Neumann reflection / Poisson summation. No independent solver or library feature. See the separate Lean check below for exactly what was formalized.
 
 ## Finite pulse: why width much smaller than observation time is not enough
 
@@ -59,3 +59,9 @@ for(const lambda of [4,16]){
   if(Math.abs(rows.at(-1)[1]-limit)>1e-4) throw Error('incorrect short-time crossover');
 }
 ```
+
+## Lean check, relative tail only
+
+[`ImageTail.lean`](ImageTail.lean) checks summability and the relative upper bound \(r^2/(1-r^2)\) for the positive image tail \(\sum_{k\ge0}r^{(k+1)(k+2)}\), for every \(0\le r<1\). This is the bound used above after \(r=e^{-1/\tau}\); the substitution and derivation of the image representation are outside the Lean file. In particular, stating summability separately excludes a vacuous use of Lean's undefined-series convention.
+
+[CI run 48368584673](https://github.com/T1mberland/yuruphys/actions/runs/48368584673/job/148534215467) checked the theorem in addition to the normal release gate. The declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`. It does not verify the heat kernel identity, finite pulse asymptotics, quadrature, or floating-point rounding. Ordinary Mathlib sufficed, so no new yuruphys library feature was added.
