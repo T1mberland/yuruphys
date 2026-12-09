@@ -70,3 +70,42 @@ It exposes the five conditions of the startup estimate, retains negation as
 the conclusion of the negative theorem, and rejects a mismatched definition.
 [Draft #30's usual CI](https://github.com/T1mberland/yuruphys/actions/runs/48404206965/job/148661866223)
 also verifies the narrowed result. Main is not changed.
+
+## Timing tolerance: a genuinely moving premise
+
+The startup-envelope check above uses exact stroboscopic sampling. To test
+what is lost under timing error, let \(t=2\pi n+\phi\ge0\) and continue to
+use \(s=\gamma t\), \(d=(1-w)t\). The exact phase-offset readout is
+\[
+y=\cos\phi-e^{-s}\big[\cos(\phi-d)+(\gamma/w)\sin(\phi-d)\big].
+\]
+From \(|\cos\phi-1|\le\phi^2/2\),
+\(|\cos(\phi-d)-\cos\phi|\le|\phi|d+d^2/2\), and
+\(|\sin(\phi-d)|\le|\phi|+d\), the error against the zero-phase envelope is
+\[
+|y-(1-e^{-s})|
+   \le \tfrac12\phi^2+3\gamma|\phi|+3\gamma^2
+\]
+for \(0<\gamma\le1/2\) and all \(s\ge0\). So \(\phi=O(\gamma)\)
+is sufficient for the earlier quadratic guarantee. Merely having
+\(\phi\to0\) is not: choose sample indices with \(s\to1\) and
+\(\phi=\sqrt{\gamma}\). Then
+\((y-(1-e^{-s}))/\gamma\to-(1-e^{-1})/2\):
+the quadratic \(\phi^2\) term dominates the smaller cross/tail terms.
+Thus the scale condition has observable mathematical content, even with
+exact arithmetic. The result below is an idealized timing check, not a
+calibrated instrument model or an additional Lean claim.
+
+```js
+function phaseTest(g,phi) {
+  const n=Math.round(1/(2*Math.PI*g)),t=2*Math.PI*n+phi;
+  const s=g*t,w=Math.sqrt(1-g*g),d=s*g/(1+w);
+  const response=Math.cos(phi)-Math.exp(-s)*(Math.cos(phi-d)+(g/w)*Math.sin(phi-d));
+  const error=Math.abs(response+Math.expm1(-s));
+  const ceiling=phi**2/2+3*g*Math.abs(phi)+3*g*g;
+  if(error>ceiling+2e-15) throw Error("phase-jitter bound failed");
+  return {g,phi,error,ceiling};
+}
+const near=[1e-2,1e-3,1e-4].map(g=>[phaseTest(g,g),phaseTest(g,Math.sqrt(g))]);
+console.log(JSON.stringify(near,null,2));
+```
