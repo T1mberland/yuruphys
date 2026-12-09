@@ -28,6 +28,8 @@ jobs:
         run: lake env lean YuruPhys/Tests/Equipartition.lean
       - name: Continuum limit and differentiation regression tests
         run: lake env lean YuruPhys/Tests/Continuum.lean
+      - name: Divergent perturbation series regression tests
+        run: lake env lean YuruPhys/Tests/DivergentPartition.lean
       - name: Physics premise ledger and conflict regressions
         run: |
           set -o pipefail

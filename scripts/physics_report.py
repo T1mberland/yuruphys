@@ -54,6 +54,18 @@ PRODUCTION = {
     "YuruPhys.Classical.Continuum.oscillatoryUniform": (1, "not_assessed"),
     "YuruPhys.Classical.Continuum.oscillatoryDerivative": (1, "not_assessed"),
     "YuruPhys.Classical.Continuum.derivativeLimitCounterexample": (0, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.ratio_pos": (0, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.ratio_ge": (0, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.coefficient_ne_zero": (0, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.coefficientFromMoments": (2, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.firstCoefficients": (0, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.truncation_coeff": (1, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.term_norm_succ": (0, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.divergent": (1, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.normalizedTermIntegral": (2, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.finiteIntegral": (3, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.finiteApproximation": (6, "not_assessed"),
+    "YuruPhys.Classical.DivergentPartition.finiteBigO": (3, "not_assessed"),
 }
 REGRESSION = {
     "YuruPhys.LedgerTests." + name: (count, status)

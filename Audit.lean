@@ -80,3 +80,16 @@ import YuruPhys
 #print axioms YuruPhys.Classical.Continuum.oscillatoryUniform
 #print axioms YuruPhys.Classical.Continuum.oscillatoryDerivative
 #print axioms YuruPhys.Classical.Continuum.derivativeLimitCounterexample
+
+#print axioms YuruPhys.Classical.DivergentPartition.ratio_pos
+#print axioms YuruPhys.Classical.DivergentPartition.ratio_ge
+#print axioms YuruPhys.Classical.DivergentPartition.coefficient_ne_zero
+#print axioms YuruPhys.Classical.DivergentPartition.coefficientFromMoments
+#print axioms YuruPhys.Classical.DivergentPartition.firstCoefficients
+#print axioms YuruPhys.Classical.DivergentPartition.truncation_coeff
+#print axioms YuruPhys.Classical.DivergentPartition.term_norm_succ
+#print axioms YuruPhys.Classical.DivergentPartition.divergent
+#print axioms YuruPhys.Classical.DivergentPartition.normalizedTermIntegral
+#print axioms YuruPhys.Classical.DivergentPartition.finiteIntegral
+#print axioms YuruPhys.Classical.DivergentPartition.finiteApproximation
+#print axioms YuruPhys.Classical.DivergentPartition.finiteBigO

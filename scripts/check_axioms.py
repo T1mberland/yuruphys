@@ -70,6 +70,18 @@ EXPECTED = {
     "YuruPhys.Classical.Continuum.oscillatoryUniform",
     "YuruPhys.Classical.Continuum.oscillatoryDerivative",
     "YuruPhys.Classical.Continuum.derivativeLimitCounterexample",
+    "YuruPhys.Classical.DivergentPartition.ratio_pos",
+    "YuruPhys.Classical.DivergentPartition.ratio_ge",
+    "YuruPhys.Classical.DivergentPartition.coefficient_ne_zero",
+    "YuruPhys.Classical.DivergentPartition.coefficientFromMoments",
+    "YuruPhys.Classical.DivergentPartition.firstCoefficients",
+    "YuruPhys.Classical.DivergentPartition.truncation_coeff",
+    "YuruPhys.Classical.DivergentPartition.term_norm_succ",
+    "YuruPhys.Classical.DivergentPartition.divergent",
+    "YuruPhys.Classical.DivergentPartition.normalizedTermIntegral",
+    "YuruPhys.Classical.DivergentPartition.finiteIntegral",
+    "YuruPhys.Classical.DivergentPartition.finiteApproximation",
+    "YuruPhys.Classical.DivergentPartition.finiteBigO",
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 

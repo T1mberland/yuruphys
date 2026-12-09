@@ -43,6 +43,9 @@ Lean and Mathlib are pinned at v4.36.0. The initial pilot passed CI.
 - [Mass-spring continuum limit](docs/CONTINUUM.md): formal Taylor
   cancellation, a real wave-equation residual bound, and a counterexample
   to interchanging uniform limits with derivatives.
+- [Divergent classical partition series](docs/DIVERGENT_PARTITION.md):
+  formal coefficients and a nonsummability proof, separate from finite
+  real-integral remainder estimates and asymptotic claims.
 - Follow [the practical-first roadmap](https://github.com/T1mberland/yuruphys/issues/4)
   one issue at a time. Analytic/model existence work is optional.
 
@@ -59,6 +62,7 @@ lake env lean YuruPhys/Tests/Perturbation.lean
 lake env lean YuruPhys/Tests/Impulse.lean
 lake env lean YuruPhys/Tests/Equipartition.lean
 lake env lean YuruPhys/Tests/Continuum.lean
+lake env lean YuruPhys/Tests/DivergentPartition.lean
 lake env lean Reports.lean | python3 scripts/physics_report.py --suite production --json-out reports.json
 lake env lean YuruPhys/Tests/Ledger.lean | python3 scripts/physics_report.py --suite regression
 python3 -m unittest discover -s tests -v
