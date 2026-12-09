@@ -128,14 +128,14 @@ private def reportDecl (name : Name) (domain source : String) (expand : Bool) :
 /-- Emit one JSON record for a fully qualified theorem name.
 Domain and provenance are user annotations, not verified facts.
 All outer proposition binders are listed, whether or not the proof uses them. -/
-elab "#phys_report " decl:ident " domain " domain:str " source " source:str : command =>
-  reportDecl decl.getId domain.getString source.getString false
+elab "#phys_report " decl:ident " domain " d:str " source " src:str : command =>
+  reportDecl decl.getId d.getString src.getString false
 
 /-- Inspect outer proposition binders after weak-head reduction. This is
 opt-in: definitions that expose a function type may add binders, but
 hypotheses inside structures or remaining propositions are not searched.
 The displayed theorem type remains the original, unexpanded type. -/
-elab "#phys_report_unfold " decl:ident " domain " domain:str " source " source:str : command =>
-  reportDecl decl.getId domain.getString source.getString true
+elab "#phys_report_unfold " decl:ident " domain " d:str " source " src:str : command =>
+  reportDecl decl.getId d.getString src.getString true
 
 end YuruPhys.Reporting
