@@ -1,0 +1,28 @@
+# v0.2 practical checkpoint: what the trials establish
+
+**The clearest use so far is reviewing the handoff from a physical claim to its checked statement.** Keep the mathematical assumptions visible and freeze the requested statement separately. We have not shown that the ledger helps a solver find a proof faster, or that a new proof language is needed.
+
+- **Scope:** In the [D02 negative control](https://github.com/T1mberland/yuruphys/blob/5840225a9fef2d4d5e006b0756ceff5c5752302797ba2a1f330e4f16af2e733b/experiments/expected-scope/README.md#verified-outcome) a genuine pointwise proof passed both Lean and the ledger but failed the independently fixed uniform target. The extra gate is an ordinary Lean type check, with the ledger making the declared premises inspectable. The negative candidate was deliberately constructed, not a spontaneous solver error.
+- **Justification:** In [Draft #29](https://github.com/T1mberland/yuruphys/pull/29), the quartic partition example no longer assumes the finite integrated error or the Gaussian moment recurrence. These are proofs with standard Mathlib, not new checker features.
+- **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
+
+## Reproduce or inspect the individual cases
+
+| Trial | Source checkpoint | Narrow outcome |
+| --- | --- | --- |
+| D01 | [Duffing oscillator](https://github.com/T1mberland/yuruphys/commit/0b5ba7a854d5f5b92933b82880a179594e5ce377e390a42b4961c6247a7507e6) | Missing frequency correction; symbolic check caught it. Ordinary identities sufficed. |
+| D02 | [Overdamped oscillator](https://github.com/T1mberland/yuruphys/commit/d2c8e1788a314a9c62e729cad9f1c140129bfd4869c20d06a5b62cd281fcf539) | Pointwise vs uniform window and initial preparation. Separate seeded type test checks the handoff. |
+| D03 | [Parametric resonance](https://github.com/T1mberland/yuruphys/commit/95de61a0d3a9b6aabc7b2a819ef83d350f4b7e2a283add0c8e476510fe97030e) | Conditional spectral test verified; stability boundary is not implied by the approximation alone. |
+| D04 | [Finite-pulse spectrum](https://github.com/T1mberland/yuruphys/commit/e273413f175fe77659f893d7e995343490c1caf52cbdbc2b9ea831dcd65498b0) | Numerical cross-check exposed frequency truncation; numerical only. |
+| D05 | [Lattice stability](https://github.com/T1mberland/yuruphys/commit/f8699ca68f217ae65074e28bc12e885b7df1102791ee545ee5ae81eeab52f6a9) | Scalar-mode energy check passes; does not prove a full-grid continuum error. |
+| D06 | [Impulse with drag](https://github.com/T1mberland/yuruphys/commit/e8dc9c5b668390ae7a6bac212cb5290342b9721a05004314e20f3125234d2a17) | The pulse-to-relaxation time ratio controls the validity of the approximation; numerical control. |
+| D07 | [Quartic partition function](https://github.com/T1mberland/yuruphys/commit/6206734cad38983845acb83ecb0ba7f154d5f8b47fa82e510c932a929dedb421) | Direct subtraction loses the least-term error; separate Draft #29 verifies the finite-order bound, not optimal truncation. |
+| D08 | [Critical-angle Fresnel optics](https://github.com/T1mberland/yuruphys/commit/58e3df5fe920505ead570e2b94cb959875f7e9b7278ecc6d35948a0a8de343b9) | Signed detuning can round away. Fixed-material asymptotic also fails under a particular joint grazing limit. |
+| D09 | [Laser-flash heat diffusion](https://github.com/T1mberland/yuruphys/commit/be88eb0f92a8556ecb10b42260e95183b125bdbb5cc29fef332ea463c4fa2b33) | Early tails need a stable representation and a pulse-width assumption; Lean verifies one series-tail bound, not the heat model. |
+| D10 | [RC thermal noise](https://github.com/T1mberland/yuruphys/commit/38f6494f597b4f45bd62275160260dde83d8e79faeb5f9612155a14df743a6af) | Initial preparation changes short-window scaling. Lean rejects the stronger claim by a constructive counterexample in the model. |
+
+## Next evaluation before adding a feature
+
+Freeze one new physical task, its acceptance statement and resource budget. Keep the solver input separate from the reference and from the independently specified Lean target. Compare three workflows on the same input: text plus numerical checks, ordinary Lean with the frozen target, and the same Lean target plus the yuruphys report. Use equal review time and record (i) wrong claims accepted, (ii) missing/incorrect assumptions identified, and (iii) time or iterations to reach an accepted claim. Preserve raw outputs; do not score an unusable result as a proof just because its declaration elaborates.
+
+These trials are exploratory cases, not a blinded study or a success-rate estimate. Some include ordinary Lean or numerical checks only. Add functionality only if a failure survives the existing checks and the smallest proposed change reproducibly catches or resolves it.
