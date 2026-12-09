@@ -2,13 +2,13 @@ import Mathlib
 
 namespace LatticeStability
 
-theorem euler_energy_step (x y λ : ℝ) :
-    (x + λ * y)^2 + (y - λ * x)^2 = (1 + λ^2) * (x^2 + y^2) := by
+theorem euler_energy_step (x y lambdaStep : ℝ) :
+    (x + lambdaStep * y)^2 + (y - lambdaStep * x)^2 = (1 + lambdaStep^2) * (x^2 + y^2) := by
   ring
 
-theorem leapfrog_energy_step (x y λ : ℝ) :
-    let z := (2 - λ^2) * y - x
-    y^2 + z^2 - (2 - λ^2) * y * z = x^2 + y^2 - (2 - λ^2) * x * y := by
+theorem leapfrog_energy_step (x y lambdaStep : ℝ) :
+    let z := (2 - lambdaStep^2) * y - x
+    y^2 + z^2 - (2 - lambdaStep^2) * y * z = x^2 + y^2 - (2 - lambdaStep^2) * x * y := by
   dsimp
   ring
 
