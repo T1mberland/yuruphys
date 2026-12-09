@@ -15,3 +15,5 @@ jobs:
           build: true
       - name: Classical release verification gate
         run: bash scripts/verify_classical.sh
+      - name: Verify experimental positive image tail
+        run: lake env lean experiments/laser-flash-d09/ImageTail.lean
