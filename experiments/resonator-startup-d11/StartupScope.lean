@@ -68,11 +68,19 @@ theorem startup_scope_explicit (g s w d : ℝ) (hg : 0 ≤ g) (hs : 0 ≤ s)
 -- Earn the claim by ordinary Lean's type check in both presentations.
 example : StartupScope startup := startup_scope_explicit
 
+def WrappedNegative : Prop := ¬ StartupScope (fun _ _ _ _ => 1)
+theorem wrapped_negative : WrappedNegative := steady_not_startup
+
 end ResonatorD11
 
 #print axioms ResonatorD11.startup_scope
 #print axioms ResonatorD11.steady_not_startup
 #phys_report ResonatorD11.startup_scope domain "positive damping startup; wrapped scope" source "experiments/resonator-startup-d11/REVIEW.md"
 #phys_report ResonatorD11.startup_scope_explicit domain "positive damping startup; expanded scope" source "experiments/resonator-startup-d11/REVIEW.md"
-#phys_report_unfold ResonatorD11.startup_scope domain "positive damping startup; opt-in unfolded scope" source "experiments/resonator-startup-d11/REVIEW.md"
-#phys_report_unfold ResonatorD11.steady_not_startup domain "negative conclusion preservation test" source "experiments/resonator-startup-d11/REVIEW.md"
+#phys_report_unfold ResonatorD11.startup_scope via ResonatorD11.StartupScope domain "positive damping startup; opt-in unfolded scope" source "experiments/resonator-startup-d11/REVIEW.md"
+#phys_report_unfold ResonatorD11.wrapped_negative via ResonatorD11.WrappedNegative domain "negative conclusion preservation test" source "experiments/resonator-startup-d11/REVIEW.md"
+
+/-- error: requested outer definition ResonatorD11.StartupScope does not match theorem type
+  ResonatorD11.WrappedNegative -/
+#guard_msgs in
+#phys_report_unfold ResonatorD11.wrapped_negative via ResonatorD11.StartupScope domain "" source ""
