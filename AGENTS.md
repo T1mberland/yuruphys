@@ -7,7 +7,14 @@
 - Distinguish formal, conditional, analytic and approximate conclusions.
   State exactly which model and assumptions are in scope.
 - Never infer analytic convergence or an error bound from a formal series alone.
-- Review nonvacuity/compatibility of assumptions; add witnesses when feasible.
+- Keep physical premises explicit; do not require model existence or
+  foundational formalization for a conditional calculation. Flag inconsistent
+  or overly strong assumptions when identified.
+- Follow roadmap #4 one issue/PR at a time; merge after green CI and statement
+  review. Each feature must serve a real worked physics example.
 - Run `lake build`, the axiom audit and Python reference tests. Report failures
   or unavailable tools explicitly. Extend the audit when adding public results.
 - Keep PRs small and document what is genuinely new versus existing libraries.
+
+- Prefer the latest matching stable Lean/Mathlib release; pin both and all
+  transitive dependencies. Upgrade deliberately in a PR with green CI.

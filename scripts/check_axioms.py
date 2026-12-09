@@ -7,6 +7,13 @@ EXPECTED = {
     "YuruPhys.Checked.map", "YuruPhys.Checked.combine",
     "YuruPhys.Checked.dischargeHead", "YuruPhys.Checked.close",
     "YuruPhys.Phi4.twoPoint", "YuruPhys.Phi4.twoPointOfIdentities",
+    "YuruPhys.QED.incoming_s",
+    "YuruPhys.QED.incoming_u",
+    "YuruPhys.QED.outgoing_s",
+    "YuruPhys.QED.outgoing_u",
+    "YuruPhys.QED.wardIncoming",
+    "YuruPhys.QED.wardOutgoing",
+    "YuruPhys.QED.wrongSign_counterexample",
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 

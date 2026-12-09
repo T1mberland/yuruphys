@@ -32,17 +32,12 @@ expands normalized Gaussian moments over exact rational coefficients.
 
 ## Roadmap
 
-1. Compile the initial example in CI and audit the designated results.
-2. General truncated power series and arbitrary-order coefficient recurrence;
-   demonstrate a model witness for the formal identities.
-3. Typed formal Gaussian integration, Wick contractions and functional
-   differentiation. Reuse Physlib and Mathlib rather than duplicate their work.
-4. Rule catalogs with mathematical meanings, side conditions, provenance
-   and explicit analytic bridge obligations; add tactics and obligation reports.
-5. Regulated scalar phi^4 one-loop calculation, with a stated regulator and
-   renormalization prescription. Keep removal of the regulator separate.
-6. Later: physics-friendly syntax, model witnesses and compatibility checks,
-   automated statement audits and reusable manifests for AI agents.
+The [practical-first roadmap](https://github.com/T1mberland/yuruphys/issues/4)
+is the source of truth. M1 begins with both Compton Ward identities, then
+short calculation scripts and assumption reports. M2 covers truncation and
+tensor/gamma algebra; M3 covers regulated loop integrals and an end-to-end
+AI-assisted benchmark. Foundational model witnesses are optional and not
+required for conditional calculations. Reuse Mathlib and Physlib where useful.
 
 This roadmap is provisional; first establish the practical difference from
 plain Lean implications and existing Physlib/QFT formalizations.

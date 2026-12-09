@@ -11,3 +11,11 @@ import YuruPhys
 #print axioms YuruPhys.Checked.close
 #print axioms YuruPhys.Phi4.twoPoint
 #print axioms YuruPhys.Phi4.twoPointOfIdentities
+
+#print axioms YuruPhys.QED.incoming_s
+#print axioms YuruPhys.QED.incoming_u
+#print axioms YuruPhys.QED.outgoing_s
+#print axioms YuruPhys.QED.outgoing_u
+#print axioms YuruPhys.QED.wardIncoming
+#print axioms YuruPhys.QED.wardOutgoing
+#print axioms YuruPhys.QED.wrongSign_counterexample

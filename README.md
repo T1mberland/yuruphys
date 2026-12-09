@@ -17,12 +17,21 @@ m₂ = 1 − 3g mod g² from normalization and the Schwinger–Dyson recurrence.
 The independent Python oracle checks higher-order coefficients.
 
 This is **not** a constructive QFT or a proof of convergence/asymptotics.
-Lean 4.28.0 is pinned; no Mathlib dependency yet. The draft has not been
-locally compiled. CI is the first real Lean verification.
+Lean and Mathlib are pinned at v4.36.0. The initial pilot passed CI.
+
+## Practical physics examples
+
+- [Compton scattering Ward identities](docs/COMPTON.md): both external
+  polarization replacements, using only explicit local physical premises
+  and standard linear algebra. The relative-sign error has an algebraic
+  counterexample. See CI for the verification status of each revision.
+- Follow [the practical-first roadmap](https://github.com/T1mberland/yuruphys/issues/4)
+  one issue at a time. Analytic/model existence work is optional.
 
 ## Run
 
 ```sh
+lake exe cache get
 lake build
 set -o pipefail
 lake env lean Audit.lean | tee audit.log
