@@ -96,3 +96,16 @@ checks both a uniform positive control and a pointwise substitute
 that passes the ledger but is rejected by the frozen target. This is
 ordinary Lean, not a change to the kernel or a judgment that a
 reviewer's physical assumptions hold.
+
+### Choose the scope check that matters for the physics
+
+| Case | A narrower claim that may be correct | What to require separately |
+| --- | --- | --- |
+| [Boundary layer](https://github.com/T1mberland/yuruphys/blob/d2c8e1788a314a9c62e729cad9f1c140129bfd4869c20d06a5b62cd281fcf539/experiments/boundary-layer/README.md#scope-review-the-requested-theorem-versus-the-checked-theorem) | Second-order error at each fixed positive time. | The same constant throughout the observation window, including times that depend on the small parameter. |
+| [Lattice dynamics](https://github.com/T1mberland/yuruphys/blob/f8699ca68f217ae65074e28bc12e885b7df1102791ee545ee5ae81eeab52f6a9/experiments/lattice-stability/README.md) | A small residual when a smooth wave is sampled on a spatial grid. | Stability of the actual time-stepping rule for the chosen time step and modes. |
+| [Impulse with drag](https://github.com/T1mberland/yuruphys/blob/e8dc9c5b668390ae7a6bac212cb5290342b9721a05004314e20f3125234d2a17/experiments/drag-impulse/README.md) | The external force has a fixed integral as the pulse shrinks. | The pulse duration divided by the momentum relaxation time tends to zero if the approximation neglects drag during the pulse. |
+
+These are reviewer checks, not general built-in diagnostics. The cited
+experiments distinguish formal identities, analytical premises, and
+numerical controls; in particular, a numerical control is not a Lean
+proof of the continuous model.
