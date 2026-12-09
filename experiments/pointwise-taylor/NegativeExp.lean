@@ -65,8 +65,6 @@ theorem quartic_pointwise (n : ℕ) (g x : ℝ) (hg : 0 ≤ g) :
   have hb : boltzmann g x = gaussianWeight x * Real.exp (-q) := by
     unfold boltzmann gaussianWeight q
     rw [← Real.exp_add]
-    congr 1
-    ring
   have hw : finiteWeight (n+1) g x =
       gaussianWeight x * ∑ k ∈ Finset.range (n+1), (-q)^k / (k.factorial : ℝ) := by
     unfold finiteWeight
@@ -78,7 +76,7 @@ theorem quartic_pointwise (n : ℕ) (g x : ℝ) (hg : 0 ≤ g) :
       congr 1
       omega
     unfold weightedTerm q
-    rw [hp, neg_pow, div_pow, mul_pow]
+    rw [hp, neg_div, div_pow, neg_pow, mul_pow]
     ring
   rw [hb, hw, ← mul_sub, abs_mul, abs_of_pos hG]
   calc
