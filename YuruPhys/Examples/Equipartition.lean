@@ -52,7 +52,7 @@ theorem flux_hasDerivAt (β m V p : ℝ) (massPositive : 0 < m) :
     HasDerivAt (flux β m V) (fluxDerivative β m V p) p := by
   have hm : m ≠ 0 := ne_of_gt massPositive
   have hpow : HasDerivAt (fun x : ℝ => x ^ 2) (2 * p) p := by
-    simpa using (hasDerivAt_id' p).pow 2
+    simpa using (hasDerivAt_pow 2 p)
   have hcancel : 2 * p / (2 * m) = p / m := by
     field_simp <;> ring
   have hH : HasDerivAt (hamiltonian m V) (p / m) p := by
