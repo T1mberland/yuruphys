@@ -59,3 +59,11 @@ import YuruPhys
 #phys_report YuruPhys.Classical.DivergentPartition.finiteIntegral domain "finite sum and integral interchange under integrability" source "docs/DIVERGENT_PARTITION.md"
 #phys_report YuruPhys.Classical.DivergentPartition.finiteApproximation domain "conditional finite approximation under explicit integrated remainder bound" source "docs/DIVERGENT_PARTITION.md"
 #phys_report YuruPhys.Classical.DivergentPartition.finiteBigO domain "conditional asymptotic estimate with uniform remainder premise" source "docs/DIVERGENT_PARTITION.md"
+
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.taylor_bound domain "negative real argument Taylor bound" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.quartic_pointwise domain "nonnegative coupling quartic weight pointwise bound" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.quartic_integrated_remainder domain "nonnegative coupling integrated quartic remainder with integrability" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.gaussianNormalization_pos domain "positive actual Gaussian normalization" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.actualMoment_zero domain "actual Gaussian zeroth normalized moment" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.actualMoment_succ domain "actual Gaussian normalized moment recurrence" source "docs/DIVERGENT_PARTITION.md"
+#phys_report YuruPhys.Classical.DivergentPartition.Remainder.observed_partition_bound domain "finite quartic approximation for nonnegative physical coupling" source "docs/DIVERGENT_PARTITION.md"

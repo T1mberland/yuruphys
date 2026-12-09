@@ -11,9 +11,9 @@ A formal exponential expansion suggests coefficients
     a_n = (-1)^n M_(2n)/(4^n n!),
 
 where M_j is the Gaussian normalized moment of x^(2j).
-We explicitly assume M_0=1 and M_(j+1)=(2j+1) M_j when connecting
-the coefficients to the physical Gaussian integral. These standard
-moment identities are not re-proved here.
+The generic interface takes M_0=1 and M_(j+1)=(2j+1) M_j as
+premises. For this particular integral they are established directly
+from the Gaussian normalization and the Gamma recurrence.
 
 ## Formal calculation
 
@@ -53,9 +53,18 @@ then finiteApproximation proves
 With one B and the assumptions eventually valid along the chosen
 filter, finiteBigO gives an actual Mathlib IsBigO statement.
 Use the right-sided neighborhood of zero for the physical expansion.
-The integrated remainder bound is a named hypothesis, not a theorem
-of this module. A Taylor remainder estimate for exp(-y) with y>=0
-and a finite Gaussian moment is one standard way to discharge it.
+The generic interface still takes the integrated remainder as a named
+hypothesis. For the actual quartic weight with nonnegative coupling,
+`Remainder.quartic_integrated_remainder` supplies the upper bound and
+proves integrability of the difference, using Mathlib's Lagrange remainder
+and Gaussian integrability. At cutoff N ≥ 1 the upper bound is
+`g^N / (4^N * N!)` times the unnormalized Gaussian moment of `x^(4*N)`.
+`Remainder.observed_partition_bound` combines this estimate with the
+actual Gaussian recurrence, positive normalization, and integrability.
+It proves the finite error bound for every cutoff N ≥ 1 and every
+nonnegative coupling without assumed analytic witnesses. This does not
+prove an optimal cutoff, an exponentially small remainder estimate, or
+resummation.
 
 No infinite sum/integral exchange is performed. No Borel or other
 resummation is defined; any future such claim must carry a separate
@@ -72,7 +81,7 @@ premise when claiming the actual analytic approximation.
 The existing ledger reports the named assumptions and their types.
 The formal divergence proof does not depend on the Gaussian moment
 premises; those enter only when identifying the physical coefficients.
-No new package dependencies. The first draft awaits CI.
+No new package dependencies.
 
     lake build
     lake env lean YuruPhys/Tests/DivergentPartition.lean
