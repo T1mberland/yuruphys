@@ -12,8 +12,12 @@ import sys
 MARKER = "YURUPHYS_REPORT "
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 LITERAL_POLICY = "conservative_all_outer_proposition_binders"
-UNFOLDED_POLICY = "conservative_reduced_outer_proposition_binders"
-UNFOLDED_FIXTURES = {"YuruPhys.LedgerTests.unfoldedLiteral", "YuruPhys.LedgerTests.unfoldedFalse"}
+UNFOLDED_POLICY = "conservative_one_named_outer_definition"
+UNFOLDED_FIXTURES = {
+    "YuruPhys.LedgerTests.unfoldedLiteral",
+    "YuruPhys.LedgerTests.unfoldedFalse",
+    "YuruPhys.LedgerTests.unfoldedNegation",
+}
 PRODUCTION = {
     "YuruPhys.QED.wardIncomingSteps": (6, "not_assessed"),
     "YuruPhys.QED.wardOutgoingSteps": (6, "not_assessed"),
@@ -84,6 +88,7 @@ REGRESSION = {
         ("wrappedLiteral", 0, "not_assessed"),
         ("unfoldedLiteral", 1, "not_assessed"),
         ("unfoldedFalse", 1, "known_conflict"),
+        ("unfoldedNegation", 0, "not_assessed"),
     ]
 }
 
@@ -133,6 +138,8 @@ def validate(reports, suite=None):
             suite == "regression" and REGRESSION.get(name, (0, ""))[1] == "known_conflict"
         ):
             errors.append(f"{name}: contradictory premises detected")
+        if suite == "regression" and name.endswith(".unfoldedNegation") and not r["conclusion"].startswith("¬"):
+            errors.append(f"{name}: negated conclusion was not preserved")
         if expected is not None and expected.get(name) != (len(premises), consistency):
             errors.append(f"{name}: unexpected premise count or consistency status")
     if expected is not None and seen != set(expected):
@@ -147,7 +154,7 @@ def render(reports):
         print(f"  Domain: {r['domain']}; source: {r['source'] or '(not supplied)'}")
         print(f"  Consistency: {r['consistency_status']} (limited diagnostics)")
         if r["dependency_policy"] == UNFOLDED_POLICY:
-            print("  Premise view: outer binders after opt-in reduction")
+            print("  Premise view: outer binders after one named definition was unfolded")
         for b in r["declared_premises"]:
             print(f"  premise {b['name']}: {b['type']}")
         for c in r["conflicts"]:

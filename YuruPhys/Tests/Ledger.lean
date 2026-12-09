@@ -37,6 +37,12 @@ def WrappedFalse : Prop := False → (0 : Int) = 1
 
 theorem unfoldedFalse : WrappedFalse := falsePremise
 
+def WrappedNegation : Prop := ¬ ((0 : Int) = 1)
+
+theorem unfoldedNegation : WrappedNegation := by
+  show ¬ ((0 : Int) = 1)
+  decide
+
 end YuruPhys.LedgerTests
 
 #phys_report YuruPhys.LedgerTests.exactAlgebra domain "regression" source ""
@@ -48,5 +54,11 @@ end YuruPhys.LedgerTests
 #phys_report YuruPhys.LedgerTests.indirectConflict domain "regression" source ""
 #phys_report YuruPhys.LedgerTests.duplicateValue domain "regression" source ""
 #phys_report YuruPhys.LedgerTests.wrappedLiteral domain "regression" source ""
-#phys_report_unfold YuruPhys.LedgerTests.unfoldedLiteral domain "regression" source ""
-#phys_report_unfold YuruPhys.LedgerTests.unfoldedFalse domain "regression" source ""
+#phys_report_unfold YuruPhys.LedgerTests.unfoldedLiteral via YuruPhys.LedgerTests.WrappedAlgebra domain "regression" source ""
+#phys_report_unfold YuruPhys.LedgerTests.unfoldedFalse via YuruPhys.LedgerTests.WrappedFalse domain "regression" source ""
+#phys_report_unfold YuruPhys.LedgerTests.unfoldedNegation via YuruPhys.LedgerTests.WrappedNegation domain "regression" source ""
+
+/-- error: requested outer definition YuruPhys.LedgerTests.WrappedAlgebra does not match theorem type
+  YuruPhys.LedgerTests.WrappedNegation -/
+#guard_msgs in
+#phys_report_unfold YuruPhys.LedgerTests.unfoldedNegation via YuruPhys.LedgerTests.WrappedAlgebra domain "" source ""
