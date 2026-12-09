@@ -25,3 +25,10 @@ import YuruPhys
 #phys_report YuruPhys.Classical.Impulse.velocityAfterOfJump domain "exact algebra with positive mass" source "docs/IMPULSE.md"
 #phys_report YuruPhys.Classical.Impulse.energyChangeOfJump domain "exact kinetic energy change from momentum jump" source "docs/IMPULSE.md"
 #phys_report YuruPhys.Classical.Impulse.kineticEnergyChange domain "conditional kinetic energy change, no distribution product" source "docs/IMPULSE.md"
+
+#phys_report YuruPhys.Classical.Equipartition.flux_hasDerivAt domain "exact product and chain rule at fixed configuration" source "docs/EQUIPARTITION.md"
+#phys_report YuruPhys.Classical.Equipartition.boundaryBalance domain "actual real integral; integrability is explicit" source "docs/EQUIPARTITION.md"
+#phys_report YuruPhys.Classical.Equipartition.equipartitionWithBoundary domain "normalized expectation with an explicit boundary correction" source "docs/EQUIPARTITION.md"
+#phys_report YuruPhys.Classical.Equipartition.equipartition domain "conditional canonical equipartition; vanishing boundary assumed" source "docs/EQUIPARTITION.md"
+#phys_report YuruPhys.Classical.Equipartition.finiteBoundary domain "exact nonzero boundary term on a finite interval" source "docs/EQUIPARTITION.md"
+#phys_report YuruPhys.Classical.Equipartition.zeroNormalizationNotEnough domain "division by zero cannot recover equipartition" source "docs/EQUIPARTITION.md"

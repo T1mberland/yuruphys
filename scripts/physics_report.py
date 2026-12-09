@@ -35,6 +35,12 @@ PRODUCTION = {
     "YuruPhys.Classical.Impulse.velocityAfterOfJump": (2, "not_assessed"),
     "YuruPhys.Classical.Impulse.energyChangeOfJump": (1, "not_assessed"),
     "YuruPhys.Classical.Impulse.kineticEnergyChange": (3, "not_assessed"),
+    "YuruPhys.Classical.Equipartition.flux_hasDerivAt": (1, "not_assessed"),
+    "YuruPhys.Classical.Equipartition.boundaryBalance": (3, "not_assessed"),
+    "YuruPhys.Classical.Equipartition.equipartitionWithBoundary": (5, "not_assessed"),
+    "YuruPhys.Classical.Equipartition.equipartition": (6, "not_assessed"),
+    "YuruPhys.Classical.Equipartition.finiteBoundary": (0, "not_assessed"),
+    "YuruPhys.Classical.Equipartition.zeroNormalizationNotEnough": (0, "not_assessed"),
 }
 REGRESSION = {
     "YuruPhys.LedgerTests." + name: (count, status)

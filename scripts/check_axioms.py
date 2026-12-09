@@ -51,6 +51,12 @@ EXPECTED = {
     "YuruPhys.Classical.Impulse.velocityAfterOfJump",
     "YuruPhys.Classical.Impulse.energyChangeOfJump",
     "YuruPhys.Classical.Impulse.kineticEnergyChange",
+    "YuruPhys.Classical.Equipartition.flux_hasDerivAt",
+    "YuruPhys.Classical.Equipartition.boundaryBalance",
+    "YuruPhys.Classical.Equipartition.equipartitionWithBoundary",
+    "YuruPhys.Classical.Equipartition.equipartition",
+    "YuruPhys.Classical.Equipartition.finiteBoundary",
+    "YuruPhys.Classical.Equipartition.zeroNormalizationNotEnough",
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
