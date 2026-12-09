@@ -57,3 +57,32 @@ phases \(\pm0.73\), the second coefficient is about −0.600252 in both
 cases, while the third changes sign (about ±0.560770). The first
 coefficient is at the rounding floor. Direct periodic quadrature
 agrees with the Bessel series on the test cases.
+
+## A noise margin, not just a nonzero coefficient
+
+Suppose each retained coefficient vector has a combined Euclidean error
+at most \(\varepsilon\), and the task is to decide between the two given
+phases \(\phi\) and \(-\phi\). With harmonics 1 and 2 the two predicted
+vectors are distance \(4|J_1(a)\sin\phi|\) apart; adding coefficient 3
+changes the distance to \(4|\sin\phi|\sqrt{J_1(a)^2+J_3(a)^2}\).
+The two closed noise balls intersect exactly when this distance is at most
+\(2\varepsilon\): the midpoint is an ambiguous observation when they
+intersect, and the triangle inequality rules ambiguity out otherwise.
+This is a necessary **and** sufficient margin for bounded error in the
+stated two-phase problem, with known \(a\) and identical normalization.
+It is not a guarantee under an unknown modulation depth or phase drift.
+
+At the root check near \(a=3.83170597\) and \(\phi=0.73\), the first two
+coefficients have zero exact margin, whereas the first three have a
+margin near 0.560770 in the normalized coefficient units. Close to
+the root the first margin grows only linearly in the depth offset,
+because \(J_1'(a_*)\ne0\). This separates two failure modes: a genuine
+blind spot exactly at the root and poor tolerance of coefficient error
+even at nearby depths that are mathematically identifiable.
+
+For arbitrary two phases \(\phi,\psi\), using all four gives
+\(\|c(\phi)-c(\psi)\|_2\ge 2s_{\min}|\sin((\phi-\psi)/2)|\), where
+\(s_{\min}\) is the smaller gain norm specified above. The bound
+comes from the diagonal odd/even Gram matrix, so it does not assume
+the true phase is near zero. No assumption on the probability law of
+the perturbation, Lean proof, or lab validation is asserted.
