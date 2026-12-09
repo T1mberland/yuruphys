@@ -32,6 +32,7 @@ example (β I Z : ℝ) (hb : 0 < β) (hz : Z ≠ 0)
     (h : Z = (2 * β) * I) : I / Z ≠ 1 / β := by
   intro bad
   have hbad := (div_eq_div_iff hz (ne_of_gt hb)).mp bad
-  nlinarith [h, hbad]
+  have hzero : Z = 0 := by nlinarith [h, hbad]
+  exact hz hzero
 
 end YuruPhys.Tests.Equipartition
