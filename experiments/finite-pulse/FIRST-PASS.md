@@ -1,0 +1,14 @@
+# D04 — first-pass root derivation, frozen before external reference lookup
+Base 1f5989eb1da63042f3e0073f54bd4c326ec031c1e7a3a590a0fa2f2cb50beeb6. Root is the solver on this first pass, not an independent model or blinded agent comparison. No Lean or CAS has run and no failure is claimed.
+
+## Input
+A transition driven for finite time T uses the energy response of the observation envelope. For a bounded spectral density profile f with resonance at ω=0, compare abrupt rectangular gating and a sine envelope sin(πt/T), renormalizing each by its integrated squared amplitude. Does replacing the response with a delta have the same error order for a bounded Lipschitz resonance profile and for a bounded profile twice differentiable near resonance? Give a sharp witness for anything claimed.
+
+## Original first-pass derivation
+With w supported on [0,1], W(u)=∫w(s)e^{ius}ds and E=∫|w|²ds, the normalized response as a density in ω is T k(Tω), k=|W|²/(2πE). Parseval gives mass one. The target error is ∫k(u)[f(u/T)−f(0)]du. Both envelopes are real so k is even. For w=1 the response is (1−cos Tω)/(πTω²). Split at 1/T and 1 in ω. In the middle, the Lipschitz bound integrates as 1/(Tω), giving O(log T/T), and both tails give O(1/T). For the bounded profile min(|ω|,1), the middle contribution is (2/πT) times log T + O(1), since ∫_1^T cos u/u du is bounded. For a twice continuously differentiable near-zero profile, replace f by its even part and remove the odd linear term. Then [f_even(ω)−f(0)]/ω² is L¹ by boundedness, so after multiplying by T the limiting bias is (1/π) times its integral, by Riemann–Lebesgue. This order can be sharp even if the profile vanishes in a neighborhood of zero: take a bounded smooth nonnegative nonzero bump supported away from zero.
+
+For w=sin(πs) on [0,1], the zero extension is H¹ and |W(u)|=O(u⁻²) by integration by parts twice, interpreting the jump of the first derivative via endpoint terms. Parseval for w' gives ∫u²k(u)du=π². Then Lipschitz error ≤Lip(f)∫|u|k(u)du/T, and for the cusp min(|ω|,1), multiplying the error by T tends to the positive first absolute moment by dominated convergence. With the same local smoothness and boundedness as above, globally |f_even(ω)−f(0)|≤Cω², so T² bias tends by dominated convergence to π² f''(0)/2. Sharp example f(ω)=ω²/(1+ω²) gives π². Comparison is at equal integrated drive power, not equal peak amplitude, and holds for this response model only. No claim about actual lifetime broadening or all finite-time transition models.
+
+## Next independent audit
+Find physics source for finite-time golden-rule derivation and compare numerical response, then run only a small verification target if it flags a real coverage mistake; record no mistake if none found. Review branch or docs only until recurrent failures show a missing feature. No benefit claim from unrun proofs.
+
