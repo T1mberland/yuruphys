@@ -2,7 +2,7 @@
 
 This is a root candidate plus a separate numerical/analytic check against the
 frozen acceptance criteria. It is not an independent AI solver comparison.
-No Lean or premise report has been run at this stage.
+The final paragraphs distinguish the Lean checks from the ODE calculation.
 
 Let \(w=\sqrt{1-\gamma^2}\). The periodic particular solution is
 \(-\cos(t)/(2\gamma)\). The homogeneous transient cancels its nonzero
@@ -41,3 +41,21 @@ by RK4 with two step sizes. For \(\gamma=0.001,n=3\), the normalized result
 is approximately 0.018673, not 1; \(n=159\) gives 0.631762. The script
 also tests the explicit envelope bound on all 16 cases. RK4 step refinement
 is a cross-check, not a certified error bound or experimental validation.
+
+## What the tools add
+
+[Ordinary Lean CI](https://github.com/T1mberland/yuruphys/actions/runs/48386703740/job/148599055150)
+checks the algebraic startup estimate given the stroboscopic formula and proves
+that the constant steady value does not meet that same estimate. It does not
+derive the ODE solution or source premises. A wrong final target is therefore
+detectable without a new proof language.
+
+The original [ledger comparison](https://github.com/T1mberland/yuruphys/actions/runs/48388628523/job/148605922077)
+reveals a distinct issue: the definitionally equal wrapped and expanded statements
+show zero and five explicit premises, respectively. This is a display gap, not
+a kernel soundness issue. The [opt-in reproduction](https://github.com/T1mberland/yuruphys/actions/runs/48392475008/job/148619833426)
+checks all three modes: legacy alias 0, explicit 5, opted-in alias 5. The small
+[separate Draft #30](https://github.com/T1mberland/yuruphys/pull/30) carries the
+new mode and regression tests. It does not infer physical assumptions or inspect
+arbitrary inner propositions. No independent solver-accuracy comparison has
+been run.
