@@ -17,3 +17,24 @@ At `h=10⁻¹⁸` the two rounded angles equal the stored critical angle in bina
 The identities `Q = sin(2*tc+d)*sin(-d)` for signed detuning `d` and `1 - R = 4*x/(1+x)^2` for real `x=√Q/a` remove that cancellation without changing the physical model. The first identity is for the same exact model with `ν=sin(tc)`; it is not a procedure to recover a lost detuning from a rounded angle. At (h=10^{-18}), the stabilized ratios to the leading predictions are 0.9999999973250387 (power deficit below) and 0.9999999999999999 (phase above). Above threshold power is one exactly in the model; below threshold the phase is zero locally. This illustrates distinction between two observables and their validity domains, not experimental validation.
 
 `node compare.mjs` reproduces the diagnostic. Use `reference-v8.json` for the observed run. Last digits are platform-dependent. This was a root first pass followed by a reference check, not an independent model comparison. It reveals a numerical validation issue, not a missing proof-kernel feature; no change to the library.
+
+## Two-parameter scope regression: a nearly index-matched interface
+
+The first-pass asymptotic holds for **fixed** \(\nu<1\). In a sweep where the two refractive indices approach each other, let \(\eta=\arccos\nu\) and take the detuning magnitude \(h=\lambda\eta\). The incident angle below critical is \(\pi/2-(1+\lambda)\eta\). Then \(a=\sin((1+\lambda)\eta)\), \(Q=\sin((2+\lambda)\eta)\sin(\lambda\eta)\), and
+\[
+x=\sqrt Q/a \longrightarrow \frac{\sqrt{(1+\lambda)^2-1}}{1+\lambda}.
+\]
+At \(\lambda=1/4\), this gives \(x\to3/5\), hence the actual deficit tends to \(15/16\). Extrapolating the fixed-index leading term instead gives \(4\sqrt{2\lambda}=2\sqrt 2>1\). That is a scope error, not a floating-point artifact. Above critical with \(0<\lambda<1\), the phase tends to \(-2\arccos(1-\lambda)\) while reflected power is still one exactly. Both results follow from the sine factorization and \(\sin t/t\to1\). The separate small parameter for the fixed-index leading approximation near grazing is \(h/\eta\), not \(h\) alone.
+
+Reproduce the regression below in Node or a browser console. The grazing deficit tends to 0.9375, not 2.8284; this test uses \(\eta\) directly because at \(\eta=10^{-9}\) binary64 has already rounded \(\cos\eta\) to one. The two-parameter error remains even at exact arithmetic. This extension is an explicit counterexample to a strengthened scope, not an error in the initial fixed-index claim.
+
+```js
+for (const eta of [1e-1, 1e-3, 1e-5, 1e-9]) {
+  const h = eta / 4;
+  const x = Math.sqrt(Math.sin(2*eta+h)*Math.sin(h))/Math.sin(eta+h);
+  const y = Math.sqrt(Math.sin(2*eta-h)*Math.sin(h))/Math.sin(eta-h);
+  const k = Math.sqrt(2*Math.cos(eta)/Math.sin(eta)*h);
+  console.log({eta, deficit: 4*x/(1+x)**2, extrapolatedDeficit: 4*k,
+    phase: -2*Math.atan(y), extrapolatedPhase: -2*k});
+}
+```
