@@ -4,6 +4,7 @@
 
 - **Scope:** In the [D02 negative control](https://github.com/T1mberland/yuruphys/blob/5840225a9fef2d4d5e006b0756ceff5c5752302797ba2a1f330e4f16af2e733b/experiments/expected-scope/README.md#verified-outcome) a genuine pointwise proof passed both Lean and the ledger but failed the independently fixed uniform target. The extra gate is an ordinary Lean type check, with the ledger making the declared premises inspectable. The negative candidate was deliberately constructed, not a spontaneous solver error.
 - **Justification:** In [Draft #29](https://github.com/T1mberland/yuruphys/pull/29), the quartic partition example no longer assumes the finite integrated error or the Gaussian moment recurrence. These are proofs with standard Mathlib, not new checker features.
+- **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
 - **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
 
 ## Reproduce or inspect the individual cases
@@ -20,6 +21,7 @@
 | D08 | [Critical-angle Fresnel optics](https://github.com/T1mberland/yuruphys/commit/58e3df5fe920505ead570e2b94cb959875f7e9b7278ecc6d35948a0a8de343b9) | Signed detuning can round away. Fixed-material asymptotic also fails under a particular joint grazing limit. |
 | D09 | [Laser-flash heat diffusion](https://github.com/T1mberland/yuruphys/commit/be88eb0f92a8556ecb10b42260e95183b125bdbb5cc29fef332ea463c4fa2b33) | Early tails need a stable representation and a pulse-width assumption; Lean verifies one series-tail bound, not the heat model. |
 | D10 | [RC thermal noise](https://github.com/T1mberland/yuruphys/commit/38f6494f597b4f45bd62275160260dde83d8e79faeb5f9612155a14df743a6af) | Initial preparation changes short-window scaling. Lean rejects the stronger claim by a constructive counterexample in the model. |
+| D11 | [High-Q resonator startup](https://github.com/T1mberland/yuruphys/blob/cbb36a3cfb33c991d6775c6702c071d9efb6b575996c62d34a0cc08e8805f6e6/experiments/resonator-startup-d11/OUTCOME.md) | Ordinary Lean rejects the steady-state stand-in; the opt-in ledger mode makes five conditions visible again when the correct theorem uses a named statement. |
 
 ## Next evaluation before adding a feature
 
