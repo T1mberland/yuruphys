@@ -51,7 +51,7 @@ PRODUCTION = {
     "YuruPhys.Classical.Continuum.sampledWaveResidual": (7, "not_assessed"),
     "YuruPhys.Classical.Continuum.waveSpeed": (2, "not_assessed"),
     "YuruPhys.Classical.Continuum.oscillatoryBound": (0, "not_assessed"),
-    "YuruPhys.Classical.Continuum.oscillatoryUniform": (0, "not_assessed"),
+    "YuruPhys.Classical.Continuum.oscillatoryUniform": (1, "not_assessed"),
     "YuruPhys.Classical.Continuum.oscillatoryDerivative": (1, "not_assessed"),
     "YuruPhys.Classical.Continuum.derivativeLimitCounterexample": (0, "not_assessed"),
 }
