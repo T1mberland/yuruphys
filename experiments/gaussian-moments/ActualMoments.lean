@@ -77,4 +77,44 @@ theorem actualMoment_succ (j : ℕ) :
     Real.Gamma_add_one (by positivity)]
   norm_num <;> ring
 
+
+private theorem physical_weight_integrable (g : ℝ) (hg : 0 ≤ g) :
+    Integrable (boltzmann g) := by
+  have hg0 : Integrable gaussianWeight := by
+    simpa using evenMoment_integrable 0
+  apply hg0.mono'
+  · unfold boltzmann
+    fun_prop
+  · apply ae_of_all
+    intro x
+    unfold boltzmann gaussianWeight
+    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    apply Real.exp_le_exp.mpr
+    have h : 0 ≤ g * x^4 / 4 := by positivity
+    linarith
+
+/-- Bound for the actual normalized partition and the repository's formal
+coefficients, with no Gaussian recurrence or integrability assumed. -/
+theorem observed_partition_bound (n : ℕ) (g : ℝ) (hg : 0 ≤ g) :
+    |normalizedPartition g - partialSum (n+1) g| ≤
+      (gaussianMoment (2*(n+1)) / (4^(n+1) * ((n+1).factorial : ℝ))) *
+        |g|^(n+1) := by
+  let C : ℝ := gaussianMoment (2*(n+1)) / (4^(n+1) * ((n+1).factorial : ℝ))
+  have hrel :
+    (g^(n+1) / (4^(n+1) * ((n+1).factorial : ℝ))) *
+      (∫ x : ℝ, x^(4*(n+1)) * gaussianWeight x) =
+      Z0 * (C * |g|^(n+1)) := by
+    have hz : Z0 ≠ 0 := ne_of_gt gaussianNormalization_pos
+    have h4 : (4:ℝ)^(n+1) ≠ 0 := by positivity
+    have hfac : ((n+1).factorial : ℝ) ≠ 0 := by positivity
+    dsimp [C, gaussianMoment]
+    rw [abs_of_nonneg hg, show 2*(2*(n+1)) = 4*(n+1) by omega]
+    field_simp <;> ring
+  apply finiteApproximation (n+1) g C actualMoment_zero actualMoment_succ
+    gaussianNormalization_pos (physical_weight_integrable g hg)
+  · intro k _
+    unfold weightedTerm
+    exact (evenMoment_integrable (2*k)).const_mul _
+  · exact (quartic_integrated_remainder n g hg).2.trans_eq hrel
+
 end YuruPhys.Classical.DivergentPartition.Remainder
