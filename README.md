@@ -1,21 +1,33 @@
 # yuruphys
 
-**Strict logic, relaxed physics.** A Lean-based experimental workspace for
-checking formal and conditional physics calculations while making unresolved
-physical or analytic assumptions explicit.
+**Strict logic, relaxed physics.**
 
-## Design
+An experimental Lean 4 workspace for auditing formal and conditional
+physics calculations before their analytic foundations are established.
 
-- Keep Lean's trusted kernel unchanged. No global physics axioms or admitted proofs.
-- Interpret every named physical rule as an ordinary Lean proposition.
-- Carry assumptions through derivations and discharge them when justified.
-- Distinguish exact formal algebra, conditional implications, analytic
-  realization, and controlled approximation. Never infer analytic convergence
-  merely from formal perturbation theory.
-- Reuse existing Lean/Mathlib/Physlib infrastructure where appropriate.
+The Lean kernel remains unchanged. Every named physical assumption is an
+ordinary proposition. A certificate proves an implication from those
+assumptions, never an unconditional claim.
 
-The first milestone is a small assumption-context API and a zero-dimensional
-quartic-theory example. This is an experimental project, not a claim of
-constructive QFT or a new proof calculus.
+## First prototype
 
-See [design notes](docs/DESIGN.md) once the initial prototype is merged.
+The assumption-context API and zero-dimensional quartic theory example
+are in `YuruPhys/`. The example derives the formal coefficient identity
+m₂ = 1 − 3g mod g² from normalization and the Schwinger–Dyson recurrence.
+The independent Python oracle checks higher-order coefficients.
+
+This is **not** a constructive QFT or a proof of convergence/asymptotics.
+Lean 4.28.0 is pinned; no Mathlib dependency yet. The draft has not been
+locally compiled. CI is the first real Lean verification.
+
+## Run
+
+```sh
+lake build
+set -o pipefail
+lake env lean Audit.lean | tee audit.log
+python3 scripts/check_axioms.py < audit.log
+python3 -m unittest discover -s tests -v
+```
+
+See [design notes](docs/DESIGN.md) for scope, limitations and milestones.

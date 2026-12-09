@@ -1,0 +1,6 @@
+name = "yuruphys"
+version = "0.1.0"
+defaultTargets = ["YuruPhys"]
+
+[[lean_lib]]
+name = "YuruPhys"
