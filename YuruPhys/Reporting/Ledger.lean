@@ -120,6 +120,6 @@ elab "#phys_report " decl:ident " domain " domain:str " source " source:str : co
     | throwError "physics report requires a fully qualified theorem name"
   let axioms ← collectAxioms name
   let report ← liftTermElabM <| makeReport name info.type domain.getString source.getString axioms
-  logInfo (MessageData.ofString ("YURUPHYS_REPORT " ++ report.compress))
+  logInfo m!"YURUPHYS_REPORT {report.compress}"
 
 end YuruPhys.Reporting
