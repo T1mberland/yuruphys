@@ -28,6 +28,21 @@ theorem indirectConflict (x y : Int) (_xy : x = y) (_y0 : y = 0)
 theorem duplicateValue (x : Int) (_same : x = -2) (h : -2 = x) :
     x = -2 := h.symm
 
+def WrappedAlgebra : Prop := ∀ x : Int, x = 1 → x + 0 = x
+
+theorem wrappedLiteral : WrappedAlgebra := unusedRule
+theorem unfoldedLiteral : WrappedAlgebra := unusedRule
+
+def WrappedFalse : Prop := False → (0 : Int) = 1
+
+theorem unfoldedFalse : WrappedFalse := falsePremise
+
+def WrappedNegation : Prop := ¬ ((0 : Int) = 1)
+
+theorem unfoldedNegation : WrappedNegation := by
+  show ¬ ((0 : Int) = 1)
+  decide
+
 end YuruPhys.LedgerTests
 
 #phys_report YuruPhys.LedgerTests.exactAlgebra domain "regression" source ""
@@ -38,3 +53,12 @@ end YuruPhys.LedgerTests
 #phys_report YuruPhys.LedgerTests.falsePremise domain "regression" source ""
 #phys_report YuruPhys.LedgerTests.indirectConflict domain "regression" source ""
 #phys_report YuruPhys.LedgerTests.duplicateValue domain "regression" source ""
+#phys_report YuruPhys.LedgerTests.wrappedLiteral domain "regression" source ""
+#phys_report_unfold YuruPhys.LedgerTests.unfoldedLiteral via YuruPhys.LedgerTests.WrappedAlgebra domain "regression" source ""
+#phys_report_unfold YuruPhys.LedgerTests.unfoldedFalse via YuruPhys.LedgerTests.WrappedFalse domain "regression" source ""
+#phys_report_unfold YuruPhys.LedgerTests.unfoldedNegation via YuruPhys.LedgerTests.WrappedNegation domain "regression" source ""
+
+/-- error: requested outer definition YuruPhys.LedgerTests.WrappedAlgebra does not match theorem type
+  YuruPhys.LedgerTests.WrappedNegation -/
+#guard_msgs in
+#phys_report_unfold YuruPhys.LedgerTests.unfoldedNegation via YuruPhys.LedgerTests.WrappedAlgebra domain "" source ""
