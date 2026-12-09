@@ -23,8 +23,13 @@
 | D10 | [RC thermal noise](https://github.com/T1mberland/yuruphys/commit/38f6494f597b4f45bd62275160260dde83d8e79faeb5f9612155a14df743a6af) | Initial preparation changes short-window scaling. Lean rejects the stronger claim by a constructive counterexample in the model. |
 | D11 | [High-Q resonator startup](https://github.com/T1mberland/yuruphys/blob/cbb36a3cfb33c991d6775c6702c071d9efb6b575996c62d34a0cc08e8805f6e6/experiments/resonator-startup-d11/OUTCOME.md) | Ordinary Lean rejects the steady-state stand-in; the opt-in ledger mode makes five conditions visible again when the correct theorem uses a named statement. |
 
+| D12 | [Phase-modulated interferometry](https://github.com/T1mberland/yuruphys/blob/f1a08651c413255e4b0b36f873bb56f7026278ca80cd70f011b2b11511614e0b/experiments/interferometer-harmonics-d12/OUTCOME.md) | A first-harmonic zero destroys the sign information; a higher harmonic restores it with a finite noise margin. No Lean or new feature. |
+| D13 | [Basset pulse response](https://github.com/T1mberland/yuruphys/blob/879c202b44440a389ffce1633581cec2ec8e07fba39720c2f119738e4bd6d54a/experiments/basset-pulse-d13/OUTCOME.md) | Fixed-history late-time and fixed-time weak-history require different estimates. A real quadrature failure was fixed by reparameterization, not by a Lean feature. |
+
 ## Next evaluation before adding a feature
 
 Freeze one new physical task, its acceptance statement and resource budget. Keep the solver input separate from the reference and from the independently specified Lean target. Compare three workflows on the same input: text plus numerical checks, ordinary Lean with the frozen target, and the same Lean target plus the yuruphys report. Use equal review time and record (i) wrong claims accepted, (ii) missing/incorrect assumptions identified, and (iii) time or iterations to reach an accepted claim. Preserve raw outputs; do not score an unusable result as a proof just because its declaration elaborates.
+
+For a first paired audit, the D11 named-vs-expanded pair is a positive control for the assumption report; a numerical-only failure such as D13 is a negative control. Neither can count as independent evidence on a fresh task.
 
 These trials are exploratory cases, not a blinded study or a success-rate estimate. Some include ordinary Lean or numerical checks only. Add functionality only if a failure survives the existing checks and the smallest proposed change reproducibly catches or resolves it.
