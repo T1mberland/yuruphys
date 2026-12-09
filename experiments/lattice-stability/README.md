@@ -1,6 +1,6 @@
 # D05 — A spatial residual is not trajectory stability
 
-The [original lattice example](/docs/CONTINUUM.md) explicitly proves only
+The [original lattice example](https://github.com/T1mberland/yuruphys/blob/1f5989eb1da63042f3e0073f54bd4c326ec031c1e7a3a590a0fa2f2cb50beeb6/docs/CONTINUUM.md) explicitly proves only
 a residual bound and already makes this distinction. This new comparison
 is a reviewer check, not an independently observed AI failure, and it does
 not alter the original theorem. See the classical [Lax–Richtmyer paper](https://math.berkeley.edu/~wilken/228B.S07/LaxRichtmyer.pdf).
@@ -42,3 +42,14 @@ all modes of a lattice. Those scope and stability obligations cannot
 be inferred from the original residual theorem. Run the figures with
 `node experiments/lattice-stability/numeric.mjs`. No
 library feature or new dependency is included.
+
+## Verified outcome
+
+[CI passed](https://github.com/T1mberland/yuruphys/actions/runs/48320559423/job/148361605143)
+for the three scalar identities and all four numerical cases. At 64
+sites the forward Euler high-mode energy-coordinate norm is multiplied
+by (2^{48}); the leapfrog position stays at or below its initial
+amplitude in the tested example. The low-mode sampled semidiscrete
+error divided by (h^2) is approximately 7.75 over the tested grids.
+Do not infer control of the whole lattice from the verified algebra or
+this finite sample. Plain Lean suffices for the identities.
