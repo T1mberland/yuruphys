@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Tactic
+import YuruPhys.Reporting.Ledger
 
 namespace ResonatorD11
 
@@ -57,7 +58,19 @@ theorem steady_not_startup : ¬ StartupScope (fun _ _ _ _ => 1) := by
     (by norm_num) (by norm_num)
   norm_num [Real.exp_zero] at hb
 
+/-- Same statement, unfolded as explicit binders for reporting. -/
+theorem startup_scope_explicit (g s w d : ℝ) (hg : 0 ≤ g) (hs : 0 ≤ s)
+    (hw : 1/2 ≤ w) (hd : 0 ≤ d) (hds : d ≤ g*s) :
+    |startup g s w d - (1 - Real.exp (-s))| ≤
+      Real.exp (-s) * (g^2*(s^2/2+2*s)) :=
+  startup_scope g s w d hg hs hw hd hds
+
+-- Earn the claim by ordinary Lean's type check in both presentations.
+example : StartupScope startup := startup_scope_explicit
+
 end ResonatorD11
 
 #print axioms ResonatorD11.startup_scope
 #print axioms ResonatorD11.steady_not_startup
+#phys_report ResonatorD11.startup_scope domain "positive damping startup; wrapped scope" source "experiments/resonator-startup-d11/REVIEW.md"
+#phys_report ResonatorD11.startup_scope_explicit domain "positive damping startup; expanded scope" source "experiments/resonator-startup-d11/REVIEW.md"
