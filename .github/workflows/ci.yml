@@ -16,4 +16,7 @@ jobs:
       - name: Classical release verification gate
         run: bash scripts/verify_classical.sh
       - name: Check resonator startup scope and negative control
-        run: lake env lean experiments/resonator-startup-d11/StartupScope.lean
+        run: |
+          set -o pipefail
+          lake env lean experiments/resonator-startup-d11/StartupScope.lean | tee /tmp/yu-resonator.log
+          python3 experiments/resonator-startup-d11/check_ledger.py /tmp/yu-resonator.log
