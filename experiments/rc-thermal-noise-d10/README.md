@@ -16,4 +16,10 @@ With u between zero and one, compute the equilibrium expression as 2 times the i
 
 At x=10⁻⁸, direct evaluation gives a normalized clamp variance about 1.22 rather than 6.67×10⁻⁹. At x=10⁻¹² the direct value is negative. The positive integral recovers the analytical scaling. The physics issue is separate: if the capacitor was equilibrated, short-window averaging leaves almost the full kBT/C variance, while the zero-clamped case grows with the duration rather than remaining at kBT/C. The same filter does not imply the same noise for different initial preparations.
 
-Run `node compare.mjs`. Reference binary64 values are in `reference-v8.json`. This is a root first pass plus an executed comparison, not an independent solver trial or Lean verification. No library changes.
+Run `node compare.mjs`. Reference binary64 values are in `reference-v8.json`. This is a root first pass plus an executed comparison, not an independent solver trial. See the separate, narrower Lean check below. No library changes.
+
+## Lean counterexample to dropping the preparation premise
+
+[`InitialVariance.lean`](InitialVariance.lean) checks that \(((1-e^{-x})/x)^2\ge1/4\) for \(0<x\le1\). Thus if the algebraic model has any positive initial variance \(a\), then for every proposed finite constant \(C\) and every short-window threshold \(e>0\) there is a window \(0<x<e\) for which its variance exceeds \(Cx\), even if the driven part is only known to be nonnegative. The proof chooses an explicit \(x\). This gives a counterexample to extending the zero-clamp conclusion to arbitrary preparation, rather than just a mismatch of Lean types.
+
+[Branch CI](https://github.com/T1mberland/yuruphys/actions/runs/48376794617/job/148563622773) checked the theorem in addition to the standard release gate; only `propext`, `Classical.choice`, and `Quot.sound` are used. The theorem assumes the variance decomposition as the model expression; it does not derive the stochastic process, verify the upper bound for the zero clamp, or certify the floating-point results. No yuruphys kernel extension was needed.
