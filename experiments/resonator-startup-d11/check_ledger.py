@@ -6,8 +6,8 @@ tag = "YURUPHYS_REPORT "
 records = [json.loads(line.partition(tag)[2])
            for line in Path(sys.argv[1]).read_text().splitlines()
            if tag in line]
-assert len(records) == 3, [r["domain"] for r in records]
-alias, explicit, expanded = records
+assert len(records) == 4, [r["domain"] for r in records]
+alias, explicit, expanded, negative = records
 assert alias["theorem"] == expanded["theorem"]
 assert alias["theorem_type"] == expanded["theorem_type"]
 assert alias["dependency_policy"] == explicit["dependency_policy"]
@@ -19,3 +19,6 @@ assert [p["type"] for p in explicit["declared_premises"]] == [
 ]
 assert expanded["axiom_policy_passed"] and expanded["consistency_status"] == "not_assessed"
 print("Ledger scope: legacy alias 0; explicit 5; opt-in unfolding 5")
+assert negative["theorem"].endswith(".steady_not_startup")
+print("Negation report:", negative["result_status"], repr(negative["conclusion"]),
+      [r["type"] for r in negative["declared_premises"]])
