@@ -1,0 +1,3 @@
+# Source and protocol
+
+Detector model: extendable dead time in [Pommé et al., Uncertainty of nuclear counting](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=917522). No measured data are used here. The solver input is PROMPT.md alone; for a future paired comparison, freeze the required acceptance statement independently before grading. Baseline yuruphys: `1f5989eb1da63042f3e0073f54bd4c326ec031c1e7a3a590a0fa2f2cb50beeb6`. This branch freezes the input only; a run, an independent audit, and any Lean bridge are separate milestones.
