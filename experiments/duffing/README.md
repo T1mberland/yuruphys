@@ -21,3 +21,17 @@ Reproduce from the repository root (`sympy` is optional, for CAS only):
 `FirstAttempt.lean` is the unchanged trial, not a gate that must succeed.
 On branch CI its trace is printed before checking the Mathlib baseline.
 No yuruphys feature is added by this experiment.
+
+
+## Observed result
+
+The [existing CI job](https://github.com/T1mberland/yuruphys/actions/runs/48288724780/job/148250217090)
+checked revision `919aad73ad6cfe54c0d4ba8c53c52020b867521ad2dcaf26b31c915950262558`.
+The original `ring` invocation did not close an identity involving
+both `sin τ` and `cos τ`; it lacked the trigonometric relation, not
+a physics-specific proof feature. The Mathlib-only correction using
+`Real.cos_three_mul` passed along with its negative control. SymPy
+also derived the residual and the coefficients and identified the
+remaining resonance when the frequency shift was omitted.
+There is no evidence from D01 that a new yuruphys feature is needed.
+This branch is an experiment, not a proposal to expand the API.
