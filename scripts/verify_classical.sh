@@ -15,9 +15,10 @@ python3 -m unittest discover -s tests -v
 
 # D02 scope pilot: keep the requested type outside the solver's theorem.
 scope_src=experiments/expected-scope/Checked.lean
-lake env lean "$scope_src" | python3 scripts/physics_report.py
 scope_dir="$(mktemp -d "$PWD/.lake/scope.XXXXXX")"
 trap 'rm -rf "$scope_dir"' EXIT
+lake env lean "$scope_src" | tee "$scope_dir/checked.log"
+python3 scripts/physics_report.py < "$scope_dir/checked.log"
 {
   cat "$scope_src"
   echo 'example : ExpectedScope.Uniform ExpectedScope.bad := ExpectedScope.pointwise_bad'
