@@ -1,5 +1,7 @@
 # yuruphys
 
+English | [日本語](README.ja.md)
+
 **Strict logic, relaxed physics.**
 
 An experimental Lean 4 workspace for auditing formal and conditional
