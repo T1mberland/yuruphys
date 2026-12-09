@@ -7,6 +7,17 @@ EXPECTED = {
     "YuruPhys.Checked.map", "YuruPhys.Checked.combine",
     "YuruPhys.Checked.dischargeHead", "YuruPhys.Checked.close",
     "YuruPhys.Phi4.twoPoint", "YuruPhys.Phi4.twoPointOfIdentities",
+    "YuruPhys.Phi4.Formal.coeff_normalized",
+    "YuruPhys.Phi4.Formal.coeff_sd_zero",
+    "YuruPhys.Phi4.Formal.coeff_sd_succ",
+    "YuruPhys.Phi4.Formal.coeff_sd",
+    "YuruPhys.Phi4.Formal.formalHolds",
+    "YuruPhys.Phi4.Formal.even_unique",
+    "YuruPhys.Phi4.Formal.checked_even_unique",
+    "YuruPhys.Phi4.Formal.firstJet_holds",
+    "YuruPhys.Phi4.Formal.firstJet_witness",
+    "YuruPhys.Phi4.Formal.twoPoint_coefficients",
+    "YuruPhys.Phi4.Formal.checked_twoPoint_coefficients",
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
