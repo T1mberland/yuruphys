@@ -59,3 +59,14 @@ checks all three modes: legacy alias 0, explicit 5, opted-in alias 5. The small
 new mode and regression tests. It does not infer physical assumptions or inspect
 arbitrary inner propositions. No independent solver-accuracy comparison has
 been run.
+
+### Narrowed after adversarial review
+
+The initial expanding implementation [also unfolded negation](https://github.com/T1mberland/yuruphys/actions/runs/48400305620/job/148647864864),
+misleadingly listing the proposition being disproved as a physical premise.
+The [narrow version](https://github.com/T1mberland/yuruphys/actions/runs/48402306874/job/148655040500)
+requires an explicit outer definition name and unfolds only that definition.
+It exposes the five conditions of the startup estimate, retains negation as
+the conclusion of the negative theorem, and rejects a mismatched definition.
+[Draft #30's usual CI](https://github.com/T1mberland/yuruphys/actions/runs/48404206965/job/148661866223)
+also verifies the narrowed result. Main is not changed.
