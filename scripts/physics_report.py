@@ -41,6 +41,19 @@ PRODUCTION = {
     "YuruPhys.Classical.Equipartition.equipartition": (6, "not_assessed"),
     "YuruPhys.Classical.Equipartition.finiteBoundary": (0, "not_assessed"),
     "YuruPhys.Classical.Equipartition.zeroNormalizationNotEnough": (0, "not_assessed"),
+    "YuruPhys.Classical.Continuum.taylorCancellation": (0, "not_assessed"),
+    "YuruPhys.Classical.Continuum.centeredFormal": (2, "not_assessed"),
+    "YuruPhys.Classical.Continuum.formalWave": (3, "not_assessed"),
+    "YuruPhys.Classical.Continuum.formalLeading": (3, "not_assessed"),
+    "YuruPhys.Classical.Continuum.latticeScaling": (2, "not_assessed"),
+    "YuruPhys.Classical.Continuum.centeredError": (3, "not_assessed"),
+    "YuruPhys.Classical.Continuum.waveResidual": (5, "not_assessed"),
+    "YuruPhys.Classical.Continuum.sampledWaveResidual": (7, "not_assessed"),
+    "YuruPhys.Classical.Continuum.waveSpeed": (2, "not_assessed"),
+    "YuruPhys.Classical.Continuum.oscillatoryBound": (0, "not_assessed"),
+    "YuruPhys.Classical.Continuum.oscillatoryUniform": (0, "not_assessed"),
+    "YuruPhys.Classical.Continuum.oscillatoryDerivative": (1, "not_assessed"),
+    "YuruPhys.Classical.Continuum.derivativeLimitCounterexample": (0, "not_assessed"),
 }
 REGRESSION = {
     "YuruPhys.LedgerTests." + name: (count, status)

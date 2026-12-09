@@ -6,3 +6,4 @@ import YuruPhys.Reporting.Ledger
 import YuruPhys.Examples.Pendulum
 import YuruPhys.Examples.Impulse
 import YuruPhys.Examples.Equipartition
+import YuruPhys.Examples.Continuum

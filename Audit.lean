@@ -66,3 +66,17 @@ import YuruPhys
 #print axioms YuruPhys.Classical.Equipartition.equipartition
 #print axioms YuruPhys.Classical.Equipartition.finiteBoundary
 #print axioms YuruPhys.Classical.Equipartition.zeroNormalizationNotEnough
+
+#print axioms YuruPhys.Classical.Continuum.taylorCancellation
+#print axioms YuruPhys.Classical.Continuum.centeredFormal
+#print axioms YuruPhys.Classical.Continuum.formalWave
+#print axioms YuruPhys.Classical.Continuum.formalLeading
+#print axioms YuruPhys.Classical.Continuum.latticeScaling
+#print axioms YuruPhys.Classical.Continuum.centeredError
+#print axioms YuruPhys.Classical.Continuum.waveResidual
+#print axioms YuruPhys.Classical.Continuum.sampledWaveResidual
+#print axioms YuruPhys.Classical.Continuum.waveSpeed
+#print axioms YuruPhys.Classical.Continuum.oscillatoryBound
+#print axioms YuruPhys.Classical.Continuum.oscillatoryUniform
+#print axioms YuruPhys.Classical.Continuum.oscillatoryDerivative
+#print axioms YuruPhys.Classical.Continuum.derivativeLimitCounterexample
