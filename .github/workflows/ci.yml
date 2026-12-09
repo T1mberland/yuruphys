@@ -18,5 +18,7 @@ jobs:
           set -o pipefail
           lake env lean Audit.lean | tee audit.log
           python3 scripts/check_axioms.py < audit.log
+      - name: Checked-step regression tests
+        run: lake env lean YuruPhys/Tests/PhysStep.lean
       - name: Independent exact-arithmetic tests
         run: python3 -m unittest discover -s tests -v

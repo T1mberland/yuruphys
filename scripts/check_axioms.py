@@ -14,6 +14,9 @@ EXPECTED = {
     "YuruPhys.QED.wardIncoming",
     "YuruPhys.QED.wardOutgoing",
     "YuruPhys.QED.wrongSign_counterexample",
+    "YuruPhys.QED.wardIncomingSteps",
+    "YuruPhys.QED.wardOutgoingSteps",
+    "YuruPhys.Formal.formalIBPStep",
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
