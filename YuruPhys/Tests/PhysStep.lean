@@ -1,7 +1,7 @@
 import YuruPhys.Examples.ComptonSteps
 import Mathlib.Tactic.NormNum
 
-/-! Regression tests run by Audit.lean. The final example explicitly
+/-! Regression tests elaborated explicitly in CI. The final example explicitly
     demonstrates the limitation of a conditional proof, not a verified
     unconditional physical claim. -/
 

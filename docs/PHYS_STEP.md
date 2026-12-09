@@ -63,6 +63,7 @@ is no claimed paraconsistent logic or general non-explosion guarantee.
 
     lake build
     lake env lean Audit.lean
+    lake env lean YuruPhys/Tests/PhysStep.lean
 
 The implementation is in YuruPhys/Tactic/PhysStep.lean; the worked examples
 are in YuruPhys/Examples/ComptonSteps.lean and regression tests are in

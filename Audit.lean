@@ -1,5 +1,4 @@
 import YuruPhys
-import YuruPhys.Tests.PhysStep
 
 #check YuruPhys.Phi4.twoPoint
 #check YuruPhys.Phi4.twoPointOfIdentities

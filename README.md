@@ -39,6 +39,7 @@ lake build
 set -o pipefail
 lake env lean Audit.lean | tee audit.log
 python3 scripts/check_axioms.py < audit.log
+lake env lean YuruPhys/Tests/PhysStep.lean
 python3 -m unittest discover -s tests -v
 ```
 
