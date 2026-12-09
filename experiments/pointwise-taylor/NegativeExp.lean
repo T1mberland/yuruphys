@@ -77,7 +77,9 @@ theorem quartic_pointwise (n : ℕ) (g x : ℝ) (hg : 0 ≤ g) :
       congr 1
       omega
     unfold weightedTerm q
-    rw [hp, neg_div, div_pow, neg_pow, mul_pow]
+    rw [hp, show -(g * x^4 / 4) = (-1 : ℝ) * (g * x^4) / 4 by ring,
+      div_pow, mul_pow, mul_pow]
+    simp only [div_eq_mul_inv, mul_inv_rev]
     ring
   rw [hb, hw, ← mul_sub, abs_mul, abs_of_pos hG]
   calc
