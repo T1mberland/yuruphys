@@ -12,3 +12,20 @@ lake env lean YuruPhys/Tests/Ledger.lean | python3 scripts/physics_report.py --s
 lake env lean Benchmark.lean | python3 scripts/physics_report.py --json-out benchmark-reports.json
 python3 scripts/benchmark_metrics.py --reports benchmark-reports.json --json-out benchmark-metrics.json
 python3 -m unittest discover -s tests -v
+
+# D02 scope pilot: keep the requested type outside the solver's theorem.
+scope_src=experiments/expected-scope/Checked.lean
+lake env lean "$scope_src" | python3 scripts/physics_report.py
+scope_dir="$(mktemp -d "$PWD/.lake/scope.XXXXXX")"
+trap 'rm -rf "$scope_dir"' EXIT
+{
+  cat "$scope_src"
+  echo 'example : ExpectedScope.Uniform ExpectedScope.bad := ExpectedScope.pointwise_bad'
+} > "$scope_dir/Reject.lean"
+if lake env lean "$scope_dir/Reject.lean" > "$scope_dir/reject.log" 2>&1; then
+  echo 'Scope error was accepted' >&2
+  exit 1
+fi
+cat "$scope_dir/reject.log"
+grep -qi 'type mismatch' "$scope_dir/reject.log"
+grep -q 'ExpectedScope.Uniform ExpectedScope.bad' "$scope_dir/reject.log"
