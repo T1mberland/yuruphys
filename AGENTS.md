@@ -18,3 +18,7 @@
 
 - Prefer the latest matching stable Lean/Mathlib release; pin both and all
   transitive dependencies. Upgrade deliberately in a PR with green CI.
+
+- Before further QFT work, finish the classical-first roadmap in #4.
+  Generate premise reports from the actual theorem types. Do not claim
+  consistency merely from a checked implication or absence of a conflict diagnostic.
