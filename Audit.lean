@@ -48,3 +48,14 @@ import YuruPhys
 #print axioms YuruPhys.Classical.Pendulum.residualBigO
 #print axioms YuruPhys.Classical.Pendulum.linearFrequency
 #print axioms YuruPhys.Classical.Pendulum.sine_not_identity
+
+#print axioms YuruPhys.Classical.Impulse.delta_pair
+#print axioms YuruPhys.Classical.Impulse.derivative_pair
+#print axioms YuruPhys.Classical.Impulse.normalizedProbe
+#print axioms YuruPhys.Classical.Impulse.deltaCoefficient
+#print axioms YuruPhys.Classical.Impulse.delta_not_zero
+#print axioms YuruPhys.Classical.Impulse.jumpDerivative
+#print axioms YuruPhys.Classical.Impulse.momentumJump
+#print axioms YuruPhys.Classical.Impulse.velocityAfterOfJump
+#print axioms YuruPhys.Classical.Impulse.energyChangeOfJump
+#print axioms YuruPhys.Classical.Impulse.kineticEnergyChange

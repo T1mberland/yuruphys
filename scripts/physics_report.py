@@ -25,6 +25,16 @@ PRODUCTION = {
     "YuruPhys.Classical.Pendulum.residualBigO": (2, "not_assessed"),
     "YuruPhys.Classical.Pendulum.linearFrequency": (2, "not_assessed"),
     "YuruPhys.Classical.Pendulum.sine_not_identity": (0, "not_assessed"),
+    "YuruPhys.Classical.Impulse.delta_pair": (0, "not_assessed"),
+    "YuruPhys.Classical.Impulse.derivative_pair": (0, "not_assessed"),
+    "YuruPhys.Classical.Impulse.normalizedProbe": (0, "not_assessed"),
+    "YuruPhys.Classical.Impulse.deltaCoefficient": (1, "not_assessed"),
+    "YuruPhys.Classical.Impulse.delta_not_zero": (0, "not_assessed"),
+    "YuruPhys.Classical.Impulse.jumpDerivative": (2, "not_assessed"),
+    "YuruPhys.Classical.Impulse.momentumJump": (3, "not_assessed"),
+    "YuruPhys.Classical.Impulse.velocityAfterOfJump": (2, "not_assessed"),
+    "YuruPhys.Classical.Impulse.energyChangeOfJump": (1, "not_assessed"),
+    "YuruPhys.Classical.Impulse.kineticEnergyChange": (3, "not_assessed"),
 }
 REGRESSION = {
     "YuruPhys.LedgerTests." + name: (count, status)

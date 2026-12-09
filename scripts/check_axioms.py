@@ -41,6 +41,16 @@ EXPECTED = {
     "YuruPhys.Classical.Pendulum.residualBigO",
     "YuruPhys.Classical.Pendulum.linearFrequency",
     "YuruPhys.Classical.Pendulum.sine_not_identity",
+    "YuruPhys.Classical.Impulse.delta_pair",
+    "YuruPhys.Classical.Impulse.derivative_pair",
+    "YuruPhys.Classical.Impulse.normalizedProbe",
+    "YuruPhys.Classical.Impulse.deltaCoefficient",
+    "YuruPhys.Classical.Impulse.delta_not_zero",
+    "YuruPhys.Classical.Impulse.jumpDerivative",
+    "YuruPhys.Classical.Impulse.momentumJump",
+    "YuruPhys.Classical.Impulse.velocityAfterOfJump",
+    "YuruPhys.Classical.Impulse.energyChangeOfJump",
+    "YuruPhys.Classical.Impulse.kineticEnergyChange",
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
