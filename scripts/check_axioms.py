@@ -57,6 +57,19 @@ EXPECTED = {
     "YuruPhys.Classical.Equipartition.equipartition",
     "YuruPhys.Classical.Equipartition.finiteBoundary",
     "YuruPhys.Classical.Equipartition.zeroNormalizationNotEnough",
+    "YuruPhys.Classical.Continuum.taylorCancellation",
+    "YuruPhys.Classical.Continuum.centeredFormal",
+    "YuruPhys.Classical.Continuum.formalWave",
+    "YuruPhys.Classical.Continuum.formalLeading",
+    "YuruPhys.Classical.Continuum.latticeScaling",
+    "YuruPhys.Classical.Continuum.centeredError",
+    "YuruPhys.Classical.Continuum.waveResidual",
+    "YuruPhys.Classical.Continuum.sampledWaveResidual",
+    "YuruPhys.Classical.Continuum.waveSpeed",
+    "YuruPhys.Classical.Continuum.oscillatoryBound",
+    "YuruPhys.Classical.Continuum.oscillatoryUniform",
+    "YuruPhys.Classical.Continuum.oscillatoryDerivative",
+    "YuruPhys.Classical.Continuum.derivativeLimitCounterexample",
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
