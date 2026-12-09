@@ -11,6 +11,9 @@ import sys
 
 MARKER = "YURUPHYS_REPORT "
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+LITERAL_POLICY = "conservative_all_outer_proposition_binders"
+UNFOLDED_POLICY = "conservative_reduced_outer_proposition_binders"
+UNFOLDED_FIXTURES = {"YuruPhys.LedgerTests.unfoldedLiteral", "YuruPhys.LedgerTests.unfoldedFalse"}
 PRODUCTION = {
     "YuruPhys.QED.wardIncomingSteps": (6, "not_assessed"),
     "YuruPhys.QED.wardOutgoingSteps": (6, "not_assessed"),
@@ -78,6 +81,9 @@ REGRESSION = {
         ("falsePremise", 1, "known_conflict"),
         ("indirectConflict", 3, "not_assessed"),
         ("duplicateValue", 2, "not_assessed"),
+        ("wrappedLiteral", 0, "not_assessed"),
+        ("unfoldedLiteral", 1, "not_assessed"),
+        ("unfoldedFalse", 1, "known_conflict"),
     ]
 }
 
@@ -103,8 +109,12 @@ def validate(reports, suite=None):
         seen.add(name)
         premises = r["declared_premises"]
         consistency = r["consistency_status"]
-        if r["schema_version"] != 1 or r["dependency_policy"] != "conservative_all_outer_proposition_binders":
+        policy = r["dependency_policy"]
+        if r["schema_version"] != 1 or policy not in {LITERAL_POLICY, UNFOLDED_POLICY}:
             errors.append(f"{name}: unsupported schema or dependency policy")
+        expected_policy = UNFOLDED_POLICY if suite == "regression" and name in UNFOLDED_FIXTURES else LITERAL_POLICY
+        if expected is not None and policy != expected_policy:
+            errors.append(f"{name}: wrong dependency policy for selected suite")
         if premises != [b for b in r["binders"] if b["role"] == "premise"]:
             errors.append(f"{name}: premise ledger disagrees with binder roles")
         if set(r["axioms"]) - ALLOWED or not r["axiom_policy_passed"]:
@@ -136,6 +146,8 @@ def render(reports):
         print(f"  Inference: {r['inference_status']}; premises: {r['premise_status']}")
         print(f"  Domain: {r['domain']}; source: {r['source'] or '(not supplied)'}")
         print(f"  Consistency: {r['consistency_status']} (limited diagnostics)")
+        if r["dependency_policy"] == UNFOLDED_POLICY:
+            print("  Premise view: outer binders after opt-in reduction")
         for b in r["declared_premises"]:
             print(f"  premise {b['name']}: {b['type']}")
         for c in r["conflicts"]:

@@ -23,6 +23,28 @@ omit the suite option. Production validation rejects known contradictions and
 unapproved axioms; the separate regression suite expects named conflict
 fixtures to be detected.
 
+## Optional: expand a named statement for review
+
+If a theorem type is a named predicate such as `StartupScope startup`,
+the default command lists the literal outer binders. It can thus report
+zero even if expanding the named statement exposes conditions. Run:
+
+    #phys_report_unfold MyProject.startup_scope domain "resonator startup" source "note.md"
+
+This opt-in command exposes outer binders by weak-head reduction,
+keeps the original theorem type, and marks the JSON policy
+`conservative_reduced_outer_proposition_binders`. It does not search
+hypotheses inside structures or arbitrary embedded propositions, check
+assumptions, or promise a complete list. Use one reporting mode per
+declaration in a single report stream; the renderer rejects duplicates.
+Existing reports and the production suite keep the literal policy. The
+regression suite checks that a named scope can expose a premise and that
+an explicit False premise is still flagged after expansion.
+
+The [resonator reproduction](https://github.com/T1mberland/yuruphys/actions/runs/48392475008/job/148619833426)
+shows 0 premises in the literal named statement, 5 in the explicit
+statement, and 5 after opt-in reduction.
+
 ## What the record means
 
 - The full theorem type, all outer binders and the final conclusion are read
