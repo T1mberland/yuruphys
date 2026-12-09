@@ -46,7 +46,7 @@ private theorem evenMoment_formula (j : ℕ) :
         apply setIntegral_congr_fun measurableSet_Ioi
         intro x _
         dsimp [f, gaussianWeight]
-        rw [pow_mul, pow_mul, neg_sq, neg_sq]
+        rw [pow_mul, pow_mul, neg_sq]
   have hnonneg : (0:ℝ) ≤ ((2*j:ℕ):ℝ) := by positivity
   have hhalf :
       (∫ x in Ioi (0:ℝ), f x) =
@@ -73,7 +73,7 @@ theorem actualMoment_succ (j : ℕ) :
     push_cast
     ring
   rw [harg, neg_add, Real.rpow_add (by norm_num : (0:ℝ) < 1/2),
-    Real.rpow_neg (by norm_num : (0:ℝ) ≤ 1/2), Real.rpow_one,
+    Real.rpow_neg_one,
     Real.Gamma_add_one (by positivity)]
   norm_num <;> ring
 
