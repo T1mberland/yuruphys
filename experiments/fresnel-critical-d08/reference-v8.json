@@ -1,0 +1,37 @@
+[
+  {
+    "h": 0.0001,
+    "directLoss": 0.9736875426105298,
+    "stableLoss": 0.9736875426102816,
+    "directPhase": 1.0000354039608226,
+    "stablePhase": 1.0000354039607113
+  },
+  {
+    "h": 1e-8,
+    "directLoss": 0.9997325521182928,
+    "stableLoss": 0.9997325480358658,
+    "directPhase": 1.0000000092998134,
+    "stablePhase": 1.000000003540441
+  },
+  {
+    "h": 1e-12,
+    "directLoss": 0.9999734969571211,
+    "stableLoss": 0.9999973250431963,
+    "directPhase": 1.0000320286344473,
+    "stablePhase": 1.0000000000003542
+  },
+  {
+    "h": 1e-16,
+    "directLoss": 1.294492351991065,
+    "stableLoss": 0.999999973250388,
+    "directPhase": 1.0569486122613876,
+    "stablePhase": 1.0000000000000002
+  },
+  {
+    "h": 1e-18,
+    "directLoss": 0,
+    "stableLoss": 0.9999999973250387,
+    "directPhase": 0,
+    "stablePhase": 0.9999999999999999
+  }
+]
