@@ -39,7 +39,7 @@ These trials are exploratory cases, not a blinded study or a success-rate estima
 
 ### First new paired case: imperfection-sensitive buckling (D17, planned)
 
-Source for the reviewer: [Hutchinson, imperfection sensitivity of cylindrical shells (1967)](https://web-static-aws.seas.harvard.edu/hutchinson/papers/308.pdf). The benchmark uses an explicitly reduced model of a *subcritical* mode; it does not ask Lean to derive the reduction for a real shell.
+Source for the reviewer: [Hutchinson and Amazigo, *Imperfection-Sensitivity of Eccentrically Stiffened Cylindrical Shells*, AIAA Journal 5 (1967), 392–401](https://web-static-aws.seas.harvard.edu/hutchinson/papers/308.pdf). This is the physical motivation, not a source for the exact coefficients of the benchmark's one-mode *subcritical* potential. The benchmark takes that potential as given: neither Lean arm gets credit for deriving or validating a collapse load for a real shell.
 
 Give only this task text to a fresh solver, without this checkpoint, the source paper's answer, or a reviewer correction:
 
