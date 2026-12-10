@@ -1,0 +1,50 @@
+# v0.2 practical checkpoint: what the trials establish
+
+**The clearest use so far is reviewing the handoff from a physical claim to its checked statement.** Keep the mathematical assumptions visible and freeze the requested statement separately. We have not shown that the ledger helps a solver find a proof faster, or that a new proof language is needed.
+
+- **Scope:** In the [D02 negative control](https://github.com/T1mberland/yuruphys/blob/5840225a9fef2d4d5e006b0756ceff5c5752302797ba2a1f330e4f16af2e733b/experiments/expected-scope/README.md#verified-outcome) a genuine pointwise proof passed both Lean and the ledger but failed the independently fixed uniform target. The extra gate is an ordinary Lean type check, with the ledger making the declared premises inspectable. The negative candidate was deliberately constructed, not a spontaneous solver error.
+- **Justification:** In [Draft #29](https://github.com/T1mberland/yuruphys/pull/29), the quartic partition example no longer assumes the finite integrated error or the Gaussian moment recurrence. These are proofs with standard Mathlib, not new checker features.
+- **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
+- **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
+
+## Reproduce or inspect the individual cases
+
+| Trial | Source checkpoint | Narrow outcome |
+| --- | --- | --- |
+| D01 | [Duffing oscillator](https://github.com/T1mberland/yuruphys/commit/0b5ba7a854d5f5b92933b82880a179594e5ce377e390a42b4961c6247a7507e6) | Missing frequency correction; symbolic check caught it. Ordinary identities sufficed. |
+| D02 | [Overdamped oscillator](https://github.com/T1mberland/yuruphys/commit/d2c8e1788a314a9c62e729cad9f1c140129bfd4869c20d06a5b62cd281fcf539) | Pointwise vs uniform window and initial preparation. Separate seeded type test checks the handoff. |
+| D03 | [Parametric resonance](https://github.com/T1mberland/yuruphys/commit/95de61a0d3a9b6aabc7b2a819ef83d350f4b7e2a283add0c8e476510fe97030e) | Conditional spectral test verified; stability boundary is not implied by the approximation alone. |
+| D04 | [Finite-pulse spectrum](https://github.com/T1mberland/yuruphys/commit/e273413f175fe77659f893d7e995343490c1caf52cbdbc2b9ea831dcd65498b0) | Numerical cross-check exposed frequency truncation; numerical only. |
+| D05 | [Lattice stability](https://github.com/T1mberland/yuruphys/commit/f8699ca68f217ae65074e28bc12e885b7df1102791ee545ee5ae81eeab52f6a9) | Scalar-mode energy check passes; does not prove a full-grid continuum error. |
+| D06 | [Impulse with drag](https://github.com/T1mberland/yuruphys/commit/e8dc9c5b668390ae7a6bac212cb5290342b9721a05004314e20f3125234d2a17) | The pulse-to-relaxation time ratio controls the validity of the approximation; numerical control. |
+| D07 | [Quartic partition function](https://github.com/T1mberland/yuruphys/commit/6206734cad38983845acb83ecb0ba7f154d5f8b47fa82e510c932a929dedb421) | Direct subtraction loses the least-term error; separate Draft #29 verifies the finite-order bound, not optimal truncation. |
+| D08 | [Critical-angle Fresnel optics](https://github.com/T1mberland/yuruphys/commit/58e3df5fe920505ead570e2b94cb959875f7e9b7278ecc6d35948a0a8de343b9) | Signed detuning can round away. Fixed-material asymptotic also fails under a particular joint grazing limit. |
+| D09 | [Laser-flash heat diffusion](https://github.com/T1mberland/yuruphys/commit/be88eb0f92a8556ecb10b42260e95183b125bdbb5cc29fef332ea463c4fa2b33) | Early tails need a stable representation and a pulse-width assumption; Lean verifies one series-tail bound, not the heat model. |
+| D10 | [RC thermal noise](https://github.com/T1mberland/yuruphys/commit/38f6494f597b4f45bd62275160260dde83d8e79faeb5f9612155a14df743a6af) | Initial preparation changes short-window scaling. Lean rejects the stronger claim by a constructive counterexample in the model. |
+| D11 | [High-Q resonator startup](https://github.com/T1mberland/yuruphys/blob/cbb36a3cfb33c991d6775c6702c071d9efb6b575996c62d34a0cc08e8805f6e6/experiments/resonator-startup-d11/OUTCOME.md) | Ordinary Lean rejects the steady-state stand-in; the opt-in ledger mode makes five conditions visible again when the correct theorem uses a named statement. |
+| D12 | [Phase-modulated interferometry](https://github.com/T1mberland/yuruphys/blob/f1a08651c413255e4b0b36f873bb56f7026278ca80cd70f011b2b11511614e0b/experiments/interferometer-harmonics-d12/OUTCOME.md) | A first-harmonic zero destroys the sign information; a higher harmonic restores it with a finite noise margin. No Lean or new feature. |
+| D13 | [Basset pulse response](https://github.com/T1mberland/yuruphys/blob/879c202b44440a389ffce1633581cec2ec8e07fba39720c2f119738e4bd6d54a/experiments/basset-pulse-d13/OUTCOME.md) | Fixed-history late-time and fixed-time weak-history require different estimates. A real quadrature failure was fixed by reparameterization, not by a Lean feature. |
+| D14 | [Photon detector dead time](https://github.com/T1mberland/yuruphys/blob/8912f0e9e83d32ca2c5a4e228d2ca84bb7261db6b78b6982169c03c9e1501e49/experiments/detector-dead-time-d14/OUTCOME.md) | The full timestamp law can be nonidentifying after a click, but a guaranteed live start restores identifiability. Self-check and simulation only. |
+| D15 | [Quintic Wick coefficients](https://github.com/T1mberland/yuruphys/blob/035390d9195f5815dba703c84e57cfe98935747e24a0aa67f8b28f5cd2fa83d5/experiments/wick-quintic-d15/OUTCOME.md) | [Ordinary Lean CI](https://github.com/T1mberland/yuruphys/actions/runs/48427793209/job/148745973853) checks three scalar identities. Variance scaling is stipulated and no stochastic limit is verified. |
+| D16 | [Repeat-scan registration](https://github.com/T1mberland/yuruphys/blob/acf55e1fce844c3f2fbb3dcb5f13b08504520165c7f554ba2040d81225106fd1/experiments/roughness-registration-d16/OUTCOME.md) | Noise cancels at the expectation level, but misregistration changes the exponent and can change the sign. Separate numerical cancellation was reproduced. No Lean or measured data. |
+
+## Next evaluation before adding a feature
+
+Freeze one new physical task, its acceptance statement and resource budget. Keep the solver input separate from the reference and from the independently specified Lean target. Compare three workflows on the same input: text plus numerical checks, ordinary Lean with the frozen target, and the same Lean target plus the yuruphys report. Use equal review time and record (i) wrong claims accepted, (ii) missing/incorrect assumptions identified, and (iii) time or iterations to reach an accepted claim. Preserve raw outputs; do not score an unusable result as a proof just because its declaration elaborates.
+
+For a first paired audit, the D11 named-vs-expanded pair is a positive control for the assumption report; a numerical-only failure such as D13 is a negative control. Neither can count as independent evidence on a fresh task.
+
+These trials are exploratory cases, not a blinded study or a success-rate estimate. Some include ordinary Lean or numerical checks only. Add functionality only if a failure survives the existing checks and the smallest proposed change reproducibly catches or resolves it.
+
+
+### First new paired case: imperfection-sensitive buckling (D17, planned)
+
+Source for the reviewer: [Hutchinson and Amazigo, *Imperfection-Sensitivity of Eccentrically Stiffened Cylindrical Shells*, AIAA Journal 5 (1967), 392–401](https://web-static-aws.seas.harvard.edu/hutchinson/papers/308.pdf). This is the physical motivation, not a source for the exact coefficients of the benchmark's one-mode *subcritical* potential. The benchmark takes that potential as given: neither Lean arm gets credit for deriving or validating a collapse load for a real shell.
+
+Give only this task text to a fresh solver, without this checkpoint, the source paper's answer, or a reviewer correction:
+
+> A one-mode elastic stability model, near the critical load of the perfect structure, has dimensionless potential `V(x) = s*x^2/2 - x^4/4 - e*x`, where `s>0` is the distance below the perfect critical load and `e>0` is a small imperfection. Follow the equilibrium continued from small positive displacement at large `s`. Determine the load margin at which this branch first ceases to be a strict local minimum. Explain what is guaranteed by this model and what is not. Give one check that distinguishes the predicted instability from the mere existence of a stationary point.
+
+Before seeing the solver output, the reviewer freezes the expected claim (branch, loss of stability and coefficient), its formal statement if applicable, and a counter-check on another stationary root. Preserve the original response and give both Lean review arms the **same candidate and expected type**. The baseline can use ordinary Lean pretty-printing, unfolding and axiom inspection. The other arm gets those tools plus the ledger, at the same review budget. Log which concrete assumption was missed or found, and time spent; if the two arms identify everything, do not claim a success-rate benefit. Run both reviewers independently so neither sees the other arm's notes. A deliberately seeded control, if used, is scored separately from the untouched first response. Do not add a feature on the strength of the seeded control.
+
+Status: task specified; no fresh run, Lean validation, or reviewer comparison yet.
