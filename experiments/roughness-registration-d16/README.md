@@ -1,0 +1,3 @@
+# Source and protocol
+
+Repeated optical topography profiles and measurement settings are a genuine metrology task: see [Newton et al., Metrology 2023](https://www.mdpi.com/2673-8244/3/2/11). The stochastic process and rigid shift in PROMPT.md are a proposed local model, not measurements or a reconstruction of that paper. Keep the solver prompt distinct from any reference result. This checkpoint is the frozen input, not a recorded solver attempt or a Lean verification. Baseline `1f5989eb1da63042f3e0073f54bd4c326ec031c1e7a3a590a0fa2f2cb50beeb6`.
