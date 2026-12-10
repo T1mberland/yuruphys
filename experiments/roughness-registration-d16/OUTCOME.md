@@ -17,3 +17,11 @@ The exponents above describe power-law asymptotics (not pointwise derivatives of
 ## Reproduce the numerical failure
 
 Run check.mjs with Node. With \(h=10^{-10},d=A=1\), direct double-precision evaluation gives exactly zero both at \(p=0.6\) and \(p=1.4\), although the expected values are approximately \(-1.2\times10^{-21}\) and \(2.8\times10^{-21}\). For \(|h/d|\le1/4\), the paired even binomial terms avoid subtracting numbers close to 1. The script also finds the illustrative zero \(r\approx0.8270319454\) for \(p=0.6\); the numerical root is not required for the sign-change proof. No Lean verification was performed, and no new library capability is implied by this numerical failure.
+
+## Two-lag registration tolerance
+
+For the practical same-pair estimate \(p_{\rm est}=\log[G(2h,d)/G(h,d)]/\log2\), let \(r=d/h\to0\) and keep the same \(d\) for both lags. Taylor expansion gives \(F_p(r)=1-r^p+O_p(r^2)\) and hence
+\[
+ p_{\rm est}-p=\frac{1-2^{-p}}{\log2}\,r^p+O_p(r^{\min(2,2p)}).
+\]
+The leading bias is positive even where the limiting exponent is still correct. At \(d=0.01h\), evaluating the exact population formula gives excess exponents \(0.03270,\,0.007268,\,0.001391\) for \(p=0.6,1,1.4\), respectively. The bias in \(H\) is half these values. A practical tolerance should thus depend on the exponent and the smallest fitted lag, rather than only on the fraction of a pixel. This is systematic population bias, not a confidence interval or validation on a particular instrument.
