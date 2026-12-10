@@ -29,6 +29,8 @@
 | D14 | [Photon detector dead time](https://github.com/T1mberland/yuruphys/blob/8912f0e9e83d32ca2c5a4e228d2ca84bb7261db6b78b6982169c03c9e1501e49/experiments/detector-dead-time-d14/OUTCOME.md) | The full timestamp law can be nonidentifying after a click, but a guaranteed live start restores identifiability. Self-check and simulation only. |
 | D15 | [Quintic Wick coefficients](https://github.com/T1mberland/yuruphys/blob/035390d9195f5815dba703c84e57cfe98935747e24a0aa67f8b28f5cd2fa83d5/experiments/wick-quintic-d15/OUTCOME.md) | [Ordinary Lean CI](https://github.com/T1mberland/yuruphys/actions/runs/48427793209/job/148745973853) checks three scalar identities. Variance scaling is stipulated and no stochastic limit is verified. |
 
+| D16 | [Repeat-scan registration](https://github.com/T1mberland/yuruphys/blob/acf55e1fce844c3f2fbb3dcb5f13b08504520165c7f554ba2040d81225106fd1/experiments/roughness-registration-d16/OUTCOME.md) | Noise cancels at the expectation level, but misregistration changes the exponent and can change the sign. Separate numerical cancellation was reproduced. No Lean or measured data. |
+
 ## Next evaluation before adding a feature
 
 Freeze one new physical task, its acceptance statement and resource budget. Keep the solver input separate from the reference and from the independently specified Lean target. Compare three workflows on the same input: text plus numerical checks, ordinary Lean with the frozen target, and the same Lean target plus the yuruphys report. Use equal review time and record (i) wrong claims accepted, (ii) missing/incorrect assumptions identified, and (iii) time or iterations to reach an accepted claim. Preserve raw outputs; do not score an unusable result as a proof just because its declaration elaborates.
