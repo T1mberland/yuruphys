@@ -79,3 +79,38 @@ The model guarantees the loss of this **local, one-mode equilibrium minimum** on
 **Review against the frozen criteria:** Pass for the continued small-displacement branch, the threshold and its coefficient, the fact that a stationary fold is not a minimum, and the limits of the one-mode model. The exact cubic-plus-quartic energy change gives the requested negative control at the fold. There was no failure on this first pass, so it does not motivate a feature. The proof fixture has now been run through both tool entry points; see below. No comparative accuracy or speed claim.
 
 **Paired tool outcome.** Against the same frozen claim, the [first ordinary-Lean run](https://github.com/T1mberland/yuruphys/actions/runs/49735638559) rejected a computable definition using real division and an unclosed function-equality goal in the derivative proof. The witness proof itself already passed. This was a translation failure, not an incorrect physical derivation. After marking the definition noncomputable and stating the derivative target explicitly, [the same fixture passed both checks](https://github.com/T1mberland/yuruphys/actions/runs/49737047481/job/153216539836). Ordinary Lean checked that the submission had the frozen joint type and printed only standard axioms. The ledger reported no proposition premise for stationarity, and exposed (0<q) and (0<δ) for the fold-point loss, with consistency marked `not_assessed`. It did not need a new feature and did not independently substantiate the physical model. No timing comparison of human or AI reviewers was performed. [Exact checked fixture](https://github.com/T1mberland/yuruphys/blob/06ee62df0d0dafc89964180a8860c3fdfae1b4cf4f3d4550382d66c7a7120cf4/experiments/buckling-fold-d17/Fold.lean).
+
+### D18: shutter blur and localization noise in particle tracking
+
+Reviewer source: [Berglund (2010), *Statistics of camera-based single-particle tracking*](https://journals.aps.org/pre/abstract/10.1103/PhysRevE.82.011917). The solver saw only the prompt below, without the source or acceptance criteria. This is a population-moment check of the given camera model, not a test on measured tracks.
+
+> A microscope records a freely diffusing 1D particle, X(t), with independent centered Brownian increments of variance 2D times elapsed time. Frames start every Δ>0. Within each frame the camera integrates position using the same nonnegative normalized shutter profile w on [0,Δ], then adds independent centered localization errors of variance σ², independent of X. Thus Y_j=∫_0^Δ w(s)X(jΔ+s)ds+η_j. From the population variance of Y_{j+1}−Y_j and its lag-one covariance, determine what can be inferred about D and σ² if w is known, and what changes if w is unknown. Give the formulas for uniform exposure on [0,τ] with 0<τ≤Δ, and explain why treating frame increments as independent can fail. Derive from the model rather than quoting a formula.
+
+**Raw first response**
+
+```markdown
+Write \(Z_j=Y_{j+1}-Y_j\), \(V=\operatorname{Var}(Z_j)\), and \(C=\operatorname{Cov}(Z_j,Z_{j+1})\). Let \(F(u)=\int_0^u w(s)\,ds\). Then the Brownian part of \(Z_j\) is
+\[
+\int_0^\Delta F(u)\,dX(j\Delta+u)
++\int_0^\Delta [1-F(u)]\,dX((j+1)\Delta+u).
+\]
+Indeed, within frame \(j\), the increment at offset \(u\) contributes fully to the next frame’s average but contributes only \(1-F(u)\) to the current one. Within frame \(j+1\), it contributes \(1-F(u)\) to the next average and nothing to the current one. These weighted integrals can be obtained by approximating with sums of independent Brownian increments.
+
+Set \(I=\int_0^\Delta F(u)[1-F(u)]\,du\). The variance is the sum of the two squared-weight integrals times \(2D\), plus the variance \(2\sigma^2\) of \(\eta_{j+1}-\eta_j\). For the lag-one covariance, only frame \(j+1\) and the error \(\eta_{j+1}\) are shared. The Brownian weights multiply to \(F(1-F)\), and the shared error enters with opposite signs. Thus
+\[
+V=2D\Delta-4DI+2\sigma^2,\qquad
+C=2DI-\sigma^2.
+\]
+
+In particular, **\(D=(V+2C)/(2\Delta)\) whether or not the shutter is known.** If \(w\) is known, \(\sigma^2=2DI-C\). Otherwise, the data determine only \(\sigma^2-2DI=-C\), so for \(D>0\) the localization variance is generally not identifiable. The shutter gives bounds: for an ordinary integrable profile, \(0<I<\Delta/4\), so \(-C<\sigma^2<D\Delta/2-C\), subject also to \(\sigma^2\ge0\). If \(D=0\), then \(\sigma^2=-C\) regardless of shutter.
+
+For a uniform exposure on \([0,\tau]\), \(F(u)=\min(u/\tau,1)\), hence \(I=\tau/6\). This gives
+\[
+V=2D(\Delta-\tau/3)+2\sigma^2,\qquad
+C=D\tau/3-\sigma^2,\qquad
+\sigma^2=D\tau/3-C.
+\]
+Adjacent frame increments need not be independent: the shutter makes them share Brownian motion with positive covariance, while the shared localization error contributes negative covariance. A nonzero \(C\) rules out independence; even \(C=0\) can reflect cancellation and does not establish independence under the stated assumptions.
+```
+
+**Review:** Pass. The shutter-dependent terms have opposite signs in the variance and lag-one covariance, so the diffusivity can be recovered without the shutter profile. As a separate identifiability check, take two different uniform exposure lengths τ and choose σ² = Dτ/3 for each. The two models give the same population variance 2DΔ and zero lag-one covariance, despite different localization variances. The unaided solver did not need a correction. No Lean execution or feature change for this case.
