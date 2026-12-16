@@ -157,3 +157,46 @@ so the measurement precision needed to distinguish them becomes exponentially de
 ```
 
 **Review:** Pass. The two thin-film impedances have different leading orders, and the formula for their difference quantifies how the backing condition becomes hard to identify in the thick regime. The power identity independently checks the sign convention. No correction, Lean verification, or feature change for this case.
+
+
+### D20 — A Gaussian histogram is not a dynamical equilibrium test
+
+**Protocol.** A fresh blind solver received only the problem below, with no repository, paper, known solution, or tools. Baseline main: `1f5989eb1da63042f3e0073f54bd4c326ec031c1e7a3a590a0fa2f2cb50beeb6`. Physics context (not supplied to solver): Martin et al., [Statistical mechanics of active Ornstein–Uhlenbeck particles](https://doi.org/10.1103/PhysRevE.103.032607). The benchmark uses a simple harmonic/linear instance, not a claim of novelty.
+
+**Exact physics prompt**
+
+> A stationary overdamped particle in a harmonic trap has dx = (−a x + v + μ f(t)) dt + √(2D) dW, dv = −b v dt + √(2b A) dB, with independent Brownian noises, a,b,μ>0, D≥0 and A>0. Before t=0 let f=0 and assume the joint stationary law. At t=0 either apply a small constant force or continue unforced. Compute the step response of E[x(t)] and stationary unforced covariance C(t)=E[x(t)x(0)] for t≥0, including the case a=b. A collaborator calibrates an effective constant temperature from the static compliance and equal-time variance. Does it also make the equilibrium time-domain identity (step compliance) = [C(0)−C(t)]/(k_B T_eff) hold for all t? Justify and explain what can or cannot be inferred from the stationary position histogram alone. Return derivation, not code.
+
+**First answer, unedited**
+
+The response to a constant force \(f_0\) switched on at \(t=0\) is
+\[
+\mathbb E_f[x(t)]-\mathbb E_0[x(t)]
+=f_0 J(t),\qquad J(t)=\frac{\mu}{a}(1-e^{-at}).
+\]
+Indeed, the stationary initial means vanish, the force does not affect \(v\), and the position mean satisfies \(\dot m=-am+\mu f_0\). The response is exactly linear, so smallness of \(f_0\) is unnecessary in this model.
+
+For the unforced covariance, stationarity gives \(\mathbb E[v^2]=A\). Writing \(q=\mathbb E[xv]\) and \(s=\mathbb E[x^2]\), the stationary Itô equations yield
+\[
+0=-(a+b)q+A,\qquad 0=-2as+2q+2D;
+\quad q=\frac A{a+b},\qquad s=\frac{D+q}{a}.
+\]
+The independent future noise increments give \(\mathbb E[v(t)x(0)]=q e^{-bt}\), so \(C'=-aC+qe^{-bt}\) with \(C(0)=s\). Thus
+\[
+C(t)=s e^{-at}+q\int_0^t e^{-a(t-u)}e^{-bu}\,du
+=\begin{cases}
+s e^{-at}+q\dfrac{e^{-bt}-e^{-at}}{a-b}, & a\ne b,\\[6pt]
+(s+qt)e^{-at}, & a=b .
+\end{cases}
+\]
+
+The static calibration fixes \(k_BT_{\rm eff}=s/J(\infty)=(D+q)/\mu\). It does **not** restore the equilibrium identity: at every finite \(t>0\), the integral term above is strictly positive, so
+\[
+J(t)-\frac{C(0)-C(t)}{k_BT_{\rm eff}}
+=\frac q{k_BT_{\rm eff}}\int_0^t e^{-a(t-u)}e^{-bu}\,du>0.
+\]
+They agree at \(t=0\) and in the long-time limit. A short-time check is \(C'(0+)=-D\): the covariance-based prediction has initial slope \(\mu D/(D+q)\), not \(\mu\). In particular, when \(D=0\) the covariance has zero initial slope even though the response does not.
+
+The stationary position histogram is exactly \(N(0,s)\), since the stationary linear system is Gaussian. An equilibrium white-noise OU process with the same \(a,\mu\) and diffusion \(as=D+q\) has the same histogram and even the same force response, but its covariance is \(s e^{-at}\). Thus the histogram measures the variance and supports a static temperature fit if the compliance is known independently; it cannot diagnose equilibrium or separate thermal diffusion from persistent forcing.
+
+**Review:** Pass. An independent RK4 check of the two-component conditional-covariance ODE (4,000 equal steps to each endpoint) agreed with the formula at 54 combinations: \(a,b\in\{0.5,1,4\}\), \(D\in\{0,0.7\}\), \(t\in\{0.03,0.3,3\}\), \(A=1.3\); maximum absolute error \(1.29\times10^{-14}\). This checks the expression, not the SDE assumptions or a physical experiment. The matched passive comparator is a negative control for inferring equilibrium from the histogram, not an observed failure of the solver. No Lean validation, ledger delta, or feature change is claimed.
