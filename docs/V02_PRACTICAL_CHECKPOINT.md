@@ -36,6 +36,8 @@
 | D22 | [Blocking vs reservoir electrolyte](#d22--a-closed-electrolyte-cell-and-a-fixed-reference-reservoir-are-not-interchangeable) | A common-mode voltage is invisible only when the reference shifts as well or the cell is isolated. Hand review, no Lean. |
 | D23 | [Nonmodal shear-flow growth](#d23--nonmodal-transient-growth-in-a-two-amplitude-shear-flow-reduction) | The transient-growth threshold depends on the allowed initial directions. Hand and scalar numerical checks, no Lean. |
 
+| D24 | [Grazing-angle absorption](#d24--grazing-angle-absorption-in-an-optically-thin-slab) | The grazing region yields a logarithmic enhancement for isotropic launch, but not cosine-weighted launch. Analysis and quadrature, no Lean. |
+
 ## Next evaluation before adding a feature
 
 Freeze one new physical task, its acceptance statement and resource budget. Keep the solver input separate from the reference and from the independently specified Lean target. Compare three workflows on the same input: text plus numerical checks, ordinary Lean with the frozen target, and the same Lean target plus the yuruphys report. Use equal review time and record (i) wrong claims accepted, (ii) missing/incorrect assumptions identified, and (iii) time or iterations to reach an accepted claim. Preserve raw outputs; do not score an unusable result as a proof just because its declaration elaborates.
@@ -326,3 +328,49 @@ where \(x_0\) is the unique positive solution. Above that threshold the global m
 Both eigenvalues are \(-a\), so every disturbance eventually decays in this linear reduction. The calculation shows that shear coupling can temporarily amplify energy despite eigenvalue stability, making finite-amplitude nonlinear effects a possibility. It does not predict a transition threshold, prove that transition occurs, or rule it out when these two modes fail to amplify. Those conclusions require the nonlinear dynamics and, for the actual flow, control of the modes omitted by the reduction.
 
 **Review.** Pass. An independent check for the restricted optimum sets \(y=bt\), uses \(a/b=y/(1+y^2)\) at a positive stationary point, and \(\log(1+y^2)=2y^2/(1+y^2)\) for that point to tie the initial energy. The larger solution is \(y\approx1.9802913\), giving \(b/a\approx2.4852675\). For \(a=1,b=2.3\), the unrestricted maximum is about \(1.09917\), but the restricted positive local maximum is about \(0.88709\); the restricted global maximum remains 1. A claim about eigenvalues alone or about the restricted initial condition would answer a materially different question from uniform-in-initial-data energy amplification. The energy norm, shear reduction and allowed initial conditions were part of the problem, not proved by it. No Lean certification or new feature.
+
+### D24 — Grazing-angle absorption in an optically thin slab
+
+Physical reference for the planar angle-averaging method: [González García et al., *Radiative transfer revisited for emission lines in photon dominated regions*](https://www.aanda.org/articles/aa/pdf/2008/25/aa09440-08.pdf). This benchmark specifies a single-frequency pure-absorption example, not the paper's entire line-transfer model. Baseline: the [D17–D23 documentation index](https://github.com/T1mberland/yuruphys/commit/3315db18b4c279c4616f1f7634e0c66e80e1adbacb353c7d30d74ea179ed3c4c).
+
+**Problem as shown to the standalone solver**
+
+An infinite plane-parallel slab is purely absorbing at one fixed frequency. A photon is created on its midplane; the normal optical depth to either face is τ>0. Compare launch law A, uniform over solid angle, with law B, density proportional to the cosine of the angle to the outward normal in each hemisphere. Compute the small-τ absorbed fraction to leading order with its coefficient and controlled error for each law. Then put a collimator on law A that rejects |cos θ|<ε, and compute the leading absorption conditional on acceptance when τ and ε both tend to zero, across the regimes ε≫τ and ε≪τ. Can the first-order Taylor expansion in path optical depth be integrated term by term? State what depends on assuming lateral extent is infinite and no scattering.
+
+**First answer, unedited**
+
+Write \(\mu=|\cos\theta|\). The path optical depth is \(\tau/\mu\), so absorption at fixed \(\mu\) is \(1-e^{-\tau/\mu}\). The normalized densities of \(\mu\in[0,1]\) are \(1\) for A and \(2\mu\) for B.
+
+For A, integration by parts gives
+\[
+A(\tau)=\int_0^1(1-e^{-\tau/\mu})\,d\mu
+=1-e^{-\tau}+\tau E_1(\tau)
+=\tau\log(1/\tau)+(1-\gamma)\tau+O(\tau^2),
+\]
+where \(E_1(x)=\int_x^\infty e^{-t}\,dt/t\). For B, differentiating under the integral gives \(B'(\tau)=2[1-A(\tau)]\). Thus
+\[
+B(\tau)=2\tau-\tau^2\log(1/\tau)+(\gamma-\tfrac32)\tau^2+O(\tau^3).
+\]
+
+For collimated A, the conditional absorbed fraction is exactly
+\[
+A_\epsilon(\tau)=\frac{A(\tau)-\epsilon A(\tau/\epsilon)}{1-\epsilon}.
+\]
+If \(\epsilon\gg\tau\), the inequality \(0\le x-(1-e^{-x})\le x^2/2\) gives
+\[
+A_\epsilon(\tau)=\frac{\tau\log(1/\epsilon)}{1-\epsilon}
++O(\tau^2/\epsilon).
+\]
+If \(\epsilon\ll\tau\), the rejected rays are almost all absorbed, so
+\[
+A_\epsilon(\tau)
+=\frac{\tau\log(1/\tau)+(1-\gamma)\tau-\epsilon
++O(\tau^2+\epsilon e^{-\tau/\epsilon})}{1-\epsilon}.
+\]
+In particular, its leading term is \(\tau\log(1/\tau)\) in that regime. The exact expression also covers \(\epsilon\asymp\tau\).
+
+The first-order term \(\tau/\mu\) is not integrable for uncollimated A. It is integrable for B: after division by \(\tau\), the weighted integrand is bounded by \(2\), so dominated convergence gives the coefficient \(2\). The second-order term for B is not integrable. For collimated A the first-order expansion is valid at fixed \(\epsilon>0\) and uniformly in angle when \(\tau/\epsilon\to0\); it is not generally valid in the joint limit with \(\epsilon\ll\tau\).
+
+Infinite lateral extent lets arbitrarily grazing rays stay in the slab until they meet a face. Side escape in a finite slab can cut off those long paths and alter the logarithm. No scattering is what makes the launch angle determine the whole path and permits direct averaging of Beer–Lambert absorption; with scattering one must account for the redirected paths and their escape probabilities.
+
+**Review.** Pass. For a direct check independent of the special-function expansion, split the A integral at \(\mu=\tau\). The lower interval contributes at most \(\tau\); on the upper interval the Taylor remainder is bounded by \(\frac12\tau^2\int_\tau^1\mu^{-2}d\mu\le\tau/2\). For the numerical check set \(x=-\log\mu\), use \(-\operatorname{expm1}(-\tau e^x)e^{-x}\) (multiply by \(2e^{-x}\) for B), and integrate by Simpson's rule with 20,000 equal panels up to \(-\log\epsilon\), or \(-\log\tau+35\) when uncollimated. At \(\tau=10^{-8}\), \(A/\tau-\log(1/\tau)=0.4227843401\), \(B/\tau=1.9999998066\), and \(A_{\sqrt{\tau}}/(\tau\log(1/\sqrt{\tau}))=1.0000945814\). The distinction is angular weighting and joint-limit scope, not an extra spectral or arithmetic axiom. No Lean certification or new feature.
