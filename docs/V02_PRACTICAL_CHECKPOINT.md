@@ -47,4 +47,33 @@ Give only this task text to a fresh solver, without this checkpoint, the source 
 
 Before seeing the solver output, the reviewer freezes the expected claim (branch, loss of stability and coefficient), its formal statement if applicable, and a counter-check on another stationary root. Preserve the original response and give both Lean review arms the **same candidate and expected type**. The baseline can use ordinary Lean pretty-printing, unfolding and axiom inspection. The other arm gets those tools plus the ledger, at the same review budget. Log which concrete assumption was missed or found, and time spent; if the two arms identify everything, do not claim a success-rate benefit. Run both reviewers independently so neither sees the other arm's notes. A deliberately seeded control, if used, is scored separately from the untouched first response. Do not add a feature on the strength of the seeded control.
 
-Status: task specified; no fresh run, Lean validation, or reviewer comparison yet.
+Status: one fresh unaided pass recorded below; no Lean validation or paired reviewer comparison yet.
+
+### D17 first unaided solver pass (2026-12-16)
+
+The solver received only the prompt above in a fresh context, without the reference, acceptance criteria, or a reviewer correction. The reference criteria were fixed before dispatch. This pass used no Lean and no yuruphys. The repository comparator remains `1f5989eb1da63042f3e0073f54bd4c326ec031c1e7a3a590a0fa2f2cb50beeb6` for a later tool comparison.
+
+**Raw initial answer**
+
+```markdown
+The branch loses stability at the dimensionless load margin
+\[
+s_* = 3(e/2)^{2/3}.
+\]
+
+Indeed, \(V'(x)=sx-x^3-e\), so positive equilibria satisfy \(s=x^2+e/x\). The branch starting at \(x\sim e/s\) for large \(s\) follows the smaller positive root as \(s\) decreases. Along it,
+\[
+V''(x)=s-3x^2=e/x-2x^2>0
+\]
+until \(x_*=(e/2)^{1/3}\). There \(s_*=3x_*^2\), and the minimum meets the neighboring local maximum in a fold.
+
+A zero second derivative alone does not establish loss of a strict minimum. Here the exact energy change at the fold is
+\[
+V(x_*+h)-V(x_*)=-x_*h^3-\tfrac14h^4,
+\]
+which is negative for arbitrarily small \(h>0\). Thus the fold point is stationary but is not a local minimum.
+
+The model guarantees the loss of this **local, one-mode equilibrium minimum** on quasistatic continuation and predicts the \(e^{2/3}\) margin. It does not establish the actual failure load of a full structure, rule out earlier instability in another mode or under finite disturbances, or predict the post-instability motion. The quartic potential is unbounded below and supplies no global stable state.
+```
+
+**Review against the frozen criteria:** Pass for the continued small-displacement branch, the threshold and its coefficient, the fact that a stationary fold is not a minimum, and the limits of the one-mode model. The exact cubic-plus-quartic energy change gives the requested negative control at the fold. There was no failure on this first pass, so it does not motivate a feature. The paired ordinary-Lean versus yuruphys review has not been run; no claim about comparative accuracy or speed.
