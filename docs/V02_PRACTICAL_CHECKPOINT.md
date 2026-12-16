@@ -28,16 +28,24 @@
 | D15 | [Quintic Wick coefficients](https://github.com/T1mberland/yuruphys/blob/035390d9195f5815dba703c84e57cfe98935747e24a0aa67f8b28f5cd2fa83d5/experiments/wick-quintic-d15/OUTCOME.md) | [Ordinary Lean CI](https://github.com/T1mberland/yuruphys/actions/runs/48427793209/job/148745973853) checks three scalar identities. Variance scaling is stipulated and no stochastic limit is verified. |
 | D16 | [Repeat-scan registration](https://github.com/T1mberland/yuruphys/blob/acf55e1fce844c3f2fbb3dcb5f13b08504520165c7f554ba2040d81225106fd1/experiments/roughness-registration-d16/OUTCOME.md) | Noise cancels at the expectation level, but misregistration changes the exponent and can change the sign. Separate numerical cancellation was reproduced. No Lean or measured data. |
 
+| D17 | [Imperfection-sensitive buckling](#d17-first-unaided-solver-pass-2026-12-16) | Lean verifies stationarity and a nearby strict decrease in the scalar potential; ordinary Lean caught writing errors, not an error in the physical derivation. |
+| D18 | [Shutter blur in particle tracking](#d18-shutter-blur-and-localization-noise-in-particle-tracking) | Variance plus twice lag-one covariance isolates diffusivity even with unknown shutter shape; localization variance is not identified. Hand review only. |
+| D19 | [Conducting-slab impedance](#d19-backing-dependent-surface-impedance-of-a-conducting-slab) | Backing conditions give different thin-film limits; the thick-film difference decays exponentially. Numerical cross-check, no Lean. |
+| D20 | [Active Gaussian harmonic trap](#d20--a-gaussian-histogram-is-not-a-dynamical-equilibrium-test) | Matching the stationary histogram and force response does not match the covariance in time. Numerical ODE check, no Lean. |
+| D21 | [Transition-detector location](#d21--the-location-of-a-transition-detector-changes-the-prefactor) | Changing the detector changes the escape-time prefactor even with the same activation exponent. Hand review, no Lean. |
+| D22 | [Blocking vs reservoir electrolyte](#d22--a-closed-electrolyte-cell-and-a-fixed-reference-reservoir-are-not-interchangeable) | A common-mode voltage is invisible only when the reference shifts as well or the cell is isolated. Hand review, no Lean. |
+| D23 | [Nonmodal shear-flow growth](#d23--nonmodal-transient-growth-in-a-two-amplitude-shear-flow-reduction) | The transient-growth threshold depends on the allowed initial directions. Hand and scalar numerical checks, no Lean. |
+
 ## Next evaluation before adding a feature
 
 Freeze one new physical task, its acceptance statement and resource budget. Keep the solver input separate from the reference and from the independently specified Lean target. Compare three workflows on the same input: text plus numerical checks, ordinary Lean with the frozen target, and the same Lean target plus the yuruphys report. Use equal review time and record (i) wrong claims accepted, (ii) missing/incorrect assumptions identified, and (iii) time or iterations to reach an accepted claim. Preserve raw outputs; do not score an unusable result as a proof just because its declaration elaborates.
 
 For a first paired audit, the D11 named-vs-expanded pair is a positive control for the assumption report; a numerical-only failure such as D13 is a negative control. Neither can count as independent evidence on a fresh task.
 
-These trials are exploratory cases, not a blinded study or a success-rate estimate. Some include ordinary Lean or numerical checks only. Add functionality only if a failure survives the existing checks and the smallest proposed change reproducibly catches or resolves it.
+These trials are exploratory cases, not a blinded study or a success-rate estimate. D17–D23 provide first unaided solver outputs and independent checks of those outputs, not matched timing or evidence that the tool improves solver success. Some include ordinary Lean or numerical checks only. Add functionality only if a failure survives the existing checks and the smallest proposed change reproducibly catches or resolves it.
 
 
-### First new paired case: imperfection-sensitive buckling (D17, planned)
+### D17 reviewer specification: imperfection-sensitive buckling
 
 Source for the reviewer: [Hutchinson and Amazigo, *Imperfection-Sensitivity of Eccentrically Stiffened Cylindrical Shells*, AIAA Journal 5 (1967), 392–401](https://web-static-aws.seas.harvard.edu/hutchinson/papers/308.pdf). This is the physical motivation, not a source for the exact coefficients of the benchmark's one-mode *subcritical* potential. The benchmark takes that potential as given: neither Lean arm gets credit for deriving or validating a collapse load for a real shell.
 
