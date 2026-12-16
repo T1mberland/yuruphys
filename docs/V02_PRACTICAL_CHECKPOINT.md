@@ -238,3 +238,45 @@ where \(\Phi\) is the standard normal CDF. The last equivalence holds for each f
 If the apparent rate is defined as reciprocal mean, the detector at \(0\) gives twice the rate of the detector at \(1\). A first arrival at \(0\) does not imply commitment: by symmetry, conditional on first arriving there, the probability of hitting \(+1\) before returning to \(-1\) is exactly \(1/2\). Even first arrival at \(+1\) merely records entry to the other well; the diffusion can subsequently return.
 
 **Review.** The mean, three asymptotics, and commitment probability pass. The prompt and the response both use “natural” colloquially for no wall; in Feller terminology the left endpoint is rather entrance. Its scale length is infinite, so it is inaccessible from the interior. The entrance test is finite: for \(y<-2\), convexity gives \(V(y-t)\ge V(y)+|V'(y)|t\) for \(t\ge0\), hence \(e^{V(y)/\varepsilon}\int_{-\infty}^y e^{-V(z)/\varepsilon}dz/\varepsilon\le |V'(y)|^{-1}=O(|y|^{-3})\). The resulting bounded nonnegative backward solution has the stated mean (apply stopped Itô, then take the time cutoff to infinity), with no finite reflecting wall. This is a wording correction to a supplied benchmark assumption, not a solver error in the result. For future inputs say “on the full real line, no finite left wall,” not “natural.” No Lean checking, assumption-ledger change, or feature is credited.
+
+
+### D22 — A closed electrolyte cell and a fixed reference reservoir are not interchangeable
+
+**Protocol.** Fresh blind solver, no tools, project context, reference or target answer. Baseline main: `1f5989eb1da63042f3e0073f54bd4c326ec031c1e7a3a590a0fa2f2cb50beeb6`. Physical reference checked separately: Bazant, Thornton and Ajdari, [Diffuse-Charge Dynamics in Electrochemical Systems](https://arxiv.org/abs/cond-mat/0401118).
+
+**Exact physics prompt**
+
+> A plane slab 0<x<L contains a symmetric monovalent ideal electrolyte at equilibrium with permittivity ε, reference concentration n0 of each species, and temperature T. Conducting walls are driven to φ(0)=0, φ(L)=V, |eV| ≪ kBT. Compare A: perfectly blocking isolated cell, with fixed total number n0 L per unit area for each species; B: the corresponding grand-canonical mean-field model with chemical potentials fixed by a large electrolyte reservoir at potential 0, so n±(x)=n0 exp(∓eφ(x)/(kBT)). Derive the first-order potential and the charge per unit area on each inner electrode surface in both cases. In the thin-screening-layer limit, explain whether a shift of both wall potentials by a constant leaves the predictions unchanged and whether the two electrode charges must be opposite. Define the Debye length and state what approximation you use. No code.
+
+**First answer, unedited**
+
+Let \(\lambda_D=\sqrt{\epsilon k_BT/(2e^2n_0)}\), with \(e>0\), and set \(\kappa=1/\lambda_D\). Use the linearized Poisson–Boltzmann approximation, retaining terms first order in \(eV/k_BT\). The inner surface charges are \(\sigma_0=-\epsilon\phi'(0)\) and \(\sigma_L=+\epsilon\phi'(L)\), since the inward normals from the two conductors point in opposite directions.
+
+**A. Blocking cell with fixed ion numbers.** Normalizing each Boltzmann profile to its fixed total gives
+\[
+n_\pm(x)=n_0\left[1\mp\frac{e}{k_BT}(\phi(x)-\bar\phi)\right],
+\qquad \bar\phi=L^{-1}\int_0^L\phi(x)\,dx .
+\]
+Thus \(\phi''=\kappa^2(\phi-\bar\phi)\). The solution with the prescribed wall values is
+\[
+\phi_A(x)=\frac V2+\frac V2\,
+ \frac{\sinh[\kappa(x-L/2)]}{\sinh(\kappa L/2)}.
+\]
+The odd part integrates to zero, so the mean is indeed \(V/2\). The surface charges are
+\[
+\sigma_{0,A}=-\frac{\epsilon\kappa V}{2}\coth(\kappa L/2),
+\qquad \sigma_{L,A}=-\sigma_{0,A}.
+\]
+The charges must be opposite even beyond linear response: the fixed equal ion totals make the slab exactly neutral. A common wall shift adds the same constant to \(\phi\) but leaves densities, fields, and charges unchanged. This invariance is exact in the normalized model.
+
+**B. Fixed reservoir chemical potentials.** Now \(\rho=e(n_+-n_-)\simeq-\epsilon\kappa^2\phi\), so
+\[
+\phi_B(x)=V\frac{\sinh(\kappa x)}{\sinh(\kappa L)},\qquad
+\sigma_{0,B}=-\epsilon\kappa V\,\mathrm{csch}(\kappa L),\qquad
+\sigma_{L,B}=\epsilon\kappa V\,\coth(\kappa L).
+\]
+Their sum is \(\epsilon\kappa V\tanh(\kappa L/2)\), balanced by the opposite net ionic charge by Gauss’s law. A common wall shift \(C\) **relative to the fixed reservoir** is not a gauge change: within linear response it changes each surface charge by \(\epsilon\kappa C\tanh(\kappa L/2)\). Shifting the reservoir reference too would instead be a gauge change.
+
+For \(L\gg\lambda_D\), A has bulk potential \(V/2\) and charges \((-\epsilon V/(2\lambda_D),+\epsilon V/(2\lambda_D))\) to leading order. B has bulk potential near zero and charges \((0,+\epsilon V/\lambda_D)\) to leading order, with the left charge exponentially small. In B each wall charges primarily according to its voltage relative to the reservoir, rather than half the voltage difference between walls.
+
+**Review.** Pass: signs, fixed-ion constraints, common-mode response and all first-order constants agree. An independent check uses general wall voltages \(U_0,U_L\): the reservoir electrode capacitance matrix is \(\epsilon\kappa\begin{pmatrix}\coth\kappa L&-\mathrm{csch}\,\kappa L\\-\mathrm{csch}\,\kappa L&\coth\kappa L\end{pmatrix}\). The isolated matrix removes its symmetric eigenmode and keeps the antisymmetric eigenvalue \(\epsilon\kappa\coth(\kappa L/2)\). Only small wall potentials relative to the fixed reservoir justify its linear-response shift formula; simultaneous shift of the reservoir is a different operation. This benchmark is equilibrium grand-canonical vs canonical electrostatics, not a transport or finite kinetic prediction. No additional Lean validation or new feature.
