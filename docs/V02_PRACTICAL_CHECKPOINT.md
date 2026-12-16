@@ -36,6 +36,7 @@
 | D22 | [Blocking vs reservoir electrolyte](#d22--a-closed-electrolyte-cell-and-a-fixed-reference-reservoir-are-not-interchangeable) | A common-mode voltage is invisible only when the reference shifts as well or the cell is isolated. Hand review, no Lean. |
 | D23 | [Nonmodal shear-flow growth](#d23--nonmodal-transient-growth-in-a-two-amplitude-shear-flow-reduction) | The transient-growth threshold depends on the allowed initial directions. Hand and scalar numerical checks, no Lean. |
 | D24 | [Grazing-angle absorption](#d24--grazing-angle-absorption-in-an-optically-thin-slab) | The grazing region yields a logarithmic enhancement for isotropic launch, but not cosine-weighted launch. Analysis and quadrature, no Lean. |
+| D25 | [Non-isothermal Brownian ring](#d25--small-mass-and-circulation-on-a-non-isothermal-ring) | The Itô drift and stationary circulation depend differently on temperature and friction. Formal closure and independent sign check, no Lean. |
 
 ## Next evaluation before adding a feature
 
@@ -373,3 +374,49 @@ The first-order term \(\tau/\mu\) is not integrable for uncollimated A. It is in
 Infinite lateral extent lets arbitrarily grazing rays stay in the slab until they meet a face. Side escape in a finite slab can cut off those long paths and alter the logarithm. No scattering is what makes the launch angle determine the whole path and permits direct averaging of Beer–Lambert absorption; with scattering one must account for the redirected paths and their escape probabilities.
 
 **Review.** Pass. For a direct check independent of the special-function expansion, split the A integral at \(\mu=\tau\). The lower interval contributes at most \(\tau\); on the upper interval the Taylor remainder is bounded by \(\frac12\tau^2\int_\tau^1\mu^{-2}d\mu\le\tau/2\). For the numerical check set \(x=-\log\mu\), use \(-\operatorname{expm1}(-\tau e^x)e^{-x}\) (multiply by \(2e^{-x}\) for B), and integrate by Simpson's rule with 20,000 equal panels up to \(-\log\epsilon\), or \(-\log\tau+35\) when uncollimated. At \(\tau=10^{-8}\), \(A/\tau-\log(1/\tau)=0.4227843401\), \(B/\tau=1.9999998066\), and \(A_{\sqrt{\tau}}/(\tau\log(1/\sqrt{\tau}))=1.0000945814\). The distinction is angular weighting and joint-limit scope, not an extra spectral or arithmetic axiom. No Lean certification or new feature.
+
+### D25 — Small mass and circulation on a non-isothermal ring
+
+Physical reference: [Hottovy, Volpe & Wehr, noise-induced drift](https://arxiv.org/abs/1112.2607) and [Hottovy et al., small-mass convergence](https://arxiv.org/abs/1404.2330). The ring example checks the formal position current in a specified model; it does not provide a convergence theorem. Baseline was the [D24 checkpoint](https://github.com/T1mberland/yuruphys/commit/0111fd7da5318207bd3183a783b64ebda67dfc8ec11ad8f4afb9de146a085488).
+
+**Problem as shown to the standalone solver**
+
+A Brownian particle on a circle of circumference L has dx=v dt and m dv= -γ(x)v dt - U'(x)dt + sqrt(2 k_B γ(x) T(x)) dW with smooth periodic U, γ>0 and T>0. Formally eliminate fast velocity as m→0, starting from the continuity equation and the momentum flux or from a justified equivalent method. Derive the overdamped probability current and corresponding Itô drift. Determine the exact condition for zero stationary position current and the direction of any nonzero stationary current. In particular for L=2π, U(x)=A sin x, and T(x)=T0(1+e cos x) with A>0 and 0<e<1, which direction is it? Does changing the positive periodic friction profile change the direction? Explain what setting m=0 naively or using a constant-temperature Gibbs density would miss, and what this formal model does not prove.
+
+**First answer, unedited**
+
+Take increasing \(x\) as the positive direction. The formal overdamped current and Itô drift are
+\[
+J=-\frac{U'\rho+k_B(T\rho)'}{\gamma},
+\qquad
+b=-\frac{U'}{\gamma}+k_BT(1/\gamma)' ,
+\]
+with diffusion coefficient \(D=k_BT/\gamma\), i.e. noise amplitude \(\sqrt{2D}\).
+
+To derive this, let \(f(x,v,t)\) be the phase-space density, \(\rho=\int f\,dv\), and \(J_m=\int vf\,dv\). Its first two moment equations are
+\[
+\partial_t\rho=-\partial_xJ_m,\qquad
+m\partial_tJ_m+\partial_x\!\left(m\int v^2 f\,dv\right)
+=-\gamma J_m-U'\rho.
+\]
+The fast velocity dynamics at frozen \(x\) is, to leading order, an Ornstein–Uhlenbeck process with variance \(k_BT(x)/m\). Thus the momentum flux tends formally to \(k_BT(x)\rho\); dropping \(m\partial_tJ_m\) gives the current above. Matching it to the Itô current \(b\rho-(D\rho)'\) gives \(b\). In particular, \(T'\) enters the current even though it cancels from the Itô drift.
+
+At stationarity \(J\) is constant. Set \(q=T\rho\) and \(\Psi(x)=\int_0^x U'(s)/(k_BT(s))\,ds\). Then
+\[
+(e^\Psi q)'=-J\,e^\Psi\gamma/k_B,
+\quad
+\big(e^{\Psi(L)}-1\big)q(0)
+=-\frac{J}{k_B}\int_0^L e^\Psi\gamma\,dx.
+\]
+Since the stationary density is positive, **zero current occurs exactly when \(\oint U'/T\,dx=0\)**. Otherwise the direction is opposite the sign of this integral. Positive periodic friction can affect the magnitude and stationary density but cannot reverse the current.
+
+For the given example,
+\[
+\oint\frac{U'}{T}\,dx
+=\frac{2\pi A}{T_0e}\left(1-\frac{1}{\sqrt{1-e^2}}\right)<0,
+\]
+so the particle circulates in the **increasing-\(x\)** direction, for every positive periodic friction profile.
+
+Naively setting \(m=0\) and interpreting the resulting noise as Itô misses the drift \(k_BT(1/\gamma)'\) when friction varies. A constant-temperature Gibbs ansatz misses both temperature-dependent spatial accumulation (even \(U=0\) gives \(\rho\propto1/T\)) and the possibility of circulation. This moment closure is not itself a rigorous small-mass convergence or stationary-limit theorem, and it does not establish full phase-space equilibrium or heat and entropy production, even when the limiting position current vanishes.
+
+**Review.** Pass. Independently, \(\int_0^L b/D=-\int_0^L U'/(k_BT)-\int_0^L(\log\gamma)'=-\int_0^L U'/(k_BT)\); the latter sign sets the stationary current of a periodic diffusion with positive \(D\). In the cosine example the integrand paired at \(x\) and \(x+\pi\) gives \(-2Ae\cos^2 x/[T_0(1-e^2\cos^2 x)]\), establishing the negative affinity without evaluating the integral. The positive stationary density follows from the elliptic periodic position model; no assertion about taking the steady-state and small-mass limits in either order. A terminal position density is not a heat measurement. No Lean certification or feature change.
