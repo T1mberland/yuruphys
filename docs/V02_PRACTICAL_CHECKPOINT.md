@@ -200,3 +200,41 @@ They agree at \(t=0\) and in the long-time limit. A short-time check is \(C'(0+)
 The stationary position histogram is exactly \(N(0,s)\), since the stationary linear system is Gaussian. An equilibrium white-noise OU process with the same \(a,\mu\) and diffusion \(as=D+q\) has the same histogram and even the same force response, but its covariance is \(s e^{-at}\). Thus the histogram measures the variance and supports a static temperature fit if the compliance is known independently; it cannot diagnose equilibrium or separate thermal diffusion from persistent forcing.
 
 **Review:** Pass. An independent RK4 check of the two-component conditional-covariance ODE (4,000 equal steps to each endpoint) agreed with the formula at 54 combinations: \(a,b\in\{0.5,1,4\}\), \(D\in\{0,0.7\}\), \(t\in\{0.03,0.3,3\}\), \(A=1.3\); maximum absolute error \(1.29\times10^{-14}\). This checks the expression, not the SDE assumptions or a physical experiment. The matched passive comparator is a negative control for inferring equilibrium from the histogram, not an observed failure of the solver. No Lean validation, ledger delta, or feature change is claimed.
+
+
+### D21 — The location of a transition detector changes the prefactor
+
+**Protocol.** Fresh blind solver, without project context, reference, answer, or tools. Baseline main: `1f5989eb1da63042f3e0073f54bd4c326ec031c1e7a3a590a0fa2f2cb50beeb6`. Reference checked after: Lelièvre, Le Peutrec and Nectoux, [Eyring–Kramers exit rates: the case with saddle points on the boundary](https://arxiv.org/abs/2207.09284). This benchmark is a one-dimensional worked check, not a novelty claim.
+
+**Exact physics prompt**
+
+> An overdamped particle obeys dX_t = −V'(X_t)dt + sqrt(2 ε)dW_t on the real line, V(x)=(x²−1)²/4, X_0=−1, ε>0 small. A device records a transition when the particle first reaches the position b; the left endpoint −∞ is natural, not a wall. Compute the exact integral for the mean recording time and its leading small-ε asymptotic including the prefactor when b=0 and when b=1. To resolve how sensitive the apparent transition rate is to detector placement, also calculate the asymptotic for b=c sqrt(ε) with c any fixed real number. Distinguish modeled first detection from an irreversible transition and state what form of the asymptotic in c you are asserting. Do not write code.
+
+**First answer, unedited**
+
+Let \(T_b=\inf\{t\ge 0:X_t=b\}\), with \(b>-1\). The exact mean is
+\[
+\mathbb E_{-1}T_b
+=\frac1\varepsilon\int_{-1}^{b}e^{V(y)/\varepsilon}
+\left(\int_{-\infty}^{y}e^{-V(z)/\varepsilon}\,dz\right)dy.
+\]
+Indeed, the backward equation is \(\varepsilon u''-V'u'=-1\), with \(u(b)=0\). Multiplication by \(e^{-V/\varepsilon}\) and integration from the natural left endpoint gives \(\varepsilon e^{-V(y)/\varepsilon}u'(y)=-\int_{-\infty}^y e^{-V(z)/\varepsilon}dz\). The homogeneous addition would grow like the scale function at \(-\infty\); the natural-boundary mean is the solution without that term, not a solution with reflection at a finite wall.
+
+The barrier height is \(V(0)-V(-1)=1/4\). For \(y\) in a fixed small neighborhood of \(0\), the inner integral is uniformly asymptotic to \(\sqrt{\pi\varepsilon}\), by the minimum at \(-1\) with \(V''(-1)=2\). The outer integral localizes at \(0\), where
+\[
+V(y)=\frac14-\frac{y^2}{2}+\frac{y^4}{4}.
+\]
+With \(y=\sqrt{\varepsilon}\,s\), the outer integral retains the Gaussian mass on the part of the saddle neighborhood before the detector. Thus
+\[
+\begin{aligned}
+\mathbb E_{-1}T_0 &\sim \frac{\pi}{\sqrt2}\,e^{1/(4\varepsilon)},\\
+\mathbb E_{-1}T_1 &\sim \sqrt2\,\pi\,e^{1/(4\varepsilon)},\\
+\mathbb E_{-1}T_{c\sqrt\varepsilon}
+&\sim \sqrt2\,\pi\,\Phi(c)\,e^{1/(4\varepsilon)},
+\end{aligned}
+\]
+where \(\Phi\) is the standard normal CDF. The last equivalence holds for each fixed real \(c\), with relative error \(o(1)\) uniformly on compact \(c\)-sets; it is not an assertion of uniform relative error for unbounded \(c=c(\varepsilon)\). In particular \(\Phi(0)=1/2\), while the fixed detector at \(1\) includes the full saddle Gaussian; the latter was evaluated separately.
+
+If the apparent rate is defined as reciprocal mean, the detector at \(0\) gives twice the rate of the detector at \(1\). A first arrival at \(0\) does not imply commitment: by symmetry, conditional on first arriving there, the probability of hitting \(+1\) before returning to \(-1\) is exactly \(1/2\). Even first arrival at \(+1\) merely records entry to the other well; the diffusion can subsequently return.
+
+**Review.** The mean, three asymptotics, and commitment probability pass. The prompt and the response both use “natural” colloquially for no wall; in Feller terminology the left endpoint is rather entrance. Its scale length is infinite, so it is inaccessible from the interior. The entrance test is finite: for \(y<-2\), convexity gives \(V(y-t)\ge V(y)+|V'(y)|t\) for \(t\ge0\), hence \(e^{V(y)/\varepsilon}\int_{-\infty}^y e^{-V(z)/\varepsilon}dz/\varepsilon\le |V'(y)|^{-1}=O(|y|^{-3})\). The resulting bounded nonnegative backward solution has the stated mean (apply stopped Itô, then take the time cutoff to infinity), with no finite reflecting wall. This is a wording correction to a supplied benchmark assumption, not a solver error in the result. For future inputs say “on the full real line, no finite left wall,” not “natural.” No Lean checking, assumption-ledger change, or feature is credited.
