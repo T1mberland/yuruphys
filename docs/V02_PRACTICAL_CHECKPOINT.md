@@ -35,7 +35,6 @@
 | D21 | [Transition-detector location](#d21--the-location-of-a-transition-detector-changes-the-prefactor) | Changing the detector changes the escape-time prefactor even with the same activation exponent. Hand review, no Lean. |
 | D22 | [Blocking vs reservoir electrolyte](#d22--a-closed-electrolyte-cell-and-a-fixed-reference-reservoir-are-not-interchangeable) | A common-mode voltage is invisible only when the reference shifts as well or the cell is isolated. Hand review, no Lean. |
 | D23 | [Nonmodal shear-flow growth](#d23--nonmodal-transient-growth-in-a-two-amplitude-shear-flow-reduction) | The transient-growth threshold depends on the allowed initial directions. Hand and scalar numerical checks, no Lean. |
-
 | D24 | [Grazing-angle absorption](#d24--grazing-angle-absorption-in-an-optically-thin-slab) | The grazing region yields a logarithmic enhancement for isotropic launch, but not cosine-weighted launch. Analysis and quadrature, no Lean. |
 
 ## Next evaluation before adding a feature
