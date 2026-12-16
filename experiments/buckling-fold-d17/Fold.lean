@@ -2,14 +2,15 @@ import Mathlib
 
 namespace D17
 
-def V (s e x : ℝ) : ℝ := s * x^2 / 2 - x^4 / 4 - e * x
+noncomputable def V (s e x : ℝ) : ℝ := s * x^2 / 2 - x^4 / 4 - e * x
 
 theorem stationarity (q : ℝ) :
     HasDerivAt (V (3*q^2) (2*q^3)) 0 q := by
   have hid := hasDerivAt_id' q
   have h := ((((hid.pow 2).const_mul (3*q^2)).div_const 2).sub
     ((hid.pow 4).div_const 4)).sub (hid.const_mul (2*q^3))
-  convert h using 1 <;> simp [V] <;> ring
+  change HasDerivAt (fun x : ℝ => 3*q^2*x^2/2 - x^4/4 - 2*q^3*x) 0 q
+  convert h using 1 <;> norm_num <;> ring
 
 -- Certifies scalar fold-point loss, not shell modeling or the entire branch.
 theorem fold_point_loss (q : ℝ) (hq : 0 < q) :
