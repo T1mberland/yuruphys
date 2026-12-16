@@ -114,3 +114,46 @@ Adjacent frame increments need not be independent: the shutter makes them share 
 ```
 
 **Review:** Pass. The shutter-dependent terms have opposite signs in the variance and lag-one covariance, so the diffusivity can be recovered without the shutter profile. As a separate identifiability check, take two different uniform exposure lengths τ and choose σ² = Dτ/3 for each. The two models give the same population variance 2DΔ and zero lag-one covariance, despite different localization variances. The unaided solver did not need a correction. No Lean execution or feature change for this case.
+
+### D19: backing-dependent surface impedance of a conducting slab
+
+Physical motivation: [NRAO, *Surface impedance of conductors of finite thickness*](https://library.nrao.edu/public/memos/alma/main/memo245.pdf). The source was not shown to the solver. The back-face boundary conditions come from the prompt, not from a claim that either is a free-space interface.
+
+> A laterally infinite Ohmic conducting slab occupies 0<x<d, with real σ, μ, ω>0. Use exp(iωt), neglect displacement current, and write tangential phasors with H'=-σE and E'=-iωμH. Hold H(0)=H0≠0. For each of two separately imposed backing conditions, (A) H(d)=0 and (B) E(d)=0, derive the surface impedance Z=E(0)/H0, the first nonzero real and imaginary contributions when d is much smaller than the skin depth, and the thick-slab limit. Include one energy or sign check and state whether the same measured front-face loading can distinguish the back condition in both limits. Treat the backing conditions as imposed, not as generic free-space boundary conditions.
+
+**Raw first response**
+
+```markdown
+Let \(\delta=\sqrt{2/(\omega\mu\sigma)}\) and \(k=(1+i)/\delta\), so \(k^2=i\omega\mu\sigma\). The equations give \(H''=k^2H\) and \(E=-H'/\sigma\).
+
+**A. \(H(d)=0\).** The field is \(H(x)=H_0\sinh(k(d-x))/\sinh(kd)\), so
+\[
+Z_A=\frac{k}{\sigma}\coth(kd)
+=\frac1{\sigma d}+i\frac{\omega\mu d}{3}
++O\!\left(\frac{|k|^4d^3}{\sigma}\right).
+\]
+The thin slab has a dominant resistive load \(1/(\sigma d)\): the magnetic field has to drop from \(H_0\) to zero over distance \(d\), so \(E=-H'/\sigma\) is large.
+
+**B. \(E(d)=0\).** Here \(H'(d)=0\), giving \(H(x)=H_0\cosh(k(d-x))/\cosh(kd)\) and
+\[
+Z_B=\frac{k}{\sigma}\tanh(kd)
+=i\omega\mu d+\frac{\sigma(\omega\mu)^2d^3}{3}
++O\!\left(\frac{|k|^6d^5}{\sigma}\right).
+\]
+Now \(H\) is nearly constant through the thin slab. Integrating \(E'=-i\omega\mu H\) from the zero at the back gives the leading inductive load \(i\omega\mu d\); the resistive contribution is cubic in \(d\).
+
+**Sign check.** The field equations give \((EH^*)'=-\sigma|E|^2-i\omega\mu|H|^2\). The product vanishes at the back for either imposed condition, so
+\[
+Z|H_0|^2=\int_0^d \bigl(\sigma|E|^2+i\omega\mu|H|^2\bigr)\,dx.
+\]
+Both real and imaginary parts are positive with the stipulated convention.
+
+For \(d/\delta\to\infty\), both impedances tend to \((1+i)/(\sigma\delta)\). Front-face loading distinguishes the conditions in the thin limit, but not in the strict thick limit. At finite thickness they are mathematically distinct, with
+\[
+Z_A-Z_B=\frac{2k/\sigma}{\sinh(2kd)}
+\sim \frac{4k}{\sigma}e^{-2kd},
+\]
+so the measurement precision needed to distinguish them becomes exponentially demanding.
+```
+
+**Review:** Pass. The two thin-film impedances have different leading orders, and the formula for their difference quantifies how the backing condition becomes hard to identify in the thick regime. The power identity independently checks the sign convention. No correction, Lean verification, or feature change for this case.
