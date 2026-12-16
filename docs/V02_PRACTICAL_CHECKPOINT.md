@@ -280,3 +280,41 @@ Their sum is \(\epsilon\kappa V\tanh(\kappa L/2)\), balanced by the opposite net
 For \(L\gg\lambda_D\), A has bulk potential \(V/2\) and charges \((-\epsilon V/(2\lambda_D),+\epsilon V/(2\lambda_D))\) to leading order. B has bulk potential near zero and charges \((0,+\epsilon V/\lambda_D)\) to leading order, with the left charge exponentially small. In B each wall charges primarily according to its voltage relative to the reservoir, rather than half the voltage difference between walls.
 
 **Review.** Pass: signs, fixed-ion constraints, common-mode response and all first-order constants agree. An independent check uses general wall voltages \(U_0,U_L\): the reservoir electrode capacitance matrix is \(\epsilon\kappa\begin{pmatrix}\coth\kappa L&-\mathrm{csch}\,\kappa L\\-\mathrm{csch}\,\kappa L&\coth\kappa L\end{pmatrix}\). The isolated matrix removes its symmetric eigenmode and keeps the antisymmetric eigenvalue \(\epsilon\kappa\coth(\kappa L/2)\). Only small wall potentials relative to the fixed reservoir justify its linear-response shift formula; simultaneous shift of the reservoir is a different operation. This benchmark is equilibrium grand-canonical vs canonical electrostatics, not a transport or finite kinetic prediction. No additional Lean validation or new feature.
+
+### D23 — Nonmodal transient growth in a two-amplitude shear-flow reduction
+
+Source for the physical question: [Trefethen et al., *Hydrodynamic Stability Without Eigenvalues*](https://people.maths.ox.ac.uk/trefethen/publication/PDF/1993_57.pdf). The task uses the equal-decay triangular reduction for lift-up, not the full Couette or Poiseuille PDE or its boundary conditions. Baseline was the [previous D22 documentation checkpoint](https://github.com/T1mberland/yuruphys/commit/34fd164d7572968a76fe2522fd15d38ceceb1ac965a059888394418b5e482a00). The first answer was produced without seeing this source or a worked solution and without using tools.
+
+**Problem as shown to the standalone solver**
+
+In a two-amplitude linear reduction of an incompressible shear flow, the real amplitudes obey u'=-a u+S v, v'=-a v with a>0, S real. Physical perturbation energy in these normalized modes is E=(u²+v²)/2. Derive the exact largest ratio E(t)/E(0) at each t≥0 over all nonzero initial disturbances; then find the criterion for this ratio to exceed one at some t, and the globally optimal time when it does. Compare with restricting to u(0)=0. Finally explain what this result can and cannot establish about nonlinear transition.
+
+**First answer, unedited**
+
+Let \(b=|S|\). The propagator is
+\[
+e^{-at}M,\qquad M=\begin{pmatrix}1&St\\0&1\end{pmatrix}.
+\]
+Because the physical energy is half the squared Euclidean norm, the maximum gain is \(e^{-2at}\lambda_{\max}(M^\top M)\). The trace and determinant of \(M^\top M\) are \(2+b^2t^2\) and \(1\), so
+\[
+G(t)=e^{-2at}\left(\sqrt{1+\frac{b^2t^2}{4}}+\frac{bt}{2}\right)^2.
+\]
+For \(bt>0\) the optimum is a right singular vector, with \(v_0/u_0=\operatorname{sgn}(S)\big(\sqrt{1+b^2t^2/4}+bt/2\big)\).
+
+Since
+\[
+(\log G)'=-2a+\frac{b}{\sqrt{1+b^2t^2/4}},
+\]
+gain exceeds one somewhere iff \(b>2a\); then its unique global maximum is at \(t_*=\sqrt{a^{-2}-4/b^2}\). Otherwise the maximum is \(1\) at \(t=0\). Equivalently, \(\dot E=-a(u^2+v^2)+Suv\), so some initial direction has positive energy slope iff \(b>2a\).
+
+Restricting to \(u_0=0\) gives \(G_0(t)=e^{-2at}(1+b^2t^2)\), which always decreases initially. Writing \(x=at\), growth above one requires
+\[
+\frac ba>\min_{x>0}\frac{\sqrt{e^{2x}-1}}{x}
+=\frac1{\sqrt{x_0(1-x_0)}}\approx2.485,
+\qquad x_0=1-e^{-2x_0},\quad x_0\approx0.797,
+\]
+where \(x_0\) is the unique positive solution. Above that threshold the global maximum occurs at \(t=(1+\sqrt{1-4a^2/b^2})/(2a)\); at the threshold this later maximum ties \(t=0\). A later local maximum can exist below the amplification threshold without exceeding the initial energy.
+
+Both eigenvalues are \(-a\), so every disturbance eventually decays in this linear reduction. The calculation shows that shear coupling can temporarily amplify energy despite eigenvalue stability, making finite-amplitude nonlinear effects a possibility. It does not predict a transition threshold, prove that transition occurs, or rule it out when these two modes fail to amplify. Those conclusions require the nonlinear dynamics and, for the actual flow, control of the modes omitted by the reduction.
+
+**Review.** Pass. An independent check for the restricted optimum sets \(y=bt\), uses \(a/b=y/(1+y^2)\) at a positive stationary point, and \(\log(1+y^2)=2y^2/(1+y^2)\) for that point to tie the initial energy. The larger solution is \(y\approx1.9802913\), giving \(b/a\approx2.4852675\). For \(a=1,b=2.3\), the unrestricted maximum is about \(1.09917\), but the restricted positive local maximum is about \(0.88709\); the restricted global maximum remains 1. A claim about eigenvalues alone or about the restricted initial condition would answer a materially different question from uniform-in-initial-data energy amplification. The energy norm, shear reduction and allowed initial conditions were part of the problem, not proved by it. No Lean certification or new feature.
