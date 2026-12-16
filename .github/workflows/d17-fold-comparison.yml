@@ -1,0 +1,31 @@
+name: D17 fold-point checker comparison
+on:
+  push:
+    branches: [experiment/buckling-fold-d17]
+    paths: ['experiments/buckling-fold-d17/**']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+      - name: Ordinary Lean and frozen fold-point claim
+        run: lake env lean experiments/buckling-fold-d17/Fold.lean
+      - name: Same candidate plus assumption ledger
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            printf 'import YuruPhys\n'
+            cat experiments/buckling-fold-d17/Fold.lean
+            printf '\n#phys_report D17.stationarity domain "one-mode elastic buckling" source ""\n'
+            printf '#phys_report D17.fold_point_loss domain "one-mode elastic buckling" source ""\n'
+          } | lake env lean --stdin | python3 scripts/physics_report.py --json-out "$RUNNER_TEMP/d17-ledger.json"
+          cat "$RUNNER_TEMP/d17-ledger.json"
