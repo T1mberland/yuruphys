@@ -569,3 +569,18 @@ It is positive even for fixed negative \(s\). For fixed \(q_0>K_2\), localizatio
 
 **Decision.** No blind derivation failure to reproduce. No new annotation, tool feature or Lean proof claimed.
 
+
+### D32. Shared thermal-current noise in a two-body bolometer model
+
+**Blind input.** Two lumped thermal bodies with heat capacities \(C_1,C_2>0\) exchange heat through a conductance \(g>0\); each also couples through \(g_i>0\) to a reservoir at the same temperature \(T\). Linearize at equilibrium. Each physical thermal link carries independent white current noise, with two-sided angular-frequency power density \(2k_BT^2\) times its conductance. Find the equal-time temperature covariance, the temperature cross-spectrum and any sign change. Compare against treating the two ends of the internal link as independent noises of the same marginal strengths. No solution, expected sign or references were supplied before the hand derivation. Tested against the D31 checkpoint at commit `042969db9b4bd9cfb72898ff90d37a2f12fd68342c5a79f5a20ee427a44c90c6`.
+
+**First unaided pass.** Write \(\kappa=k_BT^2\), \(C=\operatorname{diag}(C_1,C_2)\), \(a=g_1+g\), \(b=g_2+g\), and \(G=\begin{pmatrix}a&-g\\-g&b\end{pmatrix}\). The internal current enters the two nodes with opposite signs; the full power-noise covariance density is \(Q=2\kappa G\). The stationary temperature covariance is \(\Sigma=\kappa C^{-1}\), by the Lyapunov equation for the stable matrix \(M=C^{-1}G\) (similar to \(C^{-1/2}GC^{-1/2}>0\)). With \(A=G+i\omega C\), the spectrum is \(A^{-1}Q(A^*)^{-1}=\kappa(A^{-1}+(A^*)^{-1})\). Thus
+\[
+S_{12}(\omega)=\frac{2\kappa g\,(ab-g^2-\omega^2 C_1C_2)}
+{(ab-g^2-\omega^2 C_1C_2)^2+\omega^2(a C_2+b C_1)^2}.
+\]
+It is positive near zero and negative for \(|\omega|>\sqrt{(ab-g^2)/(C_1C_2)}\). The positive and negative parts cancel in the equal-time cross-covariance. With independent end noises instead, the source covariance is \(Q'=2\kappa\operatorname{diag}(a,b)\). The difference in stationary covariances is the integral of \(e^{-Mt} C^{-1}(Q'-Q)C^{-1} e^{-M^Tt}\) over \(t\ge0\); its off-diagonal entry is strictly positive because the semigroup entries are positive for \(t>0\) and \(Q'-Q\) has positive off-diagonal entries and zero diagonal.
+
+**Separate check and negative control.** In units \(C_i=g_i=g=\kappa=1\), sum/difference modes have decay rates \(1,3\). Equilibrium gives \(S_{12}=1/(1+\omega^2)-3/(9+\omega^2)\), which crosses at \(\sqrt3\) and integrates to zero. Giving both modes power density \(4\) instead produces mode variances \(2,2/3\) and spurious cross-covariance \(2/3\). This is an equilibrium white-noise model, not a biased detector, wide-band measurement, or measured device. The two-block construction and thermal-link noise are motivated by [Maasilta, §II.C, Eq. (18)](https://arxiv.org/abs/1205.5693) and the [two-node bolometer model explicitly stating the opposite signs](https://doi.org/10.1007/s44570-026-00007-y). The exact cross-spectrum is derived here for the stated simplified model, with no novelty claim.
+
+**Decision.** The unaided derivation and negative control agree. No actual failure to reproduce, feature to add, or Lean verification claimed.
