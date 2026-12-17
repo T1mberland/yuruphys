@@ -666,3 +666,26 @@ and using the min–max principle traps each of the two lowest full eigenvalues 
 **Separate check and negative control.** At fixed \(T\), bounded-perturbation Duhamel gives a difference at most \(T|\eta|/\hbar\) between the two propagators in norm, and the gapped endpoint ground projectors converge as \(\eta\to0\). The occupation therefore tends to zero when the symmetry breaking is removed first. The iterated limits do not commute. This checks a projection probability; norm closeness alone is not used to infer the expectation of an unbounded Hamiltonian. See [Büttiker, Imry & Landauer](https://research.ibm.com/publications/josephson-behavior-in-small-normal-one-dimensional-rings) for flux physics in rings and [Kato](https://doi.org/10.1143/JPSJ.5.435) for the adiabatic theorem. No finite-ramp transition rate or interacting-ring claim.
 
 **Decision.** The first derivation distinguished gauge equivalence, dynamics and the uniform-in-ramp gap requirement. No observed failure to justify adding a feature. No Lean proof.
+
+
+### D38. Two heat baths: time reversal of one observed coordinate can miss heat flow
+
+**Blind input.** Two overdamped coordinates with equal drag \(\gamma>0\) have potential \(V=a(X^2+Y^2)/2-gXY\), \(a>g>0\), and independent thermal noises at temperatures \(T_1,T_2>0\). Assume stationarity. Find the heat flux from bath 1 into the system; decide whether a full time trace of \(X\) has an arrow of time and when an equilibrium reversible overdamped Markov model with hidden coordinates can reproduce that scalar trace. Compare with observing both coordinates. Solve before consulting references. Baseline `3c3c9e9c5de9b1dadfc3f8045ad1fd60e506ffbe9d6b02f423aa510308e977bd`.
+
+**First unaided pass.** Write \(d_i=k_BT_i\), and let \(p,r,q\) denote \(\mathbb E X^2,\mathbb E XY,\mathbb E Y^2\). The covariance equation gives \(ap-gr=d_1,\ aq-gr=d_2,\ 2ar=g(p+q)\). The Stratonovich heat entering from bath 1 is \(\mathbb E[(aX-gY)\circ\dot X]=[a d_1-\mathbb E(aX-gY)^2]/\gamma\), so
+\[
+J_1=\frac{g^2(p-q)}{2\gamma}
+=\frac{g^2 k_B(T_1-T_2)}{2\gamma a},\qquad J_2=-J_1.
+\]
+The bath entropy rate \(J_1(1/T_2-1/T_1)\) is positive when \(T_1\ne T_2\). With \(C_{ij}(t)=\mathbb E[X_i(t)X_j(0)]\) and \(t\ge0\), the difference \(C_{12}-C_{21}=(q-p)e^{-at/\gamma}\sinh(gt/\gamma)\) is nonzero then. But the scalar stationary Gaussian process \(X\) has an even covariance, hence all its finite-dimensional laws are time-reversible.
+
+The question about an equilibrium overdamped surrogate is stronger. The scalar covariance is
+\[
+C_{11}(t)=\frac{p+r}{2}e^{-(a-g)|t|/\gamma}
+          +\frac{p-r}{2}e^{-(a+g)|t|/\gamma}.
+\]
+When \(p\ge r\), a sum of two independent equilibrium OU coordinates with these rates and variances (omitting a zero weight) gives exactly the same full scalar law. When \(p<r\), high alternating derivatives at \(t=0+\) are negative due to the faster, negative-weight exponential. This excludes an observable of a reversible overdamped Markov semigroup: self-adjointness implies that its centered autocovariance is a nonnegative weighted integral of decaying exponentials. The covariance equations give \(p<r\) exactly when \(gT_2>(2a+g)T_1\).
+
+**Separate check and negative controls.** In units \(k_B=\gamma=1\), with \(a=2,g=1,T_1=1,T_2=6\), one obtains \(r=7/6,p=13/12\), so the fast weight is \(-1/24\) and \(J_1=-5/4\), while the scalar trace is still time-reversal invariant. With \(T_2=2\) instead, both weights are positive even though \(J_1\ne0\), so passive scalar statistics alone cannot distinguish the given model from its overdamped equilibrium surrogate. The coupled harmonic two-bath setting is motivated by [Filliger & Reimann](https://doi.org/10.1103/PhysRevLett.99.230602). No equilibrium-exclusion claim for underdamped models, finite samples, or active response experiments.
+
+**Decision.** The first pass separated heat current, scalar reversibility and existence of a particular class of equilibrium surrogate. No observed derivation failure to justify a feature. No Lean proof.
