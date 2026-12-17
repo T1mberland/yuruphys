@@ -487,3 +487,58 @@ Here the conditional transforms obey \(F_C'(0,s)=0\), \(F_O(0,s)=1\); their diff
 For \(\lambda/R\ll1\) this is \(-3/2+(9/2)(\lambda/R)-(9/2)(\lambda/R)^2+O((\lambda/R)e^{-2R/\lambda})\). For \(\lambda/R\gg1\) it is \(-x^2/10+x^4/105+O(x^6)\). Values below \(-1\) can be physical because the denominator uses the applied field, and the perfect-screening sphere tends to \(-3/2\). A normalized magnetic moment ratio is not a superconducting volume fraction and does not measure DC resistance. Static shielding, irreversible flux trapping, transient eddy currents, and equilibrium Meissner response must not be conflated.
 
 **Independent review.** Pass. This is the known sphere result, see the [Maxwell–London solution](https://doi.org/10.1088/1402-4896/ab0c44), \(l=1\) multiplier, and the [finite-geometry susceptibility comparison](https://doi.org/10.1103/rvkn-1sm8). Expanding \(\coth x\) gives \(1/x+x/3-x^3/45+2x^5/945+\cdots\), confirming the weak-screening coefficient and sign. As a scale and sign negative control, the bracket is \(1-6\sum_{m\ge1}(x^2+\pi^2m^2)^{-1}\), strictly between zero and one for finite \(x>0\); a value below \(-3/2\) cannot come from this homogeneous, vortex-free spherical model. The two independent observables in the prompt must stay separate: the derivation solves magnetostatics under a London constitutive law; it does not establish that a sample follows that law or has zero measured resistance. No Lean attempt, data, or feature change.
+
+### D30 — Weakly damped capacitor charging: heat, terminal state, and order of limits
+
+**Source and blind input.** A low-resistance series RLC charger and zero-current
+disconnection are treated in [McDonald's Princeton calculation](https://kirkmcd.princeton.edu/examples/seriesrlc.pdf).
+A fresh solver, with no source or solution and no tools, was given ideal \(V>0\),
+\(R\ge0\), \(L,C>0\), \(q(0)=I(0)=0\), a constant connected source, and no radiation.
+It had to derive the finite-time accounting; determine the heat on
+\(t=\tau L/R\) without assuming convergence of the fast phase; compare the long-time
+and zero-resistance limits; then compute the actual voltage and heat at the
+first positive current zero before assessing the equal-voltage comparison.
+
+**First blind answer (substantive formulas unchanged).** Multiplying
+\(L\dot I+RI+q/C=V\) by \(I=\dot q\) gives
+\[
+ Vq(t)=Q_R(t)+LI(t)^2/2+q(t)^2/(2C),\qquad
+ Q_R(t)=\int_0^t RI(s)^2\,ds.
+\]
+The work is net; the ideal source can receive energy when \(I<0\). Equivalently,
+\[
+ Q_R(t)=CV^2/2-\big[LI(t)^2/2+(q(t)-CV)^2/(2C)\big].
+\]
+Set \(\alpha=R/(2L)\), \(\omega=\sqrt{1/(LC)-\alpha^2}\) in underdamping.
+The solver obtained \(q-CV=-CV e^{-\alpha t}(\cos\omega t+b\sin\omega t)\),
+\(I=(V/(L\omega))e^{-\alpha t}\sin\omega t\), where \(b=\alpha/\omega\).
+Thus the shifted field energy normalized by \(CV^2/2\) is
+\(e^{-2\alpha t}(1+2b\sin(\omega t)\cos(\omega t)+2b^2\sin^2(\omega t))\).
+The correction to 1 in parentheses is bounded by \(|b|+2b^2\) uniformly in
+the phase. On \(t=\tau L/R\), the heat ratio tends to \(1-e^{-\tau}\).
+For every \(R>0\) the long-time heat is \(CV^2/2\); at fixed time as \(R\downarrow0\)
+it vanishes. At \(R=0\) exactly the fields keep oscillating without heat.
+
+At \(t_*=\pi/\omega\), the current is zero. Writing
+\(\rho=e^{-\pi\alpha/\omega}\), the post-opening voltage is \(V(1+\rho)\) and
+the heat is \((CV^2/2)(1-\rho^2)\). With \(r=R\sqrt{C/L}\), these become
+\(V(2-\pi r/2+O(r^2))\) and \((CV^2/2)(\pi r+O(r^2))\).
+The solver rejected the comparison at equal output: in the small-\(R\) limit
+the zero-current protocol gives \(2V\) and four times the target stored energy.
+Opening at the first crossing of \(V\) instead leaves nonzero current, so
+it does not justify the same ideal switching assumptions.
+
+**Review and assumption ledger.** The independent algebra check agrees with the
+blind formulas, including the phase-uniform error. Energy is checked against
+the ODE, not against measured voltages. The models exclude radiation,
+switching losses and capacitor leakage; the long-time statement separately
+requires \(R>0\). The dissipation identity does not establish equality of
+source work between protocols. Negative controls for a reviewer-owned goal:
+at \(R=0\) the claimed settled voltage fails; at the first zero of current the
+claimed equal terminal voltage fails for every underdamped \(R>0\).
+The cited source motivates the circuit; the slow-time limit and comparison
+were part of this checked hand exercise, with no novelty claim.
+
+**Decision.** No blind failure was reproduced, so no new Lean feature or
+ledger entry format. This is a documented independent derivation and hand
+check, not a simulation or a Lean verification.
