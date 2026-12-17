@@ -429,3 +429,37 @@ Naively setting \(m=0\) and interpreting the resulting noise as Itô misses the 
 **First unaided pass (2026-12-17).** No sources, simulations, or Lean given to the solver. It obtained \(D_{\rm eff}=D+U^2a^2/(210D)\) for \(\operatorname{Var}X_t\sim 2D_{\rm eff}t\), and \(\operatorname{Var}X_t=2Dt+(U^2/5)t^2+o(t^2)\), with no correction for \(U=0\). Stationarity and independent axial Brownian noise give \(2Dt+2\int_0^t(t-s)C(s)\,ds\), with \(C(s)=\langle v,P_s v\rangle\), \(v=u-U\), and \(P_s\) the reflecting Neumann semigroup. Boundedness justifies covariance integration; strong continuity gives \(C(0)=U^2/5\) as the leading short-time coefficient. The mean-zero spectral gap bounds \(|C(s)|\le C(0)e^{-D\pi^2s/a^2}\), allowing dominated convergence. The solution of \(-D\phi''=v\) with Neumann conditions and zero mean satisfies \(\phi'(y)=(Ua/D)z(1-z)(1-2z)\) for \(z=y/a\); integration by parts gives \(\int_0^\infty C(s)ds=D\langle\phi',\phi'\rangle=U^2a^2/(210D)\). The apparent diffusivity is \(D+\int_0^t(1-s/t)C(s)ds\), strictly increasing for \(U\ne0\) because \(C(s)=\|P_{s/2}v\|^2>0\) at every finite \(s\); its variation does not imply a changing microscopic \(D\).
 
 **Independent review.** Pass. The orthonormal cosine expansion in \(z=y/a\) yields \(C(s)=(18U^2/\pi^4)\sum_{m\ge1}m^{-4}\exp(-4m^2\pi^2Ds/a^2)\). It gives the same short coefficient and long integral by \(\zeta(4)\) and \(\zeta(6)\), respectively; the known long-time coefficient also agrees with the passive parallel-plate calculation in [this primary channel-dispersion study](https://doi.org/10.1039/D4SM01175A), Eq. (14). This test distinguishes finite-lag sampling from time-averaged camera exposure in D18; it is not evidence for time-dependent diffusivity and not a test of nonstationary injection or shutter blur. No Lean attempt, CI proof, or feature change. The prompt and verbatim first response were preserved separately for audit.
+
+
+### D27 — A randomly gated absorbing boundary
+
+**Blind input.** A Brownian particle with diffusivity D>0 is confined to [0,L]. At L it always reflects. At 0 a statistically independent two-state continuous-time gate, closed→open at rate α>0 and open→closed at rate β>0, toggles it between reflecting (closed) and perfectly absorbing (open). Start the gate in its stationary law and start the particle at x. Derive the exact mean time to absorption T(x). Holding stationary open fraction fixed, quantify the leading effect as switching becomes arbitrarily fast and assess if one constant partially absorbing boundary for the position alone reproduces your result, and under what meaning.
+
+**First unaided pass (2026-12-17).** No sources, simulations, or Lean given to the solver.
+
+Let \(r=\alpha+\beta\), \(p=\alpha/r\) be the stationary open probability, \(q=1-p\), and \(k=\sqrt{r/D}\). Write \(C,O\) for the conditional mean absorption times with the gate initially closed or open. Their backward equations are
+\[
+D C''+\alpha(O-C)=-1,\qquad
+D O''+\beta(C-O)=-1,
+\]
+with \(C'(L)=O'(L)=C'(0)=0,\ O(0)=0\).
+
+The stationary average \(T=qC+pO\) solves \(DT''=-1\), hence \(T'(x)=(L-x)/D\). Meanwhile \(U=C-O\) solves \(U''=k^2U\) and \(U'(L)=0\). Since \(C=T+pU\), the condition \(C'(0)=0\) gives \(U'(0)=-L/(Dp)\). Thus
+\[
+U(x)=\frac{L\cosh(k(L-x))}{Dp\,k\sinh(kL)}.
+\]
+Finally \(O=T-qU\), so \(T(0)=qU(0)\), giving
+\[
+T(x)=\frac{x(2L-x)}{2D}
++\frac{q}{p}\frac{L}{\sqrt{Dr}}\coth\!\left(L\sqrt{\frac rD}\right).
+\]
+At fixed \(p\in(0,1)\) and fixed \(D,L>0\), the gate adds a delay independent of \(x\), asymptotic to \((q/p)L/\sqrt{Dr}\). The relative correction to this delay is exponentially small in \(L\sqrt{r/D}\). The limiting mean is that for a perfectly absorbing endpoint.
+
+A position-only Robin boundary \(DT'(0)=\kappa T(0)\), with \(\kappa=(p/q)\sqrt{Dr}\tanh(kL)\), reproduces the **stationary-gate mean exactly for every \(x\)** in this interval. But it does not reproduce the absorption-time law. Indeed, for the Laplace transform \(F(x,s)=\mathbb E_x[e^{-s\tau}]\) with stationary initial gate, the same sum-and-difference elimination gives
+\[
+D F_x(0,s)=\kappa(s)\,[F(0,s)-1],\qquad
+\kappa(s)=\frac{p}{q}\sqrt{D(r+s)}\tanh\!\left(L\sqrt{\frac{r+s}{D}}\right).
+\]
+Here the conditional transforms obey \(F_C'(0,s)=0\), \(F_O(0,s)=1\); their difference solves \(DU''=(r+s)U\) with Neumann condition at \(L\). The \(s\)-dependence rules out a single rate for the full law at finite switching speed. For fixed \(s\) as \(r\to\infty\), \(\kappa(s)/\kappa(0)=1+O(s/r)\), so the same constant is also a low-frequency approximation, not a statement about time scales of order \(1/r\).
+
+**Independent review.** Pass. The switched-reflecting/reactive setup has precedent in [Bressloff 2022](https://doi.org/10.1103/PhysRevE.106.034108); its half-line, finite reactivity example is not the exact bounded-interval calculation here. A time block of fixed positive duration has a uniform positive probability that the gate is open throughout its second half and the particle hits zero in that half; the first probability has a positive minimum over both initial gate states, and the second over the compact interval for the reflected particle. Thus the absorption time has a geometric tail over blocks, justifying the stopped backward-equation verification. At \(s>0\), \(F(0,s)<1\) because the gate starts closed with probability \(q>0\) and then absorption takes positive time. Since \(\kappa(s)\) strictly increases, the constant-rate boundary fails to represent the full law, even though matching the mean is exact. As a negative control the same constant generally cannot match both conditional means: their difference is the strictly positive \(U(x)\). No Lean trial or feature change; agreement is not a claim about general Markov coarse graining.
