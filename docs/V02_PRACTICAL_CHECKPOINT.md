@@ -705,3 +705,23 @@ The \(m=1\) window is disjoint from \(m=2\); from \(m=2\) onward consecutive win
 **Separate check and negative controls.** For Neumann \(L=5\), \(s_1\approx0.395\) grows. At \(L=8\), \(s_1<0.2\) and \(s_2>0.5\); every mode is stable even though the infinite-domain band is unchanged and \(L\) grew. At \(L=10\), \(s_2\approx0.395\) grows again. With periodic \(L=5\), the first nonconstant \(s\approx1.579\) already exceeds the band. See [Turing's original reaction–diffusion instability analysis](https://doi.org/10.1098/rstb.1952.0012) for the physical context. This only predicts linear instability of the specified model; it does not establish nonlinear pattern selection, saturation, or biological relevance of these particular coefficients.
 
 **Decision.** The first pass handled the actual admissible eigenmodes rather than inferring stability from the continuous band. No observed failure, new feature or Lean proof.
+
+
+### D40. Finite-source microlensing: the aligned image is an annulus, not a point-source divergence
+
+**Blind input.** In Einstein-angle units, use the geometric-optics point-mass lens equation \(y=x-x/|x|^2\). Derive the total unresolved flux magnification for a point at angular separation \(s>0\), and then for a centered incoherent disk of uniform surface brightness and radius \(\rho>0\). For a disk whose center is displaced by \(d\rho\) with fixed \(d\ge0\), obtain the leading small-\(\rho\) term, including \(d=1\) where the lens is on the limb. No reference or target constant before the first pass. Baseline `b898c4a3f0e79157918cc7e6c883927c4d0171c66ec8a6104f747955275b4501`.
+
+**First unaided pass.** Signed image radii are \(t_\pm=(s\pm\sqrt{s^2+4})/2\). The Jacobian determinant is \(1-t^{-4}\), and the absolute magnifications add to
+\[
+A(s)=\frac{s^2+2}{s\sqrt{s^2+4}}.
+\]
+A centered disk images to an annulus with positive radii \((\sqrt{\rho^2+4}\pm\rho)/2\), except for measure-zero boundary conventions. Its area is \(\pi\rho\sqrt{\rho^2+4}\), so brightness conservation gives \(A_\rho(0)=\sqrt{\rho^2+4}/\rho\). For an offset \(d\rho\), flux is the average of \(A\) over the source disk. Since \(A(s)=1/s+3s/8+O(s^3)\) as \(s\downarrow0\), rescaling gives
+\[
+A_\rho(d\rho)=\frac{C(d)}{\rho}+O_d(\rho),\qquad
+C(d)=\frac1\pi\int_{|z|\le1}\frac{d^2z}{|z+d e_1|}.
+\]
+The \(1/|z+d e_1|\) singularity is locally integrable in two dimensions. \(C(0)=2\). At \(d=1\), in lens-centered polar coordinates the shifted unit disk has radial length \(2\cos\theta\) when \(|\theta|\le\pi/2\), so \(C(1)=4/\pi\).
+
+**Separate check and negative controls.** The centered exact annulus prediction has leading \(2/\rho\), in agreement with the integral. The signed sum of image magnifications equals one, but negative parity does not subtract measured brightness. Treating the disk as a point at its center predicts \(1/\rho\) on the limb, not \(4/(\pi\rho)\), so it does not even get the leading coefficient in this scaling. At fixed positive impact parameter, the smooth disk average does approach the point-source answer with \(O(\rho^2)\) error by Taylor expansion and symmetry. Compare [Witt & Mao's finite-source treatment](https://ntrs.nasa.gov/citations/19950029296). No wave-optics, astrometric-centroid or limb-darkening claim.
+
+**Decision.** The first pass handled signed parity and the non-uniform center approximation. No observed failure, new feature, or Lean proof.
