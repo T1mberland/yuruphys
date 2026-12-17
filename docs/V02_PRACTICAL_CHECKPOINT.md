@@ -542,3 +542,30 @@ were part of this checked hand exercise, with no novelty claim.
 **Decision.** No blind failure was reproduced, so no new Lean feature or
 ledger entry format. This is a documented independent derivation and hand
 check, not a simulation or a Lean verification.
+
+### D31 — A critical-angle optical beam: finite centroid versus a singular phase derivative
+
+**Blind input (2026-12-18 JST).** Solve independently without references, tools, or the expected answer. Lossless planar dielectric interface at \(z=0\), common permeability; TE scalar waves with \(K_1>K_2>0\). Tangential wavenumber \(q\) lies in a fixed compact interval strictly inside \((0,K_1)\) with \(K_2\) in its interior. Let \(a(q)=\sqrt{K_1^2-q^2}\) and \(r=(a-b)/(a+b)\), where \(b=\sqrt{K_2^2-q^2}\) for \(q\le K_2\), and \(b=i\sqrt{q^2-K_2^2}\) otherwise. A beam has real amplitude \(A_\sigma(q)=\chi(q)e^{-(q-q_0)^2/(4\sigma^2)}\), with real smooth compact cutoff \(\chi=1\) near \(K_2\). Its reflected profile at the interface is \(u(x)=\int A_\sigma r\,e^{iqx}\,dq\). Find the exact intensity centroid, justify its existence, derive its leading coefficient at \(q_0=K_2+s\sigma\) with fixed real \(s\), compare with fixed \(q_0>K_2\) inside the region \(\chi=1\), and explain what is not proved about the peak. Repository baseline: `d5b0a67fcc68702ca65eacb503ef25472ae356cd191983791bdc781c48d7e10c`; no Lean instructions or source were given to the solver.
+
+**First unaided pass (formulas and argument unchanged).** With \(F=A_\sigma r\), the first moment is
+\[
+\bar x=-\frac{\int\operatorname{Im}(\overline F F')\,dq}{\int|F|^2\,dq}.
+\]
+Do not assume \(F'\in L^2\). The coefficient is continuous with one-sided square-root expansions at \(K_2\). Integrating by parts once, the resulting one-sided inverse square-root transforms are \(O(|x|^{-1/2})\): split at distance \(1/|x|\), bound the near part directly, and integrate by parts on the remaining interval. Regular terms of \(F'\) are of bounded variation. Thus \(u=O(|x|^{-3/2})\) and the absolute first moment exists. Differentiate \(\int e^{-ihx}|u|^2dx=2\pi\int F(q+h)\overline{F(q)}dq\) at zero, using the absolute first moment on the left and \(W^{1,1}\) translation differentiation against bounded \(F\) on the right. Below \(K_2\), \(r\) is real and contributes nothing to the numerator (but does contribute to the denominator); above it, with \(\gamma=\sqrt{q^2-K_2^2}\), \(|r|=1\) and \(-(\arg r)'=2q/(a\gamma)\). The incident real amplitude has no phase term. Hence
+\[
+\bar x=
+\frac{\int_{q>K_2}A_\sigma(q)^2\,2q/(a(q)\gamma(q))\,dq}
+     {\int A_\sigma(q)^2 |r(q)|^2\,dq}.
+\]
+Substituting \(q=K_2+\sigma y\), the denominator is \(\sigma(\sqrt{2\pi}+o(1))\); the numerator divided by \(\sqrt{\sigma}\) has an integrable dominating weight proportional to \(y^{-1/2}e^{-(y-s)^2/2}\) for \(y>0\). The leading term is
+\[
+\frac{\sqrt{2K_2}}{\sqrt{K_1^2-K_2^2}}\,
+\sigma^{-1/2}\,
+\frac{1}{\sqrt{2\pi}}\int_0^\infty y^{-1/2}e^{-(y-s)^2/2}\,dy .
+\]
+It is positive even for fixed negative \(s\). For fixed \(q_0>K_2\), localization away from the integrable endpoint instead gives \(2q_0/[a(q_0)\gamma(q_0)]\). No rigid translation or peak result.
+
+**Independent review and negative control.** Pass. The endpoint derivative is integrable and the exact Fourier sign and constants check. In fact \(\int x^2|u|^2dx=\infty\) for every \(\sigma>0\) in this model: \(\chi(K_2)=1\) and the Gaussian is nonzero there, so the \(F'\) cusp has a nonzero coefficient, preventing an \(L^2\) derivative. Plancherel then excludes a finite second moment. A finite centroid does not certify finite variance, and neither implies a peak shift. This is scalar intensity at the interface, not the far-field peak, a flux-weighted detector measurement, or a claim about a lossy interface. Primary papers: [Lai, Cheng & Tang (1986)](https://opg.optica.org/josaa/abstract.cfm?uri=josaa-3-4-550) and [Araújo, De Leo & Maia (2016)](https://doi.org/10.1103/PhysRevA.93.023801). Their optical results motivate the test; the stated Fourier normalization, cutoff and second-moment control are checked here in the specific model, with no novelty claim.
+
+**Decision.** No blind derivation failure to reproduce. No new annotation, tool feature or Lean proof claimed.
+
