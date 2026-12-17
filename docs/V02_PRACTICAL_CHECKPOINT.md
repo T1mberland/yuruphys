@@ -7,6 +7,8 @@
 - **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
 - **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
 
+**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D42 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
+
 ## Reproduce or inspect the individual cases
 
 | Trial | Source checkpoint | Narrow outcome |
@@ -37,6 +39,23 @@
 | D23 | [Nonmodal shear-flow growth](#d23--nonmodal-transient-growth-in-a-two-amplitude-shear-flow-reduction) | The transient-growth threshold depends on the allowed initial directions. Hand and scalar numerical checks, no Lean. |
 | D24 | [Grazing-angle absorption](#d24--grazing-angle-absorption-in-an-optically-thin-slab) | The grazing region yields a logarithmic enhancement for isotropic launch, but not cosine-weighted launch. Analysis and quadrature, no Lean. |
 | D25 | [Non-isothermal Brownian ring](#d25--small-mass-and-circulation-on-a-non-isothermal-ring) | The Itô drift and stationary circulation depend differently on temperature and friction. Formal closure and independent sign check, no Lean. |
+| D26 | [Taylor dispersion before the long-time regime](#d26--taylor-dispersion-before-the-long-time-regime) | Short-time velocity correlations versus long-time effective diffusion. |
+| D27 | [A randomly gated absorbing boundary](#d27--a-randomly-gated-absorbing-boundary) | Matching the mean does not identify the gated exit-time law. |
+| D28 | [A local lattice residual does not control long-time phase](#d28--a-local-lattice-residual-does-not-control-long-time-phase) | Small local dispersion errors can accumulate at long times. |
+| D29 | [Magnetometry of a London sphere versus transport](#d29--magnetometry-of-a-london-sphere-versus-transport) | Magnetic shielding is not a DC transport test. |
+| D30 | [Weakly damped capacitor charging: heat, terminal state, and order of limits](#d30--weakly-damped-capacitor-charging-heat-terminal-state-and-order-of-limits) | Heat depends on the order of weak damping and late time. |
+| D31 | [A critical-angle optical beam: finite centroid versus a singular phase derivative](#d31--a-critical-angle-optical-beam-finite-centroid-versus-a-singular-phase-derivative) | A finite beam centroid need not locate the peak. |
+| D32 | [Shared thermal-current noise in a two-body bolometer model](#d32-shared-thermal-current-noise-in-a-two-body-bolometer-model) | Shared thermal-link fluctuations have opposite signs. |
+| D33 | [Settling in a quiescent fluid with a Basset history term](#d33-settling-in-a-quiescent-fluid-with-a-basset-history-term) | Fluid memory produces an algebraic terminal lag. |
+| D34 | [Variable-mass chain pickup: momentum flux does not fix the energy loss](#d34-variable-mass-chain-pickup-momentum-flux-does-not-fix-the-energy-loss) | Capture and conservative closure are different models. |
+| D35 | [Correct Jarzynski mean, infinite variance, and what staged quenches fix](#d35-correct-jarzynski-mean-infinite-variance-and-what-staged-quenches-fix) | The work estimator can have infinite variance. |
+| D36 | [A trap arriving at its target does not mean the particle has equilibrated](#d36-a-trap-arriving-at-its-target-does-not-mean-the-particle-has-equilibrated) | Moving the trap does not deliver a final Gibbs state. |
+| D37 | [A flux quantum restores the spectrum, not the evolved quantum state](#d37-a-flux-quantum-restores-the-spectrum-not-the-evolved-quantum-state) | Returning the spectrum does not return the quantum state. |
+| D38 | [Two heat baths: time reversal of one observed coordinate can miss heat flow](#d38-two-heat-baths-time-reversal-of-one-observed-coordinate-can-miss-heat-flow) | A reversible observed coordinate can hide heat flow. |
+| D39 | [A Turing band does not determine stability on a finite interval](#d39-a-turing-band-does-not-determine-stability-on-a-finite-interval) | Finite-box modes can miss an instability band. |
+| D40 | [Finite-source microlensing: the aligned image is an annulus, not a point-source divergence](#d40-finite-source-microlensing-the-aligned-image-is-an-annulus-not-a-point-source-divergence) | A point-source approximation fails at the source limb. |
+| D41 | [Thin-membrane diffusion: late-time transfer can hide a finite permeability](#d41-thin-membrane-diffusion-late-time-transfer-can-hide-a-finite-permeability) | Late-time transfer can hide finite membrane resistance. |
+| D42 | [Free Gaussian packets: identical initial histograms do not fix focusing](#d42-free-gaussian-packets-identical-initial-histograms-do-not-fix-focusing) | Identical initial histograms can hide wave-packet focusing. |
 
 ## Next evaluation before adding a feature
 
