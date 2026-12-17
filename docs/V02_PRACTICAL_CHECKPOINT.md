@@ -7,7 +7,7 @@
 - **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
 - **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
 
-**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D43 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
+**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D44 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
 
 ## Reproduce or inspect the individual cases
 
@@ -57,6 +57,7 @@
 | D41 | [Thin-membrane diffusion: late-time transfer can hide a finite permeability](#d41-thin-membrane-diffusion-late-time-transfer-can-hide-a-finite-permeability) | Late-time transfer can hide finite membrane resistance. |
 | D42 | [Free Gaussian packets: identical initial histograms do not fix focusing](#d42-free-gaussian-packets-identical-initial-histograms-do-not-fix-focusing) | Identical initial histograms can hide wave-packet focusing. |
 | D43 | [Gyroscopic stabilization and weak damping](#d43-gyroscopic-stabilization-can-fail-under-arbitrarily-weak-damping) | Decreasing an indefinite energy does not prevent growth. |
+| D44 | [Wall slip and pumping power](#d44-wall-slip-saves-pumping-work-at-fixed-flow-not-at-fixed-pressure-gradient) | Slip saves energy at matched flow, not matched driving. |
 
 ## Next evaluation before adding a feature
 
@@ -796,3 +797,19 @@ For \(\beta<0\), the unique focus is at \(v=-\beta/(1+\beta^2)\), with variance 
 **Separate check and negative control.** Directly, if \(u\) is the nonnegative real part of \(\sqrt{(\gamma+i\Omega)^2+4\kappa}\), then \(u>\gamma\) for \(\gamma>0\): writing \(R=\gamma^2-\Omega^2+4\kappa\), the difference \(R^2+4\gamma^2\Omega^2-(2\gamma^2-R)^2=16\kappa\gamma^2>0\). This independently gives a positive real characteristic root even outside the gyroscopically stabilized regime. Meanwhile \(d[(|q'|^2-\kappa|q|^2)/2]/dt=-\gamma|q'|^2\); the energy is indefinite, so it can decrease on a growing solution. In the restoring-spring control, replace \(-\kappa q\) by \(+\kappa q\); the analogous energy becomes positive definite and its decrease does bound the trajectory. See [Bloch, Krishnaprasad, Marsden & Ratiu](https://www.cds.caltech.edu/~marsden/bib/1994/01-BlKrMaRa1994/) for dissipation-induced instability in broader settings. The present proof is for the specified linear, isotropically damped equations only.
 
 **Decision.** The first pass separated spectral neutrality, boundedness, and Lyapunov control by a positive energy. No observed failure, feature addition, or Lean proof.
+
+
+### D44. Wall slip saves pumping work at fixed flow, not at fixed pressure gradient
+
+**Blind input.** Consider a steady, fully developed incompressible Newtonian flow between stationary plates \(y=\pm a\), with viscosity \(\mu>0\), positive pressure driving \(F=-dp/dx\), and the same Navier slip length \(b\ge0\) on both walls. Compute the flow per unit width and the bulk and interfacial dissipation per unit channel length and width. Does increasing \(b\) decrease power at fixed \(F\)? At fixed throughput? No reference or expected answer before the first pass. Baseline `ae390d2ddbc5b75c5b902c602024058622c631d765fbc0b6fe14c0d7304e52fe`.
+
+**First unaided pass.** The equations are \(\mu u''=-F\) and \(u=-b\partial_n u\) with the outward wall normal. Solving both wall conditions gives
+\[
+u=\frac{F}{2\mu}(a^2-y^2+2ab),\qquad
+Q=\int_{-a}^{a}u\,dy=Q_0(1+3b/a),\quad Q_0=\frac{2Fa^3}{3\mu}.
+\]
+Bulk dissipation \(\int_{-a}^a\mu(u')^2dy=2F^2a^3/(3\mu)\) is independent of \(b\) at fixed \(F\). For \(b>0\) the dissipated interfacial power is \((\mu/b)[u(a)^2+u(-a)^2]=2F^2a^2b/\mu\); it vanishes continuously as \(b\downarrow0\). Their sum is the pressure work \(FQ\). At fixed \(F\), slip increases both throughput and total power; at fixed \(Q\), it decreases total power by the factor \(1/(1+3b/a)\) relative to no slip. The bulk fraction of total power is \(1/(1+3b/a)\) for either convention.
+
+**Separate check and negative controls.** Multiplication of \(-\mu u''=F\) by \(u\) and integration by parts gives \(FQ=\int\mu(u')^2-\mu[u u']_{-a}^{a}\). The signed boundary term is nonnegative and equals the stated interfacial power. For \(b=a/3\), at fixed driving the total is double the no-slip power, whereas at fixed throughput it is half; the bulk at fixed throughput is one quarter. At \(b=0\) the no-slip calculation has no boundary work. Compare [Bocquet and Barrat's derivation of the liquid–solid friction coefficient](https://doi.org/10.1063/1.4816005) for the Navier-interface model. No conclusion about entrance losses, transition to turbulence, or a real pump's electrical efficiency.
+
+**Decision.** The first pass included the wall heat and compared like constraints. No observed failure, feature addition, or Lean proof.
