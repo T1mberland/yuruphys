@@ -7,7 +7,7 @@
 - **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
 - **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
 
-**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D42 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
+**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D43 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
 
 ## Reproduce or inspect the individual cases
 
@@ -56,6 +56,7 @@
 | D40 | [Finite-source microlensing: the aligned image is an annulus, not a point-source divergence](#d40-finite-source-microlensing-the-aligned-image-is-an-annulus-not-a-point-source-divergence) | A point-source approximation fails at the source limb. |
 | D41 | [Thin-membrane diffusion: late-time transfer can hide a finite permeability](#d41-thin-membrane-diffusion-late-time-transfer-can-hide-a-finite-permeability) | Late-time transfer can hide finite membrane resistance. |
 | D42 | [Free Gaussian packets: identical initial histograms do not fix focusing](#d42-free-gaussian-packets-identical-initial-histograms-do-not-fix-focusing) | Identical initial histograms can hide wave-packet focusing. |
+| D43 | [Gyroscopic stabilization and weak damping](#d43-gyroscopic-stabilization-can-fail-under-arbitrarily-weak-damping) | Decreasing an indefinite energy does not prevent growth. |
 
 ## Next evaluation before adding a feature
 
@@ -784,3 +785,14 @@ For \(\beta<0\), the unique focus is at \(v=-\beta/(1+\beta^2)\), with variance 
 **Separate check and negative controls.** The Fourier-transformed Gaussian has exponential factor \(\exp[-\sigma^2p^2/(\hbar^2(1-i\beta))]\). Free time evolution multiplies it by \(e^{-ip^2t/(2m\hbar)}\); inverse transformation adds \(i\hbar t/(2m)\) to the corresponding complex width parameter. The resulting variance agrees with the quadratic above. For \(\beta=-1\) at \(v=1/2\) it is \(\sigma^2/2\), but for the same initial histograms and \(\beta=+1\) it is \(5\sigma^2/2\). Dropping covariance predicts \(3\sigma^2/2\) in both cases. Compare [Robinett and colleagues' correlated free-packet analysis](https://arxiv.org/abs/quant-ph/0502097). No device, repeated measurement, or environmental decoherence is modeled.
 
 **Decision.** The first pass retained the phase-dependent symmetrized covariance. No observed failure, feature addition, or Lean proof.
+
+
+### D43. Gyroscopic stabilization can fail under arbitrarily weak damping
+
+**Blind input.** For \(q(t)\in\mathbb R^2\), let \(q''+\gamma q'+\Omega Jq'-\kappa q=0\), with \(J(x,y)=(-y,x)\), \(\kappa>0,\Omega\ge0,\gamma\ge0\). Determine the undamped regime with all trajectories bounded, then check what isotropic damping does there and at its threshold. Is decreasing mechanical energy enough to conclude stability? No reference or answer before the first pass. Baseline `339234fb8f1bd6796b90ac7c8c2b0863b9c88920f6383d20cec8df23f1697941`.
+
+**First unaided pass.** In \(z=q_1+iq_2\), the characteristic equation is \(\lambda^2+(\gamma+i\Omega)\lambda-\kappa=0\). With \(\gamma=0\) the bounded regime is exactly \(\Omega>2\sqrt\kappa\). There the two distinct roots are \(i\omega_\pm\) with \(\omega_\pm=(-\Omega\pm d)/2\), \(d=\sqrt{\Omega^2-4\kappa}\). The first-order derivative of the plus root at \(\gamma=0\) is \(-\omega_+/(2\omega_++\Omega)=(\Omega-d)/(2d)>0\), so weak damping produces growth. No root can cross the imaginary axis at \(\gamma>0\): the imaginary part would give \(\gamma\omega=0\), and \(\omega=0\) contradicts \(\kappa>0\). Thus growth persists for all \(\gamma>0\) at any fixed \(\Omega>2\sqrt\kappa\). At \(\Omega=2\sqrt\kappa\), the undamped repeated root has a secular term; the positive growth rate for small \(\gamma>0\) is asymptotic to \(\sqrt{\Omega\gamma}/2\), not linear in \(\gamma\).
+
+**Separate check and negative control.** Directly, if \(u\) is the nonnegative real part of \(\sqrt{(\gamma+i\Omega)^2+4\kappa}\), then \(u>\gamma\) for \(\gamma>0\): writing \(R=\gamma^2-\Omega^2+4\kappa\), the difference \(R^2+4\gamma^2\Omega^2-(2\gamma^2-R)^2=16\kappa\gamma^2>0\). This independently gives a positive real characteristic root even outside the gyroscopically stabilized regime. Meanwhile \(d[(|q'|^2-\kappa|q|^2)/2]/dt=-\gamma|q'|^2\); the energy is indefinite, so it can decrease on a growing solution. In the restoring-spring control, replace \(-\kappa q\) by \(+\kappa q\); the analogous energy becomes positive definite and its decrease does bound the trajectory. See [Bloch, Krishnaprasad, Marsden & Ratiu](https://www.cds.caltech.edu/~marsden/bib/1994/01-BlKrMaRa1994/) for dissipation-induced instability in broader settings. The present proof is for the specified linear, isotropically damped equations only.
+
+**Decision.** The first pass separated spectral neutrality, boundedness, and Lyapunov control by a positive energy. No observed failure, feature addition, or Lean proof.
