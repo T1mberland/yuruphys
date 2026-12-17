@@ -725,3 +725,23 @@ The \(1/|z+d e_1|\) singularity is locally integrable in two dimensions. \(C(0)=
 **Separate check and negative controls.** The centered exact annulus prediction has leading \(2/\rho\), in agreement with the integral. The signed sum of image magnifications equals one, but negative parity does not subtract measured brightness. Treating the disk as a point at its center predicts \(1/\rho\) on the limb, not \(4/(\pi\rho)\), so it does not even get the leading coefficient in this scaling. At fixed positive impact parameter, the smooth disk average does approach the point-source answer with \(O(\rho^2)\) error by Taylor expansion and symmetry. Compare [Witt & Mao's finite-source treatment](https://ntrs.nasa.gov/citations/19950029296). No wave-optics, astrometric-centroid or limb-darkening claim.
 
 **Decision.** The first pass handled signed parity and the non-uniform center approximation. No observed failure, new feature, or Lean proof.
+
+
+### D41. Thin-membrane diffusion: late-time transfer can hide a finite permeability
+
+**Blind input.** Two semi-infinite media meet at \(x=0\). Each obeys ordinary diffusion, with \(D_L,D_R>0\), and starts at a uniform concentration \(c_L^0>c_R^0\). A thin, non-storing membrane transmits the same rightward flux \(j(t)\) on both sides, with \(j(t)=\kappa[c_L(0^-,t)-c_R(0^+,t)]\) and \(\kappa>0\). Derive the flux and transferred amount per area \(Q(t)=\int_0^t j(u)\,du\). Can the leading late-time transfer distinguish finite permeability from perfect contact? No source or expected result before the first pass. Baseline `1b441ab610a988993c9321f0a5c4c16eb13f4ac9f2ce4d3614847047b9f59834`.
+
+**First unaided pass.** Put \(\Delta=c_L^0-c_R^0\), \(a=D_L^{-1/2}+D_R^{-1/2}\), and \(b=\kappa a\). In Laplace time, the half-line concentration deviations are proportional to \(e^{x\sqrt{s/D_L}}\) and \(e^{-x\sqrt{s/D_R}}\). Fick's law at the interface gives left and right trace deviations of \(-\widehat j/\sqrt{D_Ls}\) and \(+\widehat j/\sqrt{D_Rs}\). Therefore
+\[
+\widehat j=\frac{\kappa\Delta}{\sqrt{s}(\sqrt{s}+b)},\qquad
+j(t)=\kappa\Delta F(t),\qquad F(t)=e^{b^2t}\operatorname{erfc}(b\sqrt t).
+\]
+Using \(F'=b^2F-b/\sqrt{\pi t}\) gives \(Q(t)=(\kappa\Delta/b^2)[F(t)-1+2b\sqrt{t/\pi}]\). Thus \(Q(t)\sim\kappa\Delta t\) at short times, and for each fixed finite \(\kappa\),
+\[
+Q(t)=\frac{2\Delta}{a}\sqrt{\frac t\pi}-\frac{\Delta}{\kappa a^2}+O(t^{-1/2}).
+\]
+Only the offset and smaller terms, not the leading late-time coefficient, retain the finite permeability.
+
+**Separate check and negative controls.** Perfect contact sets the concentration jump to zero, so the half-line trace relation gives \(\widehat j=\Delta/(a\sqrt{s})\), exactly the same square-root transfer without the offset. If also \(D_L=D_R=D\), ordinary whole-line diffusion of a step independently gives \(Q=\Delta\sqrt{Dt/\pi}\). The formula gives \(Q(t)\to0\) as \(\kappa\downarrow0\) for each fixed \(t\), whereas taking the large-\(t\) coefficient first gives a nonzero value for every \(\kappa>0\); the crossover scale is \(b^{-2}\). A constant flux based on the bulk concentrations predicts \(Q=\kappa\Delta t\) for all times and misses depletion at the interface. See the original [analytical and numerical membrane study, Eq. (1)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10162835/) for the linear flux law. That study concerns membrane geometry; this check does not fit experimental data or model membrane storage, advection, partition, or finite-depth reservoirs.
+
+**Decision.** The first pass handled the loss of permeability information at leading late-time order. No observed failure, feature addition, or Lean proof.
