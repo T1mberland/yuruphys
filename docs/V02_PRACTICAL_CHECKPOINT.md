@@ -745,3 +745,23 @@ Only the offset and smaller terms, not the leading late-time coefficient, retain
 **Separate check and negative controls.** Perfect contact sets the concentration jump to zero, so the half-line trace relation gives \(\widehat j=\Delta/(a\sqrt{s})\), exactly the same square-root transfer without the offset. If also \(D_L=D_R=D\), ordinary whole-line diffusion of a step independently gives \(Q=\Delta\sqrt{Dt/\pi}\). The formula gives \(Q(t)\to0\) as \(\kappa\downarrow0\) for each fixed \(t\), whereas taking the large-\(t\) coefficient first gives a nonzero value for every \(\kappa>0\); the crossover scale is \(b^{-2}\). A constant flux based on the bulk concentrations predicts \(Q=\kappa\Delta t\) for all times and misses depletion at the interface. See the original [analytical and numerical membrane study, Eq. (1)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10162835/) for the linear flux law. That study concerns membrane geometry; this check does not fit experimental data or model membrane storage, advection, partition, or finite-depth reservoirs.
 
 **Decision.** The first pass handled the loss of permeability information at leading late-time order. No observed failure, feature addition, or Lean proof.
+
+
+### D42. Free Gaussian packets: identical initial histograms do not fix focusing
+
+**Blind input.** A one-dimensional free particle of mass \(m\) starts in the normalized wavefunction
+\[
+\psi_\beta(x)=(2\pi\sigma^2)^{-1/4}\exp[-(1-i\beta)x^2/(4\sigma^2)],\qquad \sigma>0,\ \beta\in\mathbb R .
+\]
+Compare the initial position and momentum histograms for \(\beta\) and \(-\beta\). Find the variance at time \(t\), the minimum over \(t\ge0\), and whether the two packets have the same focusing behavior. No source or target result before the first pass. Baseline `9c0f7079dc202c1e8ce866380a59d9f0b9e382a59d89e09de0f823dfc1e2d2c7`.
+
+**First unaided pass.** Means vanish by parity. With \(p=-i\hbar\partial_x\), \(p\psi_\beta=\hbar(\beta+i)x\psi_\beta/(2\sigma^2)\). Thus \(\operatorname{Var}(p)=\hbar^2(1+\beta^2)/(4\sigma^2)\), while the real symmetrized position–momentum covariance is \(\hbar\beta/2\). Both position histograms are identical. The momentum histograms are identical too: complex conjugation reverses momentum and both packets are even. The Heisenberg identity \(x(t)=x+pt/m\) then gives
+\[
+\operatorname{Var}(x(t))
+=\sigma^2[1+2\beta v+(1+\beta^2)v^2],\qquad v=\frac{\hbar t}{2m\sigma^2}.
+\]
+For \(\beta<0\), the unique focus is at \(v=-\beta/(1+\beta^2)\), with variance \(\sigma^2/(1+\beta^2)\); for \(\beta\ge0\) the minimum on \(t\ge0\) is at zero. At focus the symmetrized covariance vanishes and the standard deviations give \(\Delta x\,\Delta p=\hbar/2\).
+
+**Separate check and negative controls.** The Fourier-transformed Gaussian has exponential factor \(\exp[-\sigma^2p^2/(\hbar^2(1-i\beta))]\). Free time evolution multiplies it by \(e^{-ip^2t/(2m\hbar)}\); inverse transformation adds \(i\hbar t/(2m)\) to the corresponding complex width parameter. The resulting variance agrees with the quadratic above. For \(\beta=-1\) at \(v=1/2\) it is \(\sigma^2/2\), but for the same initial histograms and \(\beta=+1\) it is \(5\sigma^2/2\). Dropping covariance predicts \(3\sigma^2/2\) in both cases. Compare [Robinett and colleagues' correlated free-packet analysis](https://arxiv.org/abs/quant-ph/0502097). No device, repeated measurement, or environmental decoherence is modeled.
+
+**Decision.** The first pass retained the phase-dependent symmetrized covariance. No observed failure, feature addition, or Lean proof.
