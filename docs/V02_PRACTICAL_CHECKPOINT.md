@@ -604,3 +604,22 @@ Thus \(u>0\) and decreases strictly, so \(v\) rises monotonically without oversh
 **Separate check and negative control.** For \(M=\eta=\gamma=F=1\), substitute \(r=x^2\): the density measure becomes \(2\,dx/[\pi(x^4-x^2+1)]\). Its mass and first \(r\)-moment both equal one. Indeed \(x\mapsto1/x\) identifies the integrals of \(1\) and \(x^2\) over the common denominator, and their sum becomes \(\int_{\mathbb R}dy/(1+y^2)\) by \(y=x-1/x\). The second \(r\)-moment diverges, consistent with the non-integer short-time term. Setting \(\eta=0\) gives deficit \((F/\gamma)e^{-\gamma t/M}\), not a uniform substitute for the algebraic late-time tail with \(\eta>0\). See [Maxey–Riley (1983)](https://doi.org/10.1063/1.864230) and [Prasath, Vasan & Govindarajan (2019)](https://doi.org/10.1017/jfm.2019.194) for the physical equation and known algebraic relaxation. This is a model derivation, not validation at finite Reynolds number, with walls, or with arbitrary initial slip.
 
 **Decision.** The unaided derivation passed. Do not add a history-integral feature on the strength of a result already obtained without one. No Lean proof or measured data.
+
+
+### D34. Variable-mass chain pickup: momentum flux does not fix the energy loss
+
+**Blind input.** A hanging length \(y(t)\) of uniform chain (linear density \(\rho\)) moves downward at speed \(v=\dot y\), drawing mass from a stationary pile on a horizontal table. The incoming links have zero vertical speed on the supply side of a localized pickup zone. Neglect air resistance and geometric length of that zone. Write the momentum and mechanical energy balances of the hanging part, allowing an effective downward force \(F\) at pickup. Compare the closures \(F=0\) and conservation of the hanging energy, derive the finite-start solution from \(y(0)=y_0>0,\ v(0)=0\), and explain which assumption a nominally frictionless contact does not fix. No references or target answers before the derivation. Baseline `9fc76bb671053c0f683255838cc9766344a867d2f44377bb6f2d18d376feb487`.
+
+**First unaided pass.** Incoming mass per time is \(\rho v\) and incoming vertical momentum is zero. The hanging control volume therefore obeys
+\[
+\rho y\dot v+\rho v^2=\rho gy+F.
+\]
+For \(E=\rho yv^2/2-\rho gy^2/2\), with gravitational zero at the pickup, differentiation gives \(\dot E=Fv-\rho v^3/2\). Thus zero effective force loses \(\rho v^3/2\), whereas conservation requires \(F=\rho v^2/2\) during motion. Frictionless contact is not an impact law; the control-volume force is not a net external force on the entire chain plus pile. To calculate both cases at once set \(F=\alpha\rho v^2,\ 0\le\alpha\le1/2\), \(d=3-2\alpha\). Then \(u=v^2\) for \(y>y_0\) solves \(yu'/2+(1-\alpha)u=gy\), giving
+\[
+v^2=\frac{2gy}{d}\big[1-(y_0/y)^d\big].
+\]
+The acceleration tends to \(g/d\) when \(y/y_0\to\infty\); this gives \(g/3\) or \(g/2\), not an acceleration that holds at release for positive \(y_0\).
+
+**Separate check and negative control.** Differentiation gives \(\dot v=(g/d)[1+(d-1)(y_0/y)^d]\), whose release limit is \(g\) for both closures. Setting \(y_0=0\) at the outset is a different, degenerate initial-value problem: besides no motion, the undivided momentum equation holds almost everywhere for \(y(t)=g(t-t_*)_+^2/(2d)\) for any delay \(t_*\ge0\). That check rejects an assertion of unique immediate release from zero hanging mass without an initiation prescription. The \(g/3\) and \(g/2\) idealizations are known: [Wong, Youn & Yasui](https://doi.org/10.1088/0143-0807/28/3/001); see also [Wong & Yasui](https://arxiv.org/abs/physics/0508005) for momentum and energy transfer between subchains. No assertion that a particular experimental chain realizes a given \(\alpha\), or that a finite table permits an unbounded late-time limit.
+
+**Decision.** The first derivation already separated the two closure laws and the degenerate release. No observed failure to justify a feature, and no Lean proof or measured-data claim.
