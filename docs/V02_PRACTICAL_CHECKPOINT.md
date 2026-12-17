@@ -584,3 +584,23 @@ It is positive near zero and negative for \(|\omega|>\sqrt{(ab-g^2)/(C_1C_2)}\).
 **Separate check and negative control.** In units \(C_i=g_i=g=\kappa=1\), sum/difference modes have decay rates \(1,3\). Equilibrium gives \(S_{12}=1/(1+\omega^2)-3/(9+\omega^2)\), which crosses at \(\sqrt3\) and integrates to zero. Giving both modes power density \(4\) instead produces mode variances \(2,2/3\) and spurious cross-covariance \(2/3\). This is an equilibrium white-noise model, not a biased detector, wide-band measurement, or measured device. The two-block construction and thermal-link noise are motivated by [Maasilta, §II.C, Eq. (18)](https://arxiv.org/abs/1205.5693) and the [two-node bolometer model explicitly stating the opposite signs](https://doi.org/10.1007/s44570-026-00007-y). The exact cross-spectrum is derived here for the stated simplified model, with no novelty claim.
 
 **Decision.** The unaided derivation and negative control agree. No actual failure to reproduce, feature to add, or Lean verification claimed.
+
+
+### D33. Settling in a quiescent fluid with a Basset history term
+
+**Blind input.** A particle starts from rest with no prehistory and is subject to a constant positive force \(F\) from time zero. Take \(M,\gamma,\eta>0\) and
+\[
+Mv'(t)+\gamma v(t)+\frac{\eta}{\sqrt\pi}\int_0^t \frac{v'(s)}{\sqrt{t-s}}\,ds=F.
+\]
+Within this linear model, give the first non-integer short-time term and the leading long-time deficit from terminal velocity. Does the trajectory overshoot? Compare to dropping the history term without changing the other parameters. No reference or expected result before the derivation. Baseline `616503f4412b2256080f3eb3c67fb1b55a6a03153b77ce32b92de662270d6de2`.
+
+**First unaided pass.** With \(D(z)=\gamma+\eta\sqrt z+Mz\) (principal square root), \(\widehat v=F/(zD(z))\). For \(u=F/\gamma-v\), \(\widehat u=F/(\gamma z)-F/(zD(z))\). There are no poles outside the cut: the roots of \(Mw^2+\eta w+\gamma\) have negative real part, whereas \(\operatorname{Re}\sqrt z>0\) there. The apparent pole at zero cancels, leaving an \(O(z^{-1/2})\) singularity. A keyhole contour, using \(O(1/z)\) at infinity and the imaginary part on the upper lip, gives
+\[
+u(t)=\int_0^\infty e^{-rt}\,
+\frac{F\eta}{\pi\sqrt r\,[(\gamma-Mr)^2+\eta^2r]}\,dr.
+\]
+Thus \(u>0\) and decreases strictly, so \(v\) rises monotonically without overshoot. At small \(r\), the density is asymptotic to \(F\eta/(\pi\gamma^2\sqrt r)\); split the integral away from zero and rescale \(r\) by \(1/t\) to get \(u(t)\sim F\eta/(\gamma^2\sqrt{\pi t})\). At short time the Volterra equation for \(v'\) gives \(v'=F/M+O(\sqrt t)\) first, and then \(v'=F/M-2F\eta\sqrt t/(M^2\sqrt\pi)+O(t)\), since integrating the \(O(\sqrt s)\) remainder against \((t-s)^{-1/2}\) gives \(O(t)\). Therefore \(v=Ft/M-4F\eta t^{3/2}/(3\sqrt\pi M^2)+O(t^2)\).
+
+**Separate check and negative control.** For \(M=\eta=\gamma=F=1\), substitute \(r=x^2\): the density measure becomes \(2\,dx/[\pi(x^4-x^2+1)]\). Its mass and first \(r\)-moment both equal one. Indeed \(x\mapsto1/x\) identifies the integrals of \(1\) and \(x^2\) over the common denominator, and their sum becomes \(\int_{\mathbb R}dy/(1+y^2)\) by \(y=x-1/x\). The second \(r\)-moment diverges, consistent with the non-integer short-time term. Setting \(\eta=0\) gives deficit \((F/\gamma)e^{-\gamma t/M}\), not a uniform substitute for the algebraic late-time tail with \(\eta>0\). See [Maxey–Riley (1983)](https://doi.org/10.1063/1.864230) and [Prasath, Vasan & Govindarajan (2019)](https://doi.org/10.1017/jfm.2019.194) for the physical equation and known algebraic relaxation. This is a model derivation, not validation at finite Reynolds number, with walls, or with arbitrary initial slip.
+
+**Decision.** The unaided derivation passed. Do not add a history-integral feature on the strength of a result already obtained without one. No Lean proof or measured data.
