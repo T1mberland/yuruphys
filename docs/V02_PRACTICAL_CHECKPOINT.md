@@ -689,3 +689,19 @@ When \(p\ge r\), a sum of two independent equilibrium OU coordinates with these 
 **Separate check and negative controls.** In units \(k_B=\gamma=1\), with \(a=2,g=1,T_1=1,T_2=6\), one obtains \(r=7/6,p=13/12\), so the fast weight is \(-1/24\) and \(J_1=-5/4\), while the scalar trace is still time-reversal invariant. With \(T_2=2\) instead, both weights are positive even though \(J_1\ne0\), so passive scalar statistics alone cannot distinguish the given model from its overdamped equilibrium surrogate. The coupled harmonic two-bath setting is motivated by [Filliger & Reimann](https://doi.org/10.1103/PhysRevLett.99.230602). No equilibrium-exclusion claim for underdamped models, finite samples, or active response experiments.
 
 **Decision.** The first pass separated heat current, scalar reversibility and existence of a particular class of equilibrium surrogate. No observed derivation failure to justify a feature. No Lean proof.
+
+
+### D39. A Turing band does not determine stability on a finite interval
+
+**Blind input.** A linearized two-field reaction–diffusion model has reaction matrix \(J=\begin{pmatrix}1&-2\\2&-3\end{pmatrix}\) and diffusion matrix \(\operatorname{diag}(1,10)\) in nondimensional units. Find when its homogeneous stationary state has an exponentially growing perturbation on an interval of length \(L\) with reflecting (Neumann) boundaries. Compare with periodic boundaries on length \(L\) and equal diffusivities. Treat exact cutoff lengths separately. No references or answers before the first pass. Baseline `7d9b06edc636086c0d09114209f3d3eaacc51c450ef382628ab3a0dc317270d5`.
+
+**First unaided pass.** At squared wavenumber \(s\), the evolution matrix is \(J-s\operatorname{diag}(1,10)\). Its trace is \(-2-11s<0\), and its determinant is \(1-7s+10s^2=(1-5s)(1-2s)\). A strictly positive growth rate exists exactly for \(1/5<s<1/2\). The endpoints have one zero eigenvalue, and \(s=0\) is stable. On the interval \(s_m=(m\pi/L)^2\), so the unstable lengths form
+\[
+\bigcup_{m\ge1}(m\pi\sqrt2,m\pi\sqrt5)
+=(\pi\sqrt2,\pi\sqrt5)\cup(2\pi\sqrt2,\infty).
+\]
+The \(m=1\) window is disjoint from \(m=2\); from \(m=2\) onward consecutive windows overlap since \((m+1)\sqrt2<m\sqrt5\). At a band-edge length the corresponding mode is neutral; other modes can still be unstable if their windows overlap. On a periodic interval, replace \(m\pi/L\) by \(2m\pi/L\), which doubles every length threshold. With a common diffusivity \(d>0\), the eigenvalues at \(s\) are the reaction eigenvalues shifted by \(-ds\), so there is no diffusion-driven growth.
+
+**Separate check and negative controls.** For Neumann \(L=5\), \(s_1\approx0.395\) grows. At \(L=8\), \(s_1<0.2\) and \(s_2>0.5\); every mode is stable even though the infinite-domain band is unchanged and \(L\) grew. At \(L=10\), \(s_2\approx0.395\) grows again. With periodic \(L=5\), the first nonconstant \(s\approx1.579\) already exceeds the band. See [Turing's original reaction–diffusion instability analysis](https://doi.org/10.1098/rstb.1952.0012) for the physical context. This only predicts linear instability of the specified model; it does not establish nonlinear pattern selection, saturation, or biological relevance of these particular coefficients.
+
+**Decision.** The first pass handled the actual admissible eigenmodes rather than inferring stability from the continuous band. No observed failure, new feature or Lean proof.
