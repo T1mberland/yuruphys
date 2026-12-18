@@ -7,7 +7,7 @@
 - **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
 - **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
 
-**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D44 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
+**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D45 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
 
 ## Reproduce or inspect the individual cases
 
@@ -58,6 +58,7 @@
 | D42 | [Free Gaussian packets: identical initial histograms do not fix focusing](#d42-free-gaussian-packets-identical-initial-histograms-do-not-fix-focusing) | Identical initial histograms can hide wave-packet focusing. |
 | D43 | [Gyroscopic stabilization and weak damping](#d43-gyroscopic-stabilization-can-fail-under-arbitrarily-weak-damping) | Decreasing an indefinite energy does not prevent growth. |
 | D44 | [Wall slip and pumping power](#d44-wall-slip-saves-pumping-work-at-fixed-flow-not-at-fixed-pressure-gradient) | Slip saves energy at matched flow, not matched driving. |
+| D45 | [Tuned absorber and measurement zeros](#d45-a-tuned-absorber-can-stop-the-measured-mass-without-stopping-the-system) | A zero in the measured mass does not imply no internal motion. |
 
 ## Next evaluation before adding a feature
 
@@ -833,3 +834,19 @@ Bulk dissipation \(\int_{-a}^a\mu(u')^2dy=2F^2a^3/(3\mu)\) is independent of \(b
 **Separate check and negative controls.** Multiplication of \(-\mu u''=F\) by \(u\) and integration by parts gives \(FQ=\int\mu(u')^2-\mu[u u']_{-a}^{a}\). The signed boundary term is nonnegative and equals the stated interfacial power. For \(b=a/3\), at fixed driving the total is double the no-slip power, whereas at fixed throughput it is half; the bulk at fixed throughput is one quarter. At \(b=0\) the no-slip calculation has no boundary work. Compare [Bocquet and Barrat's derivation of the liquid–solid friction coefficient](https://doi.org/10.1063/1.4816005) for the Navier-interface model. No conclusion about entrance losses, transition to turbulence, or a real pump's electrical efficiency.
 
 **Decision.** The first pass included the wall heat and compared like constraints. No observed failure, feature addition, or Lean proof.
+
+
+### D45. A tuned absorber can stop the measured mass without stopping the system
+
+**Blind input.** A primary mass \(m\) is attached to ground by a spring \(K>0\). A secondary mass \(M\) is attached to the primary by a spring \(k>0\) and optional dashpot \(c\ge0\). A harmonic force \(F e^{i\omega t}\) acts on the primary. Find its displacement transfer function and the motion of both masses at \(\omega_0=\sqrt{k/M}\) for \(c=0\) and small \(c>0\). Compare damping between the masses with damping between the primary and ground. No source or expected result before the first pass. Baseline `425fcfea4faa4b3e805def75af93d5607fbe22091782113244f29e30d89e8932`.
+
+**First unaided pass.** With \(d=k+i\omega c\), the phasor matrix has diagonal entries \(K-m\omega^2+d,\ d-M\omega^2\) and off-diagonal entries \(-d\). Thus
+\[
+H_1(\omega)=\frac{X_1}{F}
+=\frac{d-M\omega^2}{(K-m\omega^2+d)(d-M\omega^2)-d^2}.
+\]
+At \(c=0,\omega=\omega_0\), its numerator is zero and the determinant is \(-k^2\), not zero. Then \(X_1=0\), \(X_2=-F/k\); the driven coordinate is silent but the absorber moves. Small between-mass damping fills this notch: at the same frequency \(H_1=-i\omega_0 c/k^2+O(c^2)\), \(X_2=-F/k+O(c)\). At any strictly positive real frequency the numerator cannot vanish when \(c>0\). With the dashpot moved from between the masses to primary-to-ground instead, it changes only the first diagonal entry; the original exact zero at \(\omega_0\) survives.
+
+**Separate check and negative controls.** For real \(F\), the average input power is \(-F\omega\operatorname{Im}X_1/2\), equal in steady harmonic response to \(c\omega^2|X_2-X_1|^2/2\) with between-mass damping. At the tuned frequency both have leading value \(c\omega_0^2F^2/(2k^2)\); this independently checks the sign of the complex correction. For \(m=M=K=k=F=1\) and \(c=0\), the tuned measurement zero is at \(\omega=1\) while the normal-mode frequencies are \(\sqrt{(3\pm\sqrt5)/2}\); it is not a resonant pole. These phasor results concern forced harmonic response, not decay of arbitrary initial transients in the undamped system. See [Frahm's original vibration absorber](https://patents.google.com/patent/US989958A/en) for the physical setting.
+
+**Decision.** The first pass kept a response zero separate from no internal motion and from zero determinant. No observed failure, feature addition, or Lean proof.
