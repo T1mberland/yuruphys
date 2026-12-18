@@ -7,7 +7,7 @@
 - **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
 - **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
 
-**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D45 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
+**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D46 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
 
 ## Reproduce or inspect the individual cases
 
@@ -872,3 +872,17 @@ The derivative of the leading phase-slope curve is \(-\operatorname{Re}(x+i)^{-3
 Indeed \(R^2-(A+2\gamma^2)^2=4\gamma^2(\omega_c^2-\gamma^2)\). At the near-cutoff peak the ratio is asymptotically \(3/(4\gamma)\). Thus allowing at most \(q\) nepers of amplitude loss limits phase-slope delay to \(q/\gamma\) in this model, even if \(L\) can be chosen. The lossless control above cutoff gives \(k=\sqrt{\omega^2-\omega_c^2}/c\) and a divergent slope as \(\omega\downarrow\omega_c\); the two parameter limits cannot be substituted into each other near cutoff. Compare the undamped dispersion in [MIT 6.013, Chapter 9](https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/MIT6_013S09_chap09.pdf#page=28). This is uniform bulk damping in a prescribed scalar mode, not a conductor-wall loss model.
 
 **Decision.** The first pass distinguished phase slope from pulse propagation; the exact attenuation check adds a transmission constraint. A packet-delay approximation also needs small amplitude variation and nearly linear phase across its bandwidth, not merely a large phase slope. No observed checker failure, feature addition, or Lean proof.
+
+**Floating-point check (D46).** The two component square roots \(u=\sqrt{(R+A)/2}\), \(v=\sqrt{(R-A)/2}\) are exact identities, but evaluating both independently can erase the small component. In a JavaScript binary64 run with \(c=\omega_c=1\), \(\omega=2\), \(\gamma=10^{-10}\) and \(L=1/\gamma\), the direct route gives \(v=0\) and \(|H|=1\); choosing the larger component first and recovering the smaller from \(uv=\gamma\omega\) gives \(v=1.1547005383792516\times10^{-10}\) and \(|H|=0.31515189867220234\). This agrees with the independent fixed-above-cutoff limit \(|H|\to\exp(-2/\sqrt3)\) for \(L=1/\gamma\), obtained by expanding the complex root in \(\gamma\). Below cutoff the cancellation instead erases \(u\), so the branch must switch with the sign of \(A\). This is a measured numerical failure in evaluation of the hand-derived identity, not a spontaneous solver error or a Lean feature gap. This deliberately long length exposes the accumulation; it is not a claim about a hardware design.
+
+~~~js
+function check(w, g, L) { // c = omega_c = 1
+  const A = w*w - 1, B = 2*g*w, R = Math.hypot(A,B);
+  const un = Math.sqrt((R+A)/2), vn = Math.sqrt((R-A)/2);
+  const v = A >= 0 ? B/(2*un) : vn;
+  const u = A >= 0 ? un : B/(2*v);
+  return { direct: Math.exp(-L*vn), stable: Math.exp(-L*v),
+           reError: u*u-v*v-A, imError: 2*u*v-B };
+}
+console.log(check(2,1e-10,1e10));
+~~~
