@@ -923,3 +923,19 @@ for (const k of [0.1, 0.05, 0.025, 0.0125]) {
                  Math.abs(err-k*k*fromStress)/(k*k));
 }
 ~~~
+
+### D48. A renormalized bound state converges in norm while its point density diverges
+
+**Input.** A particle in two dimensions has an attractive point interaction regulated by a sharp momentum cutoff. Derive the cutoff dependence needed to hold a bound energy fixed, and decide whether the normalized state has a finite density at the interaction point when the cutoff is removed. Hand-solving pass recorded before reading references; no independent solver or Lean run. Baseline: `67c97935b966f5c9a56c3bef4c610b41336caa0a8c60f451b8bc025493ad4a32`.
+
+**First pass.** In units where \(H_0=|p|^2\), use measure \(d^2p/(2\pi)^2\) and \(V_\Lambda=-g_\Lambda|\chi_\Lambda\rangle\langle\chi_\Lambda|\) with \(\chi_\Lambda=\mathbf1_{|p|\le\Lambda}\). At energy \(-\kappa^2\) the rank-one eigenvalue equation and the normalization give
+\[
+g_\Lambda^{-1}=\frac{1}{4\pi}\log(1+\Lambda^2/\kappa^2),\quad
+\widehat\psi_\Lambda=\frac{C_\Lambda\chi_\Lambda}{|p|^2+\kappa^2},\quad
+C_\Lambda^{-2}=\frac1{4\pi}\left(\frac1{\kappa^2}-\frac1{\Lambda^2+\kappa^2}\right).
+\]
+Keeping \(g\) fixed instead sends \(\kappa^2=\Lambda^2/(\exp(4\pi/g)-1)\) to infinity. Keeping \(\kappa\) fixed gives \(\psi_\Lambda(0)=C_\Lambda/g_\Lambda\to+\infty\) for this phase convention, not a finite point density. Away from the point the limiting position wave function is proportional to \(K_0(\kappa |x|)\); the origin is a logarithmic singularity. Compare [Camblong–Ordóñez, cutoff renormalization](https://doi.org/10.1103/PhysRevA.65.052123).
+
+**Observation test.** Let \(\widehat\psi\) be the same formula with no cutoff and \(C=\sqrt{4\pi}\,\kappa\). The cutoff state is its normalized orthogonal projection, with overlap \(\langle\psi,\psi_\Lambda\rangle=\Lambda/\sqrt{\Lambda^2+\kappa^2}\), so the norm error is exactly \(\sqrt{2(1-\Lambda/\sqrt{\Lambda^2+\kappa^2})}=O(\kappa/\Lambda)\). For any fixed bounded detector response \(w\), including the indicator of a finite disk touching the singular point, the absolute probability-weight difference is at most \(2\|w\|_\infty\|\psi_\Lambda-\psi\|_2\). This does not cover a delta detector or a shrinking aperture divided by its area, whose response norms are not uniformly bounded. The same normalized states give both the positive and negative controls.
+
+**Decision.** A reviewer should specify the observable and topology separately from the energy renormalization. No added Lean feature, discovered checker failure, or assertion of resolvent convergence.
