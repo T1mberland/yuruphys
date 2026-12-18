@@ -768,6 +768,26 @@ Only the offset and smaller terms, not the leading late-time coefficient, retain
 **Decision.** The first pass handled the loss of permeability information at leading late-time order. No observed failure, feature addition, or Lean proof.
 
 
+**Numerical follow-up (D41).** The exact formulas above are not interchangeable as floating-point algorithms. In Python double precision, with \(x=b\sqrt t=27\), evaluating \(\exp(x^2)\operatorname{erfc}(x)\) as two factors raises an overflow, although the flux factor is \(0.02088160799042094\). The [scaled function \(\operatorname{erfcx}\)](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.erfcx.html) (SciPy 1.17.0 in this run) agrees within \(5\times10^{-16}\) relative with independent quadrature of \((\sqrt\pi x)^{-1}\int_0^\infty \exp[-v-(v/(2x))^2]\,dv\), truncated at 50 before the prefactor. Using \(\operatorname{erfcx}\) alone still does not rescue the small-\(x\) cumulative amount: the direct dimensionless bracket \(\operatorname{erfcx}(x)-1+2x/\sqrt\pi\) evaluates to \(-7.85154\times10^{-18}\) at \(x=10^{-8}\). Its positive integral form is \(x^2\int_0^1 2u\operatorname{erfcx}(xu)\,du\), giving \(9.99999992477\times10^{-17}\). This identity follows by differentiating the bracket with respect to \(x\) and integrating from zero. Reproduce both outcomes:
+
+~~~python
+from math import erfc, exp, pi, sqrt
+from scipy.integrate import quad
+from scipy.special import erfcx
+
+try:
+    print(exp(27.0**2) * erfc(27.0))
+except OverflowError:
+    print("OverflowError")
+print(erfcx(27.0))
+x = 1e-8
+print(erfcx(x) - 1 + 2*x/sqrt(pi))
+print(x*x*quad(lambda u: 2*u*erfcx(x*u), 0, 1)[0])
+~~~
+
+The demonstrated issue is numerical evaluation of a correct derivation; neither another Lean rule nor an assumption-ledger field addresses it. The positive-integral evaluation above is a small-\(x\) check, not a certified all-range numerical method.
+
+
 ### D42. Free Gaussian packets: identical initial histograms do not fix focusing
 
 **Blind input.** A one-dimensional free particle of mass \(m\) starts in the normalized wavefunction
