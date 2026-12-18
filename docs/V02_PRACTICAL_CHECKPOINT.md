@@ -939,3 +939,17 @@ Keeping \(g\) fixed instead sends \(\kappa^2=\Lambda^2/(\exp(4\pi/g)-1)\) to inf
 **Observation test.** Let \(\widehat\psi\) be the same formula with no cutoff and \(C=\sqrt{4\pi}\,\kappa\). The cutoff state is its normalized orthogonal projection, with overlap \(\langle\psi,\psi_\Lambda\rangle=\Lambda/\sqrt{\Lambda^2+\kappa^2}\), so the norm error is exactly \(\sqrt{2(1-\Lambda/\sqrt{\Lambda^2+\kappa^2})}=O(\kappa/\Lambda)\). For any fixed bounded detector response \(w\), including the indicator of a finite disk touching the singular point, the absolute probability-weight difference is at most \(2\|w\|_\infty\|\psi_\Lambda-\psi\|_2\). This does not cover a delta detector or a shrinking aperture divided by its area, whose response norms are not uniformly bounded. The same normalized states give both the positive and negative controls.
 
 **Decision.** A reviewer should specify the observable and topology separately from the energy renormalization. No added Lean feature, discovered checker failure, or assertion of resolvent convergence.
+
+### D49. A locally valid Lorentz-force action need not be a global action
+
+**Input.** A nonrelativistic particle feels a magnetic Lorentz force. Under the usual kinetic Hessian \(mI\), when does one globally defined Lagrangian reproduce the equations? Test a radial monopole field on punctured three-space. Hand-solving pass recorded before consulting the reference; no independent solver or Lean run. Baseline: `d0da8533a0db9bad4d01715239467917dc70b82dece5329f75679b5fbc2ccf6d`.
+
+**First pass.** For \(m>0\), nonzero charge \(q\), and ordinary \(C^2\) Lagrangians with velocity Hessian \(mI\), integrating in velocity gives \(L=m|v|^2/2+qA_i(x,t)v_i-q\phi(x,t)\). Its Euler–Lagrange equation is
+\[
+m\dot v_i=q(\partial_i A_j-\partial_j A_i)v_j-q(\partial_t A_i+\partial_i\phi).
+\]
+For a prescribed static pure magnetic force \(qv\times B\), the spatial flux two-form \(\beta=\iota_B(dx^1\wedge dx^2\wedge dx^3)\) must be \(d_x A\) at each fixed time. Conversely, if \(\beta=dA\) globally, use that time-independent \(A\) and \(\phi=0\). Local existence around each point only requires \(d\beta=0\) by the Poincaré lemma. For \(B=g x/|x|^3\) with \(g\ne0\) on \(\mathbb R^3\setminus\{0\}\), this local test passes, but \(\int_{S^2}\beta=4\pi g\) rules out exactness by Stokes' theorem on the closed sphere itself. One cannot apply divergence theorem to its filled ball inside the domain.
+
+**Positive and negative controls.** A constant \(B\) on the same punctured domain has \(A=(B\times x)\cdot dx/2\), so the topology alone is not a blocker. For the radial field the north/south potentials \(g(1-\cos\theta)d\varphi\) and \(g(-1-\cos\theta)d\varphi\) both differentiate to \(g\sin\theta\,d\theta\wedge d\varphi\), so the force is consistent across patches. Their difference \(2g\,d\varphi\) has loop integral \(4\pi g\) on the equator, and is not a globally single-valued real gauge derivative on the overlap. See [Wu–Yang, global formulation of gauge fields](https://doi.org/10.1103/PhysRevD.12.3845).
+
+**Decision.** Check whether the requested statement is a patchwise equation or a single global real Lagrangian. The argument excludes only the specified kinetic Hessian class; it does not rule out bundle formulations or actions with extra variables. No checker failure or feature change.
