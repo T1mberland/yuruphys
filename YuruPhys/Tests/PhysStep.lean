@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Linarith
 import YuruPhys
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -73,3 +74,49 @@ end YuruPhys.Tests.Thermoelectric
 
 #phys_report YuruPhys.Tests.Thermoelectric.openCircuit domain "conditional linear response" source "https://arxiv.org/abs/chao-dyn/9912034"
 #phys_report YuruPhys.Tests.Thermoelectric.zeroElectricalForce domain "conditional linear response" source "https://arxiv.org/abs/chao-dyn/9912034"
+
+
+namespace YuruPhys.Tests.EulerLangevin
+
+/-!
+D53 input: for the Euler–Maruyama step
+  Xnew = (1-a*h)*X + sqrt(2*D*h)*ξ,
+with independent centered unit-variance noise, determine when a stationary
+finite variance is possible, and compare it to the continuous OU variance.
+First pass before looking up references: stationarity gives
+  v = (1-a*h)^2*v + 2*D*h.
+At positive D and nonnegative v, 0<a*h<2 is forced, and on this interval
+v = (D/a)/(1-a*h/2). For Gaussian noise the centered Gaussian with that
+variance is invariant; the present check does not establish that fact or
+derive the moment identity. No spontaneous failure in this trial.
+Continuous reference: https://pmc.ncbi.nlm.nih.gov/articles/PMC3634602/#S4
+-/
+
+theorem stationaryVariance
+    (a h D v : ℝ) (positiveDrift : 0 < a) (positiveStep : 0 < h)
+    (positiveNoise : 0 < D) (nonnegativeVariance : 0 ≤ v)
+    (momentBalance : v = (1-a*h)^2*v + 2*D*h) :
+    a*h < 2 ∧ v = (2*D*h)/(a*h*(2-a*h)) := by
+  have factor : a*h*(2-a*h)*v = 2*D*h := by
+    linear_combination momentBalance
+  have stepBound : a*h < 2 := by
+    by_contra! hbad
+    have hd : 2-a*h ≤ 0 := sub_nonpos.mpr hbad
+    have hc : a*h*(2-a*h) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (mul_pos positiveDrift positiveStep).le hd
+    have hleft := mul_nonpos_of_nonpos_of_nonneg hc nonnegativeVariance
+    have hright : 0 < 2*D*h := by positivity
+    rw [factor] at hleft
+    exact (not_lt_of_ge hleft) hright
+  refine ⟨stepBound, (eq_div_iff (ne_of_gt (mul_pos
+    (mul_pos positiveDrift positiveStep) (sub_pos.mpr stepBound)))).2 ?_⟩
+  linear_combination factor
+
+-- Seeded control: at a=1, h=2 there can still be a positive stationary
+-- variance at zero noise. The strict noise premise cannot be weakened to ≥0.
+example : (1 : ℝ) = (1-1*2)^2*1 + 2*0*2 ∧ ¬ (1 : ℝ)*2 < 2 := by
+  norm_num
+
+end YuruPhys.Tests.EulerLangevin
+
+#phys_report YuruPhys.Tests.EulerLangevin.stationaryVariance domain "conditional Euler–Maruyama variance" source "https://pmc.ncbi.nlm.nih.gov/articles/PMC3634602/"
