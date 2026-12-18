@@ -7,7 +7,7 @@
 - **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
 - **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
 
-**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D50 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
+**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D51 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
 
 ## Pick the check that matches the failure
 
@@ -987,3 +987,29 @@ console.log(transmission(1e-18,1e-18,0));
 ~~~
 
 A rounded reflectivity alone cannot reconstruct a transmission that was never represented separately. Likewise this formula cannot recover a tiny detuning computed by first rounding and subtracting almost equal absolute phases. This is a reproduced numerical failure in evaluating a known analytic model, not a feature request for the Lean kernel or evidence that the mirror loss is attainable in hardware.
+
+### D51. A normalized spectral line need not have unit area on a point-sampled grid
+
+**Input.** A detector line is modeled by a normalized Lorentzian. When does a uniform frequency grid preserve the integrated intensity, and what happens when a peak falls between nodes? First hand pass before looking up the series identity; no Lean or independent solver. Baseline: `4778f515e59977f2e08568da8a09720a1cf3ecc44aed5deaf01fc5642f605e17`.
+
+**First pass.** Put \(L_\gamma(x)=\gamma/[\pi(x^2+\gamma^2)]\), center at zero, sample at \(x_n=(n+a)h\), let \(r=\gamma/h\). The Fourier transform with angular frequency is \(e^{-\gamma|\xi|}\); Poisson summation and the geometric series give
+\[
+h\sum_{n\in\mathbb Z}L_\gamma(x_n)=
+\frac{\sinh(2\pi r)}{\cosh(2\pi r)-\cos(2\pi a)}.
+\]
+For \(a=0\) this is \(\coth(\pi r)\); for \(a=1/2\) it is \(\tanh(\pi r)\). The aligned identity is also the [NIST coth partial fraction](https://dlmf.nist.gov/4.36.E3). Thus refining \(h\) with finite fixed linewidth-to-spacing ratio does not give uniform accuracy across grid offsets. The worst offset error is \(\coth(\pi r)-1\), which vanishes if and only if \(r\to\infty\). At fixed \(h\) as \(\gamma\to0\), a centered narrow line is overcounted and a half-grid line missed.
+
+**Reproduced failure and control.** For \(r=0.05\) and \(n=-10^4,\ldots,10^4\), midpoint sums at offsets 0 and 1/2 give about 6.418 and 0.156. Integrating the Lorentzian over each bin instead, then summing, gives about 0.999997 for both offsets; the remaining loss is the omitted tail. On the full grid bin masses sum to one exactly. For an additional Lipschitz frequency weight \(w\), using the bin-center weight against the exact bin masses gives absolute error at most \(\mathrm{Lip}(w)h/2\) on the full grid, by integrating the within-bin distance. It does not reconstruct the sub-bin line shape or handle arbitrary discontinuous weights with that guarantee. This is a discretization failure even in exact arithmetic, distinct from D50's floating-point cancellation.
+
+~~~js
+for (const a of [0, 0.5]) {
+  const r = 0.05, N = 10000;
+  let midpoint = 0;
+  for (let n = -N; n <= N; n++)
+    midpoint += r / (Math.PI * ((n+a)**2 + r*r));
+  const bins = (Math.atan((N+a+0.5)/r) - Math.atan((-N+a-0.5)/r)) / Math.PI;
+  console.log({a, midpoint, bins});
+}
+~~~
+
+**Decision.** Specify whether data are point samples or bin-integrated responses, and state the resolution relative to the physical linewidth. The numerical control concerns integration of a known model, not recovery of a line from undersampled measurements. No checker feature change.
