@@ -908,3 +908,18 @@ Indeed the slow amplitude is \(((m+d)v_0+w_0)/(2d)\), and the fast mode decays a
 **Independent sign check.** The sum \(\rho|v|^2/2+\tau|\sigma|^2/(2\eta)\) has derivative \(-|\sigma|^2/\eta\): the two cross terms cancel. The finite repeated-root solution is consistent with decreasing energy. This is a prescribed linear constitutive model, not a claim about measured material response.
 
 **Decision.** Match both initial data as well as the rate when reviewing a higher-order diffusion approximation. No observed checker failure, new feature or Lean proof.
+
+**Numerical negative control for second-order accuracy.** Take \(\rho=\eta=\tau=v_0=s=1\), so the comparison solution is \(e^{-1}\) at \(t=1/k^2\). With fixed \(\sigma_0=1\), the absolute error divided by \(k\) approaches \(e^{-1}\). With matched \(\sigma_0=ik\), the absolute error divided by \(k^2\) instead approaches \(e^{-1}\). Actual values for \(k=0.1,0.05,0.025,0.0125\): first column \(0.371653,0.368805,0.368110,0.367937\); matched column \(0.369724,0.368340,0.367994,0.367908\). Thus matching only the observed velocity at time zero can hide an error one order larger than requested. This evaluates the hand solution, not a Lean proof or a demonstrated failure of the ledger.
+
+~~~js
+for (const k of [0.1, 0.05, 0.025, 0.0125]) {
+  const d = Math.sqrt(0.25 - k*k);
+  const a = Math.exp(-1/(0.5+d)); // rationalize (d-0.5)/k²
+  const b = Math.exp(-(0.5+d)/(k*k));
+  const fromVelocity = ((0.5+d)*a+(d-0.5)*b)/(2*d);
+  const fromStress = (a-b)/(2*d);
+  const err = fromVelocity - Math.exp(-1);
+  console.log(k, Math.hypot(err, k*fromStress)/k,
+                 Math.abs(err-k*k*fromStress)/(k*k));
+}
+~~~
