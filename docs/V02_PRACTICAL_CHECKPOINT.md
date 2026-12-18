@@ -7,7 +7,7 @@
 - **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
 - **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
 
-**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D46 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
+**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D47 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
 
 ## Reproduce or inspect the individual cases
 
@@ -60,6 +60,7 @@
 | D44 | [Wall slip and pumping power](#d44-wall-slip-saves-pumping-work-at-fixed-flow-not-at-fixed-pressure-gradient) | Slip saves energy at matched flow, not matched driving. |
 | D45 | [Tuned absorber and measurement zeros](#d45-a-tuned-absorber-can-stop-the-measured-mass-without-stopping-the-system) | A zero in the measured mass does not imply no internal motion. |
 | D46 | [Weak damping near waveguide cutoff](#d46-weak-damping-cuts-off-the-group-delay-of-a-single-waveguide-mode) | A phase slope is not a pulse or a delay at fixed transmission. |
+| D47 | [Maxwell shear relaxation and initial stress](#d47-maxwell-shear-relaxation-keeps-a-stress-dependent-initial-slip) | The diffusion rate can be right while its initial amplitude is wrong. |
 
 ## Next evaluation before adding a feature
 
@@ -886,3 +887,24 @@ function check(w, g, L) { // c = omega_c = 1
 }
 console.log(check(2,1e-10,1e10));
 ~~~
+
+
+### D47. Maxwell shear relaxation keeps a stress-dependent initial slip
+
+**Input.** For an incompressible linear Maxwell fluid on a periodic line, take one nonzero shear Fourier mode, density ρ and parameters η,τ>0. Starting with velocity v0 and an independently prepared shear stress σ0, solve its relaxation near the wavenumber where the two rates merge. Is the usual two-mode decomposition uniform there? Compare to the long-wavelength diffusion approximation and say what initial data it drops. The first-pass answer was recorded before checking sources; no independent-agent or Lean trial. Baseline: `b113d0c689d48f8355871b774d7df9c97eda7b5032ffdac9e10aae62bcea0892`.
+
+**First-pass derivation.** For signed wavenumber \(k\ne0\), solve \(\rho\dot v=ik\sigma,\ \tau\dot\sigma+\sigma=\eta ikv\). Put \(\nu=\eta/\rho\), \(m=1/(2\tau)\), \(d^2=m^2-\nu k^2/\tau\), and \(w_0=ik\sigma_0/\rho\). Eliminating the stress gives
+\[
+v(t)=e^{-mt}\left[v_0\cosh(dt)+(w_0+mv_0)\frac{\sinh(dt)}d\right].
+\]
+The two exponential coefficients separately contain \(1/d\); their combination is analytic in \(d^2\) on bounded time intervals. At \(|k|=1/(2\sqrt{\nu\tau})\), \(v=e^{-mt}[v_0+(w_0+mv_0)t]\), not generically a pure exponential. Above this cutoff take \(d\) imaginary. The cutoff marks the onset of an oscillatory mode, not an instability. Compare the dispersion in [Trachenko, *Lagrangian formulation and symmetrical description of liquid dynamics*](https://arxiv.org/abs/1710.01390).
+
+**Stress-preparation control.** The slow rate is \(-m+d=-\nu k^2+O(k^4)\), but the slow amplitude is \(v_0+\tau w_0+O(k^2)\) for bounded initial data. For fixed \(s=\nu k^2t>0\) and fixed \(v_0,\sigma_0\) as \(k\to0\) (for instance across increasing periodic lengths),
+\[
+v\bigl(s/(\nu k^2)\bigr)=e^{-s}\bigl[v_0+ik\tau\sigma_0/\rho\bigr]+O(k^2).
+\]
+Indeed the slow amplitude is \(((m+d)v_0+w_0)/(2d)\), and the fast mode decays at a rate approaching \(1/\tau\). Two preparations with identical \(v_0\) but different \(\sigma_0\) therefore have the same diffusion rate but different first-order amplitudes. With Navier–Stokes-matched preparation \(\sigma_0=\eta ikv_0\), that stress-dependent \(O(k)\) discrepancy is absent. A claim about the leading diffusion limit alone would not imply a second-order error with arbitrary initial stress.
+
+**Independent sign check.** The sum \(\rho|v|^2/2+\tau|\sigma|^2/(2\eta)\) has derivative \(-|\sigma|^2/\eta\): the two cross terms cancel. The finite repeated-root solution is consistent with decreasing energy. This is a prescribed linear constitutive model, not a claim about measured material response.
+
+**Decision.** Match both initial data as well as the rate when reviewing a higher-order diffusion approximation. No observed checker failure, new feature or Lean proof.
