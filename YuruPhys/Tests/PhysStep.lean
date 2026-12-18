@@ -120,3 +120,43 @@ example : (1 : ℝ) = (1-1*2)^2*1 + 2*0*2 ∧ ¬ (1 : ℝ)*2 < 2 := by
 end YuruPhys.Tests.EulerLangevin
 
 #phys_report YuruPhys.Tests.EulerLangevin.stationaryVariance domain "conditional Euler–Maruyama variance" source "https://pmc.ncbi.nlm.nih.gov/articles/PMC3634602/"
+
+
+namespace YuruPhys.Tests.CapacitorWork
+
+/-!
+D54 input: an ideal voltage source holds V fixed during quasistatic motion
+that changes capacitance from Ci to Cf. Does an increase in the field energy
+mean the field does negative mechanical work?
+
+First pass before consulting the source: the source supplies V*(Qf-Qi),
+twice the field-energy increase. In the lossless balance the other half is
+positive mechanical work when capacitance increases. In an isolated
+fixed-charge motion the source term is zero instead. No spontaneous error
+in this pass. The statements concern finite work, not a force formula or
+a dissipative charging transient.
+-/
+
+theorem fixedVoltageWork
+    (Ci Cf V fieldChange sourceWork mechanicalWork : ℝ)
+    (sourceLaw : sourceWork = V*(Cf*V-Ci*V))
+    (fieldEnergy : fieldChange = (Cf-Ci)*V^2/2)
+    (losslessBalance : sourceWork = fieldChange + mechanicalWork) :
+    mechanicalWork = (Cf-Ci)*V^2/2 := by
+  rw [sourceLaw, fieldEnergy] at losslessBalance
+  linear_combination -losslessBalance
+
+theorem isolatedWork (fieldChange mechanicalWork : ℝ)
+    (losslessIsolatedBalance : 0 = fieldChange + mechanicalWork) :
+    mechanicalWork = -fieldChange := by
+  linarith
+
+-- Deliberately seeded contrast: applying the isolated accounting rule
+-- at constant voltage would predict -1 rather than the actual +1.
+example : (1 : ℝ) = (3-1)*1^2/2 ∧ (1 : ℝ) ≠ -((3-1)*1^2/2) := by
+  norm_num
+
+end YuruPhys.Tests.CapacitorWork
+
+#phys_report YuruPhys.Tests.CapacitorWork.fixedVoltageWork domain "quasistatic lossless work balance" source "https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/MIT6_013S09_chap05.pdf#page=16"
+#phys_report YuruPhys.Tests.CapacitorWork.isolatedWork domain "quasistatic lossless work balance" source "https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/MIT6_013S09_chap05.pdf#page=16"
