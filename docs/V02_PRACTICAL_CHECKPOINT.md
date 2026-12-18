@@ -1019,3 +1019,21 @@ for (const a of [0, 0.5]) {
 ~~~
 
 **Decision.** Specify whether data are point samples or bin-integrated responses, and state the resolution relative to the physical linewidth. The numerical control concerns integration of a known model, not recovery of a line from undersampled measurements. No checker feature change.
+
+
+### D55. At the capillary threshold, a volume-preserving ripple lowers the area at fourth order
+
+**Input.** A free liquid cylinder of radius \(R\) is periodic in the axial direction with length \(L\), and has constant positive surface tension. Compare its area with that of a sinusoidal axisymmetric perturbation of wave number \(k=2\pi n/L\) at exactly the same volume. What happens at the threshold where the second variation vanishes? Baseline: revision `7129d035ae37883f35f8f7c8b57b450b7ca1fd2131bbea9fda9e0d719a8a2a7b`. The [viscous-liquid study](https://doi.org/10.2352/J.ImagingSci.Technol.2018.62.4.040405) concerns the related linear dynamical threshold; the question here is about area, not a growth rate.
+
+**First hand pass (before checking the source; no independent solver).** Let \(r=b+a\cos(kx)\), with \(b=\sqrt{R^2-a^2/2}\) so that \(\int r^2 dx=LR^2\) exactly. For sufficiently small \(a\) the radius is positive. With angle brackets denoting period average, the area divided by \(2\pi L\) is \(b\langle\sqrt{1+a^2k^2\sin^2(kx)}\rangle\): the cosine term cancels by reflection. Thus
+\[
+\frac{\Delta S}{2\pi L}
+=\frac{a^2}{4R}(R^2k^2-1)
+-a^4\left(\frac1{32R^3}+\frac{k^2}{16R}+\frac{3Rk^4}{64}\right)
++O_{R,k}(a^6).
+\]
+The two Taylor remainders are uniform in position because \(\sin^2(kx)\le1\) and \(k\) is fixed. At \(kR=1\) the leading coefficient is \(-9/(64R^3)\): the cylinder is not a local area minimum, even though the quadratic term in this direction is zero. This statement does not identify the motion, the time to break up, or the stability of every possible perturbation when \(kR>1\).
+
+**Seeded controls and numerical check.** A fixed mean radius \(b=R\) looks feasible to first order but increases the volume by \(\pi La^2/2\). Its area change has the opposite sign at \(kR=1\) and begins at order \(a^2\). Dropping the quartic term would also miss the sign at threshold, even with the volume correctly matched. For \(R=k=1\), 16,384 equally spaced samples of one period at \(a=.1,.05,.025\) give volume-matched \(\Delta S/(2\pi La^4)\) of about \(-.140471,-.140586,-.140615\) (limit \(-.140625\)). The fixed-mean runs instead give \(\Delta S/(2\pi La^2)=.249533,.249883,.249971\). These controls were intentional, not spontaneous failures.
+
+**Assumptions and decision.** Area and volume are those of a smooth positive periodic radius with no endcaps; the disturbance family, volume constraint and constant surface tension are specified, with no flow law or external forcing. A checkable target would pin the exact volume and a negative fourth-order coefficient, not just a vanishing quadratic coefficient. Hand derivation and numerical cross-check only: this case adds no checker feature or Lean verification.
