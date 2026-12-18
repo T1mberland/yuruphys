@@ -7,7 +7,7 @@
 - **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
 - **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
 
-**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D49 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
+**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D50 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
 
 ## Pick the check that matches the failure
 
@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | Did the solver prove the requested claim? | [D02: fixed target with a rejected pointwise substitute](https://github.com/T1mberland/yuruphys/blob/5840225a9fef2d4d5e006b0756ceff5c5752302797ba2a1f330e4f16af2e733b/experiments/expected-scope/README.md#verified-outcome) | The requested physical premises need their own review. |
 | Did a name hide premises from the report? | [D11: same theorem expressed two ways](https://github.com/T1mberland/yuruphys/pull/30) | The opt-in report opens one specified definition, not arbitrary hidden assumptions. |
-| Does the numerical implementation retain the analytic effect? | [D46: waveguide cancellation](#d46-weak-damping-cuts-off-the-group-delay-of-a-single-waveguide-mode), [D47: matched versus independent stress](#d47-maxwell-shear-relaxation-keeps-a-stress-dependent-initial-slip) | Testing a sequence of parameter values does not prove a uniform bound. |
+| Does the numerical implementation retain the analytic effect? | [D50: resonance below floating-point spacing](#d50-a-narrow-optical-resonance-needs-separately-represented-transmission-and-loss), [D46: waveguide cancellation](#d46-weak-damping-cuts-off-the-group-delay-of-a-single-waveguide-mode), [D47: matched versus independent stress](#d47-maxwell-shear-relaxation-keeps-a-stress-dependent-initial-slip) | Testing a sequence of parameter values does not prove a uniform bound. |
 | Does the limit control the observable used in practice? | [D48: finite detector versus point density](#d48-a-renormalized-bound-state-converges-in-norm-while-its-point-density-diverges) | Norm convergence alone does not control singular or shrinking detectors. |
 | Does a local calculation justify a global claim? | [D49: one patch versus a global action](#d49-a-locally-valid-lorentz-force-action-need-not-be-a-global-action) | A valid local force equation does not certify global exactness. |
 
@@ -965,3 +965,25 @@ For a prescribed static pure magnetic force \(qv\times B\), the spatial flux two
 **Positive and negative controls.** A constant \(B\) on the same punctured domain has \(A=(B\times x)\cdot dx/2\), so the topology alone is not a blocker. For the radial field the north/south potentials \(g(1-\cos\theta)d\varphi\) and \(g(-1-\cos\theta)d\varphi\) both differentiate to \(g\sin\theta\,d\theta\wedge d\varphi\), so the force is consistent across patches. Their difference \(2g\,d\varphi\) has loop integral \(4\pi g\) on the equator, and is not a globally single-valued real gauge derivative on the overlap. See [Wu–Yang, global formulation of gauge fields](https://doi.org/10.1103/PhysRevD.12.3845).
 
 **Decision.** Check whether the requested statement is a patchwise equation or a single global real Lagrangian. The argument excludes only the specified kinetic Hessian class; it does not rule out bundle formulations or actions with extra variables. No checker failure or feature change.
+
+### D50. A narrow optical resonance needs separately represented transmission and loss
+
+**Input.** Two identical lossless mirrors have intensity transmission \(\tau\). Derive the Fabry–Pérot transmission as a function of supplied round-trip phase detuning \(\delta\), including when \(\delta=z\tau\). Test the direct complex-amplitude evaluation when \(\tau\) is below floating-point spacing at one. Hand-solving pass recorded before consulting the source; the adverse floating-point inputs were chosen deliberately. Baseline: `d9a883e04d01eed7bd2ecec7c8aaab18fed56a6a434a33a3e4e8900e3d034678`.
+
+**First pass.** Summing round trips gives power \(\tau^2/|1-(1-\tau)e^{i\delta}|^2\). Writing the denominator as \(\tau^2+4(1-\tau)\sin^2(\delta/2)\) exposes the moving resonance window. At \(\delta=z\tau\) the line shape tends to \((1+z^2)^{-1}\); holding nonresonant \(\delta\) fixed instead gives zero. Compare the Airy distributions in [Ismail et al.](https://doi.org/10.1364/OE.24.016366).
+
+**Matched physical control and numerical result.** Let \(\ell\) be *one-way power* loss between the mirrors, with the same loss and propagation phase in either direction. Then the round-trip amplitude magnitude is \(\eta=(1-\tau)(1-\ell)\), and the single-pass amplitude numerator has squared magnitude \(\tau^2(1-\ell)\). Use \(L=\tau+\ell-\tau\ell\) for \(1-\eta\) instead of subtracting a nearly unit \(\eta\). For \(\ell=c\tau,\delta=z\tau\), the limiting power is \(1/((1+c)^2+z^2)\); equal internal and mirror loss (\(c=1\)) cuts the resonant power from 1 to \(1/4\), even though both losses vanish. At \(\tau=10^{-18}\) with no internal loss the direct route gives infinity, 1, and 0.25 at \(z=0,1,2\); the loss-preserving evaluation gives 1, 0.5, and 0.2. At \(\ell=\tau,\ z=0\) the latter gives 0.25.
+
+~~~js
+function transmission(t, l, d) {
+  const eta = (1-t)*(1-l), L = t+l-t*l;
+  return {
+    direct: (t*Math.sqrt(1-l)/Math.hypot(1-eta*Math.cos(d),eta*Math.sin(d)))**2,
+    lossPreserving: (Math.sqrt(1-l)/Math.hypot(L/t,2*Math.sqrt(eta)*Math.sin(d/2)/t))**2
+  };
+}
+for (const z of [0,1,2]) console.log(z,transmission(1e-18,0,z*1e-18));
+console.log(transmission(1e-18,1e-18,0));
+~~~
+
+A rounded reflectivity alone cannot reconstruct a transmission that was never represented separately. Likewise this formula cannot recover a tiny detuning computed by first rounding and subtracting almost equal absolute phases. This is a reproduced numerical failure in evaluating a known analytic model, not a feature request for the Lean kernel or evidence that the mirror loss is attainable in hardware.
