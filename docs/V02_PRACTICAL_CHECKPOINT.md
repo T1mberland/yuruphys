@@ -59,6 +59,7 @@
 | D43 | [Gyroscopic stabilization and weak damping](#d43-gyroscopic-stabilization-can-fail-under-arbitrarily-weak-damping) | Decreasing an indefinite energy does not prevent growth. |
 | D44 | [Wall slip and pumping power](#d44-wall-slip-saves-pumping-work-at-fixed-flow-not-at-fixed-pressure-gradient) | Slip saves energy at matched flow, not matched driving. |
 | D45 | [Tuned absorber and measurement zeros](#d45-a-tuned-absorber-can-stop-the-measured-mass-without-stopping-the-system) | A zero in the measured mass does not imply no internal motion. |
+| D46 | [Weak damping near waveguide cutoff](#d46-weak-damping-cuts-off-the-group-delay-of-a-single-waveguide-mode) | A phase slope is not a pulse or a delay at fixed transmission. |
 
 ## Next evaluation before adding a feature
 
@@ -850,3 +851,24 @@ At \(c=0,\omega=\omega_0\), its numerator is zero and the determinant is \(-k^2\
 **Separate check and negative controls.** For real \(F\), the average input power is \(-F\omega\operatorname{Im}X_1/2\), equal in steady harmonic response to \(c\omega^2|X_2-X_1|^2/2\) with between-mass damping. At the tuned frequency both have leading value \(c\omega_0^2F^2/(2k^2)\); this independently checks the sign of the complex correction. For \(m=M=K=k=F=1\) and \(c=0\), the tuned measurement zero is at \(\omega=1\) while the normal-mode frequencies are \(\sqrt{(3\pm\sqrt5)/2}\); it is not a resonant pole. These phasor results concern forced harmonic response, not decay of arbitrary initial transients in the undamped system. See [Frahm's original vibration absorber](https://patents.google.com/patent/US989958A/en) for the physical setting.
 
 **Decision.** The first pass kept a response zero separate from no internal motion and from zero determinant. No observed failure, feature addition, or Lean proof.
+
+
+### D46. Weak damping cuts off the group delay of a single waveguide mode
+
+**Input and initial answer (2026-12-18 JST).** A damped single-mode waveguide obeys u_tt+2γu_t+ω_c²u=c²u_zz for z>0, driven monochromatically at z=0 with no incoming wave from infinity. For real ω>0 and γ→0, find attenuation and phase delay per length in the window ω−ω_c=O(γ) and determine where the leading delay curve reaches its maximum. Is phase delay a throughput or pulse result? The first-pass calculation was recorded before looking up a reference or opening the project documentation. It was not an independent-agent or Lean trial. Baseline: `5872a8f734a1ed7c4483bcee12bd0d14164a2f382fb2050e20b80dab9f3b3750`.
+
+**Initial calculation.** With \(e^{-i\omega t}\), the decaying root is \(k=c^{-1}\sqrt{\omega^2-\omega_c^2+2i\gamma\omega}\) with positive imaginary part. The transfer over length \(L\) is \(H=e^{ikL}\). For bounded \(x=(\omega-\omega_c)/\gamma\) and \(\gamma/\omega_c\to0\), this gives
+\[
+-\frac{\log|H|}{L}=\frac{\sqrt{2\omega_c\gamma}}{c}\bigl[\operatorname{Im}\sqrt{x+i}+O(\gamma/\omega_c)\bigr],\qquad
+\frac{\partial_\omega\arg H}{L}=\frac{\sqrt{\omega_c/(2\gamma)}}{c}\bigl[\operatorname{Re}(x+i)^{-1/2}+O(\gamma/\omega_c)\bigr].
+\]
+The derivative of the leading phase-slope curve is \(-\operatorname{Re}(x+i)^{-3/2}/2\); it is positive before and negative after \(x=1/\sqrt3\). This locates the peak of the leading profile, not the exact finite-damping maximizer. Group delay means derivative of an unwrapped phase; it is not the phase divided by frequency, and \(|H|\) here is an amplitude ratio.
+
+**Separate exact check and control.** Write \(A=\omega^2-\omega_c^2\), \(R=\sqrt{A^2+4\gamma^2\omega^2}\), and \(u+iv=ck\), so \(uv=\gamma\omega\), \(u^2=(R+A)/2\), and \(u^2+v^2=R\). Direct differentiation, using \(k'=(\omega+i\gamma)/(c(u+iv))\), gives
+\[
+\frac{\partial_\omega\arg H}{-\log|H|}=\frac{R+A+2\gamma^2}{2\gamma R}\le\frac1\gamma
+\quad(0<\gamma\le\omega_c,\ \omega>0).
+\]
+Indeed \(R^2-(A+2\gamma^2)^2=4\gamma^2(\omega_c^2-\gamma^2)\). At the near-cutoff peak the ratio is asymptotically \(3/(4\gamma)\). Thus allowing at most \(q\) nepers of amplitude loss limits phase-slope delay to \(q/\gamma\) in this model, even if \(L\) can be chosen. The lossless control above cutoff gives \(k=\sqrt{\omega^2-\omega_c^2}/c\) and a divergent slope as \(\omega\downarrow\omega_c\); the two parameter limits cannot be substituted into each other near cutoff. Compare the undamped dispersion in [MIT 6.013, Chapter 9](https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/MIT6_013S09_chap09.pdf#page=28). This is uniform bulk damping in a prescribed scalar mode, not a conductor-wall loss model.
+
+**Decision.** The first pass distinguished phase slope from pulse propagation; the exact attenuation check adds a transmission constraint. A packet-delay approximation also needs small amplitude variation and nearly linear phase across its bandwidth, not merely a large phase slope. No observed checker failure, feature addition, or Lean proof.
