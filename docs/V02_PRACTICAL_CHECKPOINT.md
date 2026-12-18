@@ -7,7 +7,19 @@
 - **A confirmed reporting gap (D11):** A high-Q resonator estimate in a named Lean proposition exposes the same five assumptions as its expanded equivalent, but the original ledger displayed zero for the named statement. Ordinary Lean treated the two propositions as equal. [Draft #30](https://github.com/T1mberland/yuruphys/pull/30) adds an opt-in outer-assumption view, verified at 0/5/5 premises, and keeps the default unchanged. This is evidence for a targeted review feature, not an increase in solver capability.
 - **Numerics:** The Fresnel, early laser-flash, and RC failures were reproduced numerically. Analytic correctness and numerical accuracy need separate evidence: symbolic factoring, positive-integral formulas, log-domain calculations and ordinary numerical checks corrected the demonstrated failures.
 
-**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D47 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
+**Evidence boundary:** Use the examples below to choose candidate cases for review, not to estimate a solver success rate. D26–D49 record technical derivations and independent hand, numerical, or limiting checks, not Lean-verified physical results. Passing documentation CI does not verify the mathematics. The next evidence that would change the feature decision is a naturally occurring failure reproduced at the same checked entry point before and after a narrowly scoped fix.
+
+## Pick the check that matches the failure
+
+| Review question | Run or inspect | What a pass does not establish |
+| --- | --- | --- |
+| Did the solver prove the requested claim? | [D02: fixed target with a rejected pointwise substitute](https://github.com/T1mberland/yuruphys/blob/5840225a9fef2d4d5e006b0756ceff5c5752302797ba2a1f330e4f16af2e733b/experiments/expected-scope/README.md#verified-outcome) | The requested physical premises need their own review. |
+| Did a name hide premises from the report? | [D11: same theorem expressed two ways](https://github.com/T1mberland/yuruphys/pull/30) | The opt-in report opens one specified definition, not arbitrary hidden assumptions. |
+| Does the numerical implementation retain the analytic effect? | [D46: waveguide cancellation](#d46-weak-damping-cuts-off-the-group-delay-of-a-single-waveguide-mode), [D47: matched versus independent stress](#d47-maxwell-shear-relaxation-keeps-a-stress-dependent-initial-slip) | Testing a sequence of parameter values does not prove a uniform bound. |
+| Does the limit control the observable used in practice? | [D48: finite detector versus point density](#d48-a-renormalized-bound-state-converges-in-norm-while-its-point-density-diverges) | Norm convergence alone does not control singular or shrinking detectors. |
+| Does a local calculation justify a global claim? | [D49: one patch versus a global action](#d49-a-locally-valid-lorentz-force-action-need-not-be-a-global-action) | A valid local force equation does not certify global exactness. |
+
+For a new derivation, pick the closest check and keep one positive and one adverse case at the same entry point. A hand estimate is useful to identify what to test; a recurring, reproduced failure of the actual checker is what would justify changing it.
 
 ## Reproduce or inspect the individual cases
 
