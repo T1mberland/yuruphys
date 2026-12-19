@@ -1173,3 +1173,29 @@ Floating-point check, not certified intervals. Treating the minimum as an exact 
 **Numerical/negative controls.** Take \(M=m=k=K=a=1\). The gap in \(x=\omega^2\) is \((3-\sqrt5,2)\), with pole at 1. At \(x=0.9\) the effective inertia is 11, nevertheless \(D=9.9>4\), and rightward decay has \(q=\pi+2.05044026i\). At \(x=1.2\), inertia \(-4\) gives \(D=-4.8\) and \(q=1.89455901i\). Both examples follow from evaluating the real inverse hyperbolic cosine above. Replacing the discrete upper bound \(D\le4K\) by only a sign test gives the wrong lower gap; this was a deliberate control, not a blind failure.
 
 **Assumptions and decision.** Infinite lossless periodic nearest-neighbor chain, linear springs, real frequency, unforced waves. No quantitative claim about measured finite-device transmission, damping or the continuum homogenization error. The blind solver retained the exact lattice condition and went back to both amplitudes at the pole. No new tooling indicated; hand and numerical checks only, not Lean-verified.
+
+
+## D62: A finite diffusion layer makes the Sand transition time diverge at limiting flux
+
+**Question.** How does a maintained reservoir at finite distance change the time when an electrode runs out of reactant? This tests size-dependent diffusive depletion, not the blocking-versus-fixed-inventory comparison in D22. Baseline [a3c9122](https://github.com/T1mberland/yuruphys/commit/a3c912299687e332f84f112d7a58eee2f5a4326164bc677196bc9e326bfa4122). Reference: [Chronopotentiometry of ion-exchange membranes: finite-length diffusion layer](https://www.sciencedirect.com/science/article/pii/S0376738815303264), which compares the semi-infinite transition-time model with finite-layer modeling and experiments. The benchmark uses an ideal imposed *species flux*, not their full transport model.
+
+**Exact blind problem.** “A planar electrode at x=0 consumes a dilute species with constant outward molar flux J>0 from a stagnant liquid layer 0<x<L. The boundary x=L is maintained at bulk concentration c0>0, initially c≡c0, and the only transport is diffusion with constant D>0. Work with the ideal linear diffusion model up to first electrode depletion. Determine whether the electrode concentration reaches zero in finite time and give the asymptotic depletion time as J approaches its threshold from above, including the constant inside the leading logarithm. Compare with the semi-infinite constant-flux formula and state the assumptions.”
+
+**First solver report (uncued, no reference or target solution supplied).**
+
+> Blind solution: outward normal at x=0 gives D c_x(0,t)=J. Set τ=Dt/L², α_n=(n+1/2)π, J_c=Dc0/L. Subtract c_s=c0−J(L−x)/D; mixed N/D expansion has coefficients 2JL/(Dα_n²) from ∫_0^1(1−y)cos(α_n y)dy=1/α_n². Thus c(0,t)=c0−JL/D +(2JL/D)Σ α_n⁻²e^(−α_n²τ), strictly decreasing; finite unique depletion iff J>J_c, equality only asymptotically. For δ=1−J_c/J>0 and q=e^(−π²τ/4), δ=(8/π²)(q+q⁹/9+...), so t_dep=(4L²/(π²D))[log(8J/(π²(J−J_c)))+O(δ⁸)], equivalently log((8/π²)J_c/(J−J_c))+o(1). Half-space initially c0, c→c0 at ∞ gives c(0,t)=c0−2J√(t/(πD)) and t_S=πD c0²/(4J²). Valid early relative to L²/D (depletion scale if J≫J_c); at threshold half-space predicts πL²/(4D) while finite-layer time diverges. Constant D and imposed J, no migration/convection/reactions in bulk, maintained reservoir, stop at first depletion; initial flux mismatch is allowed for mild solution.
+
+**Independent check.** The boundary derivative is \(c_x(0,t)=J/D\) because the diffusive flux vector points left. To see this boundary is where depletion first occurs, \(c_x\) evolves by diffusion, with value \(J/D\) at the left and \(c_{xx}(L,t)=0\) (the derivative of the Dirichlet condition in time divided by \(D\)) at the right for positive time. Thus \(c_x\) has a homogeneous Neumann condition at \(L\) and nonnegative initial trace, so the mixed-boundary maximum principle implies \(c_x\ge0\). For the time inversion, factor out the first mixed mode: \(\delta=(8/\pi^2)q(1+O(q^8))\); the remaining spectral powers start at 9. The first-mode-only time slightly underestimates true depletion time.
+
+**Numerical/negative checks.** Sum 40 terms of the electrode series and bisect the dimensionless depletion time on \([10^{-3},20]\) for 55 iterations. This is a floating-point check, not a certified root bound.
+
+| \(J/J_c\) | Finite layer \(Dt_{\rm dep}/L^2\) | First mode only | Half-space Sand formula |
+|---:|---:|---:|---:|
+| 1.001 | 2.71489566 | 2.71489566 | 0.78382972 |
+| 1.010 | 1.78532071 | 1.78532071 | 0.76992272 |
+| 1.100 | 0.88671317 | 0.88671317 | 0.64908939 |
+| 1.500 | 0.36017041 | 0.36013361 | 0.34906585 |
+
+At exactly \(J=J_c\), the finite-layer electrode concentration stays positive at every finite time, whereas the half-space formula predicts a finite time. This is a seeded boundary-condition control, not a blind solver failure.
+
+**Assumptions and decision.** One-dimensional layer, fixed reservoir, no convection, migration, current-dependent kinetic law or bulk reaction; uniform initial concentration and a step imposed in flux at time zero. The solution is used only up to first depletion. The uncued derivation distinguished the thresholds and handled the eigenmode constant. No new tooling indicated; hand and numerical checks only, not Lean-verified.
