@@ -160,3 +160,47 @@ end YuruPhys.Tests.CapacitorWork
 
 #phys_report YuruPhys.Tests.CapacitorWork.fixedVoltageWork domain "quasistatic lossless work balance" source "https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/MIT6_013S09_chap05.pdf#page=16"
 #phys_report YuruPhys.Tests.CapacitorWork.isolatedWork domain "quasistatic lossless work balance" source "https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/MIT6_013S09_chap05.pdf#page=16"
+
+
+namespace YuruPhys.Tests.TankFilling
+
+-- Cv and Cp are molar; Cw is the total wall heat capacity.
+-- Integrated energy laws are supplied premises, not derived here.
+theorem gasOnlyTemperature
+    (n Cv Cp R T0 Tf : ℝ)
+    (positiveMoles : 0 < n)
+    (positiveCv : 0 < Cv)
+    (heatCapacity : Cp = Cv + R)
+    (gasBalance : n*Cv*(Tf-T0) = n*R*T0) :
+    Tf = (Cp*T0)/Cv := by
+  have h : n*(Cv*(Tf-T0)-R*T0) = 0 := by
+    linear_combination gasBalance
+  have perMole : Cv*(Tf-T0)-R*T0 = 0 :=
+    (mul_eq_zero.mp h).resolve_left (ne_of_gt positiveMoles)
+  apply (eq_div_iff (ne_of_gt positiveCv)).2
+  rw [heatCapacity]
+  linear_combination perMole
+
+theorem gasAndWallTemperature
+    (n Cv Cp R Cw T0 Tw Tf : ℝ)
+    (positiveGasCapacity : 0 < n*Cv)
+    (nonnegativeWallCapacity : 0 ≤ Cw)
+    (heatCapacity : Cp = Cv + R)
+    (gasWallBalance : n*Cv*(Tf-T0) + Cw*(Tf-Tw) = n*R*T0) :
+    Tf = (n*Cp*T0 + Cw*Tw)/(n*Cv + Cw) := by
+  have denominator : 0 < n*Cv + Cw :=
+    add_pos_of_pos_of_nonneg positiveGasCapacity nonnegativeWallCapacity
+  apply (eq_div_iff (ne_of_gt denominator)).2
+  rw [heatCapacity]
+  linear_combination gasWallBalance
+
+-- Seeded control: one mole, Cv=5, Cp=7, R=2, Cw=5, T0=Tw=300.
+example : (1 : ℝ)*5*(420-300) = 1*2*300 ∧
+    (1 : ℝ)*5*(360-300) + 5*(360-300) = 1*2*300 ∧
+    (360 : ℝ) ≠ 420 := by
+  norm_num
+
+end YuruPhys.Tests.TankFilling
+
+#phys_report YuruPhys.Tests.TankFilling.gasOnlyTemperature domain "conditional rigid tank filling, negligible wall storage" source "https://ocw.mit.edu/courses/16-050-thermal-energy-fall-2002/a2f64bb0278f96aa7bf807624ebaabc7_02_part0.pdf#page=12"
+#phys_report YuruPhys.Tests.TankFilling.gasAndWallTemperature domain "conditional rigid tank filling, finite wall heat capacity" source "https://github.com/T1mberland/yuruphys/blob/f012b6bf2d7256613a78ab1bbdbcff33c1e4ea17d725706b9c6c48308bcdf85f/docs/V02_PRACTICAL_CHECKPOINT.md#d56-an-adiabatic-tank-can-still-exchange-energy-with-its-own-wall"
