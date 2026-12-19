@@ -204,3 +204,42 @@ end YuruPhys.Tests.TankFilling
 
 #phys_report YuruPhys.Tests.TankFilling.gasOnlyTemperature domain "conditional rigid tank filling, negligible wall storage" source "https://ocw.mit.edu/courses/16-050-thermal-energy-fall-2002/a2f64bb0278f96aa7bf807624ebaabc7_02_part0.pdf#page=12"
 #phys_report YuruPhys.Tests.TankFilling.gasAndWallTemperature domain "conditional rigid tank filling, finite wall heat capacity" source "https://github.com/T1mberland/yuruphys/blob/f012b6bf2d7256613a78ab1bbdbcff33c1e4ea17d725706b9c6c48308bcdf85f/docs/V02_PRACTICAL_CHECKPOINT.md#d56-an-adiabatic-tank-can-still-exchange-energy-with-its-own-wall"
+
+
+namespace YuruPhys.Tests.DryFriction
+
+-- These are conditional statements about the list of candidate turning
+-- points, not existence or uniqueness for the friction differential law.
+theorem firstStaticThreshold
+    (A d s : ℝ) (k : ℕ)
+    (positiveSpacing : 0 < d)
+    (staticDominatesKinetic : d ≤ s)
+    (previousStillSliding : s < A - 2*(k : ℝ)*d)
+    (inUpperThreshold : A - 2*((k+1 : ℕ) : ℝ)*d ≤ s) :
+    |(-1 : ℝ)^(k+1) * (A - 2*((k+1 : ℕ) : ℝ)*d)| ≤ s ∧
+    (∀ j : ℕ, j < k+1 → s < |(-1 : ℝ)^j * (A - 2*(j : ℝ)*d)|) := by
+  have hAbs (i : ℕ) :
+      |(-1 : ℝ)^i * (A - 2*(i : ℝ)*d)| = |A - 2*(i : ℝ)*d| := by
+    simp [abs_mul, abs_pow]
+  constructor
+  · rw [hAbs]
+    refine abs_le.mpr ⟨?_, inUpperThreshold⟩
+    push_cast
+    nlinarith only [previousStillSliding, staticDominatesKinetic]
+  · intro j hj
+    have hjk : (j : ℝ) ≤ (k : ℝ) := by
+      exact_mod_cast (Nat.lt_succ_iff.mp hj)
+    have comparison := mul_nonneg (sub_nonneg.mpr hjk) positiveSpacing.le
+    have raw : s < A - 2*(j : ℝ)*d := by
+      nlinarith only [comparison, previousStillSliding]
+    rw [hAbs]
+    exact raw.trans_le (le_abs_self _)
+
+-- Seeded exact threshold: equality means stick, not take another leg.
+example : |(-1 : ℝ)^1 * (5 - 2*1*1)| ≤ 3 ∧
+    ¬ (3 : ℝ) < |(-1 : ℝ)^1 * (5 - 2*1*1)| := by
+  norm_num
+
+end YuruPhys.Tests.DryFriction
+
+#phys_report YuruPhys.Tests.DryFriction.firstStaticThreshold domain "conditional dry-friction turning-point threshold" source "https://github.com/T1mberland/yuruphys/blob/32749be88caafba0b111447cb7d2910c002afeceef15cd18bd0972c22a67e29d/docs/V02_PRACTICAL_CHECKPOINT.md#d57-dry-friction-stopping-time-jumps-at-the-static-threshold"
