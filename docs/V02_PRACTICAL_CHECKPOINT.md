@@ -1261,3 +1261,26 @@ The bulk response is nearly inertial; the real power is supplied to the two visc
 At \(10^4\) the ratios to the respective high-frequency formulas are \(0.99999999999\) and \(1.01424\). The tempting inertial-only shortcut \(Y=(i\rho\omega)^{-1}\) predicts zero irreversible power in both experiments, although it gives the right leading complex velocity response. This is a seeded negative control, not the solver's answer. Use the real part of the first wall-layer correction; do not equate the magnitude of the admittance with dissipation. These are powers, not energy per cycle (multiply by \(2\pi/\omega\) for the latter).
 
 **Assumptions and decision.** Finite slit, periodic steady state, single sinusoidal drive, peak amplitudes, no slip, fully developed incompressible Newtonian flow with no other loss. The solver distinguished the actuation constraints and the real and reactive parts without a hint. No new tooling indicated; docs only.
+
+### D64. Geostrophic adjustment on a ring: stationary projection is not relaxation
+
+**Source and status.** [Rossby's adjustment study](https://elischolar.library.yale.edu/journal_of_marine_research/532/) provides the physical motivation; this benchmark is an idealized periodic single-mode variant, not the historical experiment. Baseline: [D63 checkpoint](https://github.com/T1mberland/yuruphys/blob/d2b900c9d434c28fa3cf8b64eec06943bfa7b0192e5bc23e1c00b1af9e00f23f/docs/V02_PRACTICAL_CHECKPOINT.md). Uncued AI derivation, hand and numerical checks; not Lean-verified.
+
+**Uncued input.** “For real f≠0, H,g>0, consider the inviscid linear f-plane shallow-water system u_t−fv=−gη_x, v_t+fu=0, η_t+Hu_x=0, independent of y, on a periodic ring of length ℓ. At t=0 put u=v=0 and η=A cos(kx), A≠0 and k=2πm/ℓ with positive integer m. Derive the stationary geostrophic component picked out by these initial data, the fraction of initial wave-plus-balanced mechanical energy in that stationary component, and the dependence on k. In which sense, if any, does this inviscid periodic flow approach the stationary component at late times? Give an argument, not just normal-mode labels.”
+
+<details>
+<summary>Unedited first derivation (inline math delimiters added for display)</summary>
+
+First derivation: Write \(\eta=E(t)\cos(kx)\), \(u=U(t)\sin(kx)\), \(v=V(t)\sin(kx)\); this subspace is invariant under the PDE and contains the initial data. Then \(U'=fV+gkE\), \(V'=-fU\), \(E'=-HkU\). Thus \(V=f(E-A)/(Hk)\), and \(E''+(f^2+gHk^2)E=f^2A\). Set \(\omega^2=f^2+gHk^2\); \(E(t)=E_b+(A-E_b)\cos(\omega t)\), \(E_b=f^2A/\omega^2\), \(U(t)=\omega(A-E_b)\sin(\omega t)/(Hk)\). The stationary component has \(u_b=0\), \(\eta_b=E_b\cos(kx)\), \(v_b=-(gk/f)E_b\sin(kx)\); it satisfies geostrophy and carries the initial invariant \(V-fE/(Hk)\). In energy \(\mathcal E=(1/2)\int[H(u^2+v^2)+g\eta^2]dx\) the cross term vanishes: \(V_{\rm wave}=f E_{\rm wave}/(Hk)\) so \(H V_b V_{\rm wave}+g E_b E_{\rm wave}=0\). Hence \(\mathcal E_b/\mathcal E_{\rm initial}=(E_b/A)^2(1+gHk^2/f^2)=f^2/(f^2+gHk^2)\). It strictly decreases with positive \(k\), tending to 1 at long wavelength (formal \(k\to0\)) and 0 as \(k\to\infty\); equal split at \(k=|f|/\sqrt{gH}\), if available. Remaining wave is nonzero and periodic, with nonzero constant energy; no strong convergence, nor weak spatial convergence (test against \(\cos(kx)\) in \(\eta\)). The Cesàro time average does converge to the stationary component, in energy norm with \(O(T^{-1})\) for this single mode, and averaging over an integer number of periods gives it exactly.
+
+</details>
+
+**Independent checks.** For any periodic solution of the linear equations, \(v_x-f\eta/H\) is time independent. The steady state must have \(u=0,\ v=(g/f)\eta_x\), so this invariant gives \((1-(gH/f^2)\partial_x^2)\eta_b=\eta(\cdot,0)\). This independently checks the stationary amplitude, including the sign for negative \(f\). In the \(H=g=f=A=1,\ \ell=2\pi\) units, integrate \((U,V,E)'=(V+kE,-U,-kU)\) by classical RK4 with 1024 equal steps per period for 40 periods, and average \(E\) by trapezoids. The diagnostic energy \(U^2+V^2+E^2\) drifts by less than \(3\times10^{-11}\).
+
+| \(k\) | Time-averaged height coefficient | Height coefficient at half a period | Height coefficient after 40 periods | Balanced energy fraction (formula) |
+|---:|---:|---:|---:|---:|
+| 1 | 0.499999999994 | 0.000000000000 | 0.999999999992 | \(1/2\) |
+| 2 | 0.199999999991 | −0.600000000000 | 0.999999999988 | \(1/5\) |
+| 4 | 0.058823529401 | −0.882352941176 | 0.999999999986 | \(1/17\) |
+
+**Negative controls and scope.** A wave-radiation argument for local adjustment on an infinite line cannot be transferred to this inviscid ring: the height coefficient returns to its initial value exactly each period. Counting only the stationary height energy would also square the energy fraction and miss the stationary jet. Neither mistake occurred in the uncued attempt. Uniform layer, constant \(f\), linear regime, one nonzero spatial harmonic, no drag or open boundaries. The large-\(k\) limit is a statement within the shallow-water equations, not an extrapolation of their physical long-wave validity. No new tooling indicated; docs only.
