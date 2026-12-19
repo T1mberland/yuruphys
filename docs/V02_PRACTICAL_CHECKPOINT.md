@@ -1037,3 +1037,30 @@ The two Taylor remainders are uniform in position because \(\sin^2(kx)\le1\) and
 **Seeded controls and numerical check.** A fixed mean radius \(b=R\) looks feasible to first order but increases the volume by \(\pi La^2/2\). Its area change has the opposite sign at \(kR=1\) and begins at order \(a^2\). Dropping the quartic term would also miss the sign at threshold, even with the volume correctly matched. For \(R=k=1\), 16,384 equally spaced samples of one period at \(a=.1,.05,.025\) give volume-matched \(\Delta S/(2\pi La^4)\) of about \(-.140471,-.140586,-.140615\) (limit \(-.140625\)). The fixed-mean runs instead give \(\Delta S/(2\pi La^2)=.249533,.249883,.249971\). These controls were intentional, not spontaneous failures.
 
 **Assumptions and decision.** Area and volume are those of a smooth positive periodic radius with no endcaps; the disturbance family, volume constraint and constant surface tension are specified, with no flow law or external forcing. A checkable target would pin the exact volume and a negative fourth-order coefficient, not just a vanishing quadratic coefficient. Hand derivation and numerical cross-check only: this case adds no checker feature or Lean verification.
+
+
+### D56. An adiabatic tank can still exchange energy with its own wall
+
+**Exact blind input.** A classical ideal gas with constant molar heat capacities fills a fixed rigid adiabatic tank that is initially evacuated. It is filled from a large reservoir at fixed temperature T0 through a valve, and is left to settle after the valve is closed. Determine the final tank temperature in the standard idealized model. State the needed physical assumptions, and what that temperature does and does not depend on. Return your derivation and assumptions.
+
+**First response (unrevised; independent solver, no reference supplied).**
+
+> The final equilibrium temperature is \(T_f=(C_p/C_v)T_0\), assuming a nonzero amount of gas enters.
+>
+> Take a control volume around the tank and valve, with its inlet on the reservoir side where the gas is effectively at rest. Each mole that enters brings internal energy \(u(T_0)\) and receives upstream pressure work \(p_0v_0\), so its total energy contribution is \(h(T_0)=u(T_0)+RT_0\). The tank is initially empty, and no heat or shaft work crosses the control boundary. Once the tank contents have settled, their bulk kinetic energy is zero. Thus, for \(n_f\) moles,
+> \[
+> n_f u(T_f)=n_f h(T_0),\qquad
+> C_v(T_f-T_0)=RT_0.
+> \]
+> Since \(C_p=C_v+R\), the result follows. The extra internal energy comes from the reservoir’s pressure work, not from heat supplied through the tank walls.
+>
+> This assumes ideal-gas behavior with constant molar heat capacities, negligible elevation differences and reservoir bulk motion at the chosen inlet, no outflow, and negligible net energy storage in the valve and heat uptake by the tank hardware. The incoming jet may carry substantial kinetic energy; it need not be negligible at the valve exit, since it dissipates inside the tank rather than leaving it. The final temperature depends only on \(T_0\) and the gas’s heat-capacity ratio, not on the tank volume, reservoir pressure, valve opening history, or amount admitted, provided those assumptions hold. Those quantities can affect how much gas enters and the final pressure.
+
+**Audit and seeded control.** Reference: [MIT Thermal Energy, first-law review, filling an evacuated tank](https://ocw.mit.edu/courses/16-050-thermal-energy-fall-2002/a2f64bb0278f96aa7bf807624ebaabc7_02_part0.pdf#page=12). The solver independently distinguished enthalpy flux from stored internal energy and stated the otherwise easy-to-hide hardware assumption. Keep the tank externally adiabatic but give its wall constant total heat capacity \(C_w\), initial temperature \(T_w\), and allow it and the gas to reach a common final temperature. Assume the valve has negligible net energy storage and all other first-pass hypotheses hold. Conditioning on delivered amount \(n>0\), balance for the gas-plus-wall gives
+\[
+nC_v(T_f-T_0)+C_w(T_f-T_w)=nRT_0,\qquad
+T_f=\frac{nC_p T_0+C_w T_w}{nC_v+C_w}.
+\]
+When \(C_w=0\) this recovers the baseline; when \(T_w=T_0\), \(C_w=nC_v\), \(\gamma=1.4\), and \(T_0=300\,\mathrm K\), it gives \(360\,\mathrm K\), not \(420\,\mathrm K\). With a sufficiently cold wall, the final temperature can even be below \(T_0\). This is an intentional change of model, not a spontaneous solver error. It does not determine the amount admitted or valve dynamics.
+
+**Decision.** The blind derivation passed; do not add a feature. The ledger boundary to preserve is that zero *external* heat and zero *internal hardware storage* are distinct assumptions. Baseline repository head: 47f8d5e7a23c518a7fa6673b5e08590609789619ff21231d858b92919fe17d5b. Independent AI first pass and hand audit only; no Lean check of either energy law and no empirical claim.
