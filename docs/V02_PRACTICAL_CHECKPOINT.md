@@ -1284,3 +1284,30 @@ First derivation: Write \(\eta=E(t)\cos(kx)\), \(u=U(t)\sin(kx)\), \(v=V(t)\sin(
 | 4 | 0.058823529401 | −0.882352941176 | 0.999999999986 | \(1/17\) |
 
 **Negative controls and scope.** A wave-radiation argument for local adjustment on an infinite line cannot be transferred to this inviscid ring: the height coefficient returns to its initial value exactly each period. Counting only the stationary height energy would also square the energy fraction and miss the stationary jet. Neither mistake occurred in the uncued attempt. Uniform layer, constant \(f\), linear regime, one nonzero spatial harmonic, no drag or open boundaries. The large-\(k\) limit is a statement within the shallow-water equations, not an extrapolation of their physical long-wave validity. No new tooling indicated; docs only.
+
+### D65. Bose occupation fluctuations at fixed particle number and at fixed fugacity
+
+**Source and status.** Grossmann and Holthaus's [study of canonical condensate fluctuations](https://pubmed.ncbi.nlm.nih.gov/19373412/) motivates the comparison. This is a fresh finite-spectrum exercise, not their power-law trap model or a claim about a thermodynamic gas. Baseline: [D64 checkpoint](https://github.com/T1mberland/yuruphys/blob/563413d1562074c09f412f45816f19569d6816557abf6f1ce71c48e95c5502ed/docs/V02_PRACTICAL_CHECKPOINT.md). Independent uncued AI, hand and numerical checks; not Lean-verified.
+
+**Uncued input.** “An ideal noninteracting bosonic toy spectrum has one mode of energy 0 and N distinct modes of energy Δ>0, all exactly degenerate. Use the canonical ensemble with exactly N bosons; put q=exp(−βΔ), and let N0 be the ground-mode count. (i) For fixed 0<q<1/2, derive the leading mean and variance, with constants. For comparison choose the grand-canonical fugacity so total mean count is N at the same β; determine the leading ground-count variance and say whether the canonical and grand-canonical methods give the same leading relative fluctuations. (ii) For fixed real s, take a sequence q_N in (0,1) with N q_N/(1−q_N)=N−s√(2N) exactly for sufficiently large N. Determine the limiting canonical law of N0/√(2N) and the limit of Var(N0)/(2N), justifying the conditioning and moment limits. This is a sequence of finite spectra, no claim about an actual thermodynamic gas.”
+
+<details>
+<summary>First uncued derivation (math typesetting only)</summary>
+
+Write \(K=N-N_0\). The number of excited occupation vectors summing to \(k\) is \(\binom{N+k-1}{k}\), and each has Boltzmann weight \(q^k\); the ground occupation is then unique. Thus \(K\) is exactly \(S_N=\sum_{j=1}^N G_j\) conditioned on \(S_N\le N\), with independent \(G_j\) distributed as \(\Pr(G_j=k)=(1-q)q^k\).
+
+(i) For \(q<1/2\), \(m=q/(1-q)<1\). A Chernoff bound gives an exponentially small upper tail above \(N\); the omitted first and second moments are exponentially small as well, by Cauchy–Schwarz, \(\mathbb E S_N^4=O(N^4)\), and absorbing polynomial factors into the exponent. Hence \(\mathbb E N_0=N(1-2q)/(1-q)+O(e^{-cN})\) and \(\operatorname{Var}(N_0)=Nq/(1-q)^2+O(e^{-cN})\) for some \(c>0\). Grand canonically, \(z\) satisfies \(z/(1-z)+Nzq/(1-zq)=N\). Monotonicity gives a unique \(z\in(0,1)\), and \(z\to1\) since otherwise the total mean divided by \(N\) is bounded away from one along a subsequence. The ground mean \(M=z/(1-z)\) is therefore asymptotic to \(aN\) with \(a=(1-2q)/(1-q)\), and its geometric variance is \(M(1+M)\sim a^2N^2\). Thus \(\operatorname{Var}/\operatorname{mean}^2\) is asymptotic to \(q/[(1-2q)^2N]\) canonically and tends to one grand canonically.
+
+(ii) Put \(m_N=1-s\sqrt{2/N}\), so \(q_N\to1/2\) and per-mode variance \(m_N(1+m_N)\to2\). For \(W_N=(S_N-Nm_N)/\sqrt{2N}\), the triangular-array CLT gives \(W_N\Rightarrow Z\sim N(0,1)\), e.g. by uniformly bounded centered third moments and Lyapunov. Exactly \(S_N\le N\) iff \(W_N\le s\); its probability tends to \(\Phi(s)>0\) because the Gaussian has no atom at \(s\). Testing bounded continuous functions against the cutoff shows \(N_0/\sqrt{2N}\Rightarrow s-Z\) conditional on \(Z\le s\) (density \(\phi(s-x)/\Phi(s)\) for \(x\ge0\)). The centered fourth moments of the geometric variables are uniformly bounded; independence yields \(\mathbb E W_N^4=O(1)\) by the fourth-moment expansion, so the conditional first and second moments converge by uniform integrability since the conditioning probabilities stay bounded away from zero. With \(\lambda=\phi(s)/\Phi(s)\), integration by parts gives \(\mathbb E[Z\mid Z\le s]=-\lambda\) and \(\mathbb E[Z^2\mid Z\le s]=1-s\lambda\). Consequently \(\operatorname{Var}(N_0)/(2N)\to1-s\lambda-\lambda^2\).
+
+</details>
+
+**Independent finite-sum check.** Accumulate the exact unnormalized weights by \(\log w_0=0,\ \log w_k-\log w_{k-1}=\log[q_N(N+k-1)/k]\) up to \(k=N\), subtract the largest log weight before exponentiating, and normalize. For the tuned temperature sequence, the variance of \((N-K)/\sqrt{2N}\) is:
+
+| \(s\) | \(N=2000\) | \(N=50000\) | Gaussian cutoff limit |
+|---:|---:|---:|---:|
+| −1 | 0.200649 | 0.199430 | 0.199098 |
+| 0 | 0.354305 | 0.361550 | 0.363380 |
+| 1 | 0.599346 | 0.623526 | 0.629686 |
+
+**Negative controls and scope.** At \(s=0\), dropping the upper cutoff would give variance ratio 1 and permit negative ground counts. Replacing conditioning by clipping negative counts to zero instead produces a point mass of \(1/2\) at zero, absent from the limiting canonical half-normal law. Neither shortcut occurred in the first attempt. Fixed-number Fock counting, ideal bosons, no interactions, no particle exchange in the canonical calculation, and a separate mean-matched comparison when particle exchange is allowed. No new tooling indicated; docs only.
