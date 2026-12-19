@@ -1066,3 +1066,32 @@ When \(C_w=0\) this recovers the baseline; when \(T_w=T_0\), \(C_w=nC_v\), \(\ga
 **Decision.** The blind derivation passed; do not add a feature. The ledger boundary to preserve is that zero *external* heat and zero *internal hardware storage* are distinct assumptions. Baseline repository head: 47f8d5e7a23c518a7fa6673b5e08590609789619ff21231d858b92919fe17d5b. Independent AI first pass and hand audit; no empirical claim.
 
 **Conditional Lean audit.** The two [Lean theorem statements and seeded numerical control](https://github.com/T1mberland/yuruphys/blob/be71d15feff290b0470c17a536ea9a9e829ce01815f8eb709d66daa2c2b4c113/YuruPhys/Tests/PhysStep.lean) passed the [existing `PhysStep` CI entry point](https://github.com/T1mberland/yuruphys/actions/runs/50426787181/job/155590208170). Ordinary Lean proves both algebraic consequences. The existing `#phys_report` adds a reviewable distinction: four declared premises in each case, with `gasBalance` versus `gasWallBalance`, `kernel_checked`, and `premise_status: not_independently_verified`. Only the standard three axioms were reported. Neither integrated energy law nor its physical applicability was proved. No tactic or feature was changed.
+
+
+### D57. Dry-friction stopping time jumps at the static threshold
+
+**Exact blind input.** A horizontal mass m on a spring k slides on a surface with constant kinetic friction magnitude F_k and maximal static friction F_s ≥ F_k > 0. Release at displacement A > 0 from rest. In the ideal friction model with sticking whenever static friction can balance the spring force, calculate the first time it comes permanently to rest and its final displacement as functions of A, F_s, F_k, k, and m. Include all parameter ranges including equality. Return your derivation.
+
+**First response (unrevised; independent solver, source not supplied).**
+
+> Set \(d=F_k/k\), \(s=F_s/k\), and \(\omega=\sqrt{k/m}\). If \(A\le s\), static friction can hold the mass at release, so \(t_{\rm stop}=0\) and \(x_{\rm final}=A\), including at equality.
+>
+> If \(A>s\), then
+> \[
+> N=\left\lceil\frac{A-s}{2d}\right\rceil
+> =\left\lceil\frac{kA-F_s}{2F_k}\right\rceil,\qquad
+> t_{\rm stop}=N\pi\sqrt{\frac{m}{k}},\qquad
+> x_{\rm final}=(-1)^N(A-2Nd).
+> \]
+>
+> To derive this, suppose a sliding leg starts from rest at \(x=\sigma B\), with \(B>s\) and \(\sigma=\pm1\). The mass moves inward, so kinetic friction is \(\sigma F_k\). Until the next zero of velocity,
+> \[
+> x(t)=\sigma\big[d+(B-d)\cos(\omega t)\big].
+> \]
+> The velocity is nonzero throughout \(0<t<\pi/\omega\), and the next zero occurs at \(x=-\sigma(B-2d)\). If that point lies outside \([-s,s]\), it must be on the opposite side: \(B-2d>s\), since \(B-2d>s-2d\ge -s\). Thus each leg that continues to another leg flips sides and reduces the turning-point magnitude by \(2d\).
+>
+> The first \(N\) for which \(A-2Nd\le s\) also satisfies \(A-2Nd>s-2d\ge -s\), by minimality of \(N\). So the \(N\)th zero of velocity is inside the closed sticking interval and is the first permanent stop. In particular, an exact integer value of \((A-s)/(2d)\) means sticking at the threshold on that leg, not taking an extra leg.
+
+**Audit and seeded threshold test.** Compare the [FIU mechanical vibrations lecture on Coulomb friction](https://web.eng.fiu.edu/LEVY/images/EML4220/EML4220%20Notes%20pt1.pdf#page=129). Assume \(m,k>0\), the stated instantaneous switch and no external drive. At \(A=s+2jd\), \(j\ge0\), the policy sticks on leg \(j\); moving \(A\) just above that threshold adds one whole half-period, and the right limit of the terminal position is \((-1)^j(2d-s)\) instead of \((-1)^j s\). Thus the time jumps even if \(F_s=F_k\), whereas the position jump has magnitude \(2(s-d)\) and vanishes in that special case. These are ideal-model predictions, not claims about a regularized friction law. For \(s=3,d=1,m=k=1\), \(A=4.999,5,5.001\) gives terminal positions \(-2.999,-3,1.001\) and times \(\pi,\pi,2\pi\). The exact-segment recurrence and closed form agreed on 240 values \(A=1+0.05i\), \(0\le i<240\), for these parameters. The recurrence was evaluated directly, not with an ODE integrator; there is no measurement here.
+
+**Decision.** The solver honored the closed sticking interval, including exact thresholds. Do not add a feature. A formal target should retain the switching law and precise time of permanent rest, not just nonincrease of energy or zero instantaneous velocity. Baseline repository head: bdc7c37b781b7e437a20de3bd3be196038e5bfa28d1fefeb715b3532acaf0e31. Independent first response and hand/numeric check; no Lean verification.
