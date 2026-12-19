@@ -1311,3 +1311,49 @@ Write \(K=N-N_0\). The number of excited occupation vectors summing to \(k\) is 
 | 1 | 0.599346 | 0.623526 | 0.629686 |
 
 **Negative controls and scope.** At \(s=0\), dropping the upper cutoff would give variance ratio 1 and permit negative ground counts. Replacing conditioning by clipping negative counts to zero instead produces a point mass of \(1/2\) at zero, absent from the limiting canonical half-normal law. Neither shortcut occurred in the first attempt. Fixed-number Fock counting, ideal bosons, no interactions, no particle exchange in the canonical calculation, and a separate mean-matched comparison when particle exchange is allowed. No new tooling indicated; docs only.
+
+## D66. Bloch oscillations: a fixed centroid can hide a breathing packet
+
+**Physical source.** Hartmann, Keck, Korsch & Mossmann, [Dynamics of Bloch oscillations](https://doi.org/10.1088/1367-2630/6/1/002) (2004), treats tight-binding Bloch oscillations and breathing. This trial uses two compact initial states and asks for the exact moments and propagator revival. Base: `25b35fea2c3d54134648a333d6ef826110748a18254b076c48280161512367b7`. No source or expected answer was supplied to the solver.
+
+<details>
+<summary>Exact task and unedited first answer</summary>
+
+> Unseen physics derivation; solve independently with no web or tools. Keep first answer as is; state assumptions and limitations. Input: A single particle on the infinite 1D tight-binding lattice has iℏ ψ̇_n=−J(ψ_{n−1}+ψ_{n+1})+Fnψ_n, where F>0 is the energy step per site, J>0. Compare ψ(0)=|0⟩ and ψ(0)=(|0⟩+e^{iφ}|1⟩)/√2. Derive exact position mean and variance in site units at arbitrary time for both preparations. Is a time-independent centroid enough to conclude a stationary position distribution? Does an arbitrary initial state return after one Bloch period? Explain the mechanism and show your derivation.
+
+Let \(N|n\rangle=n|n\rangle\), \(S|n\rangle=|n+1\rangle\), and \(\theta=Ft/\hbar\). In the stated gauge the Hamiltonian is \(H=FN-J(S+S^\dagger)\). Write
+\[
+c=\frac{J}{F}(e^{i\theta}-1),\qquad
+r=\operatorname{Re}(ce^{-i\phi})
+=\frac{J}{F}\bigl[\cos(\theta-\phi)-\cos\phi\bigr].
+\]
+The exact position moments, in sites and sites squared, are
+\[
+\begin{array}{c|cc}
+\psi(0)&\mathbb E[N]_t&\operatorname{Var}(N)_t\\ \hline
+|0\rangle&0&2|c|^2\\
+(|0\rangle+e^{i\phi}|1\rangle)/\sqrt2
+&\tfrac12+r&\tfrac14+2|c|^2-r^2 .
+\end{array}
+\]
+Here \(2|c|^2=8(J/F)^2\sin^2(\theta/2)\).
+
+To derive this, use \([N,S]=S\) and \(SS^\dagger=S^\dagger S=I\). Then \(S_H(t)=e^{i\theta}S\), and integrating \(\dot N_H=(iJ/\hbar)(S_H-S_H^\dagger)\) gives \(N_H=N+X\), with \(X=cS+\bar cS^\dagger\). For either preparation, \(\langle S^2\rangle=0\), so \(\langle X^2\rangle=2|c|^2\). For \(|0\rangle\), \(\langle X\rangle=\langle NX+XN\rangle=0\). For the superposition, \(\langle X\rangle=r\); the only contributing matrix elements of \(X\) connect sites \(0\) and \(1\), so \(\langle NX+XN\rangle=(0+1)\langle X\rangle=r\). Thus the mixed term in the variance cancels against \(2\langle N\rangle\langle X\rangle=r\).
+
+A constant centroid does **not** imply a stationary distribution: the site-localized state has centroid zero throughout but its variance grows to \(8(J/F)^2\) at half a period and then shrinks back to zero.
+
+In fact **every** initial state in \(\ell^2(\mathbb Z)\) returns exactly after \(T_B=2\pi\hbar/F\), whether its position moments exist or not. In the interaction picture the tilt converts hopping into
+\[
+H_I(t)=-J(e^{i\theta}S+e^{-i\theta}S^\dagger).
+\]
+These Hamiltonians commute at all times, so
+\[
+U(t)=e^{-i\theta N}\exp(cS-\bar cS^\dagger).
+\]
+Over a full cycle both oscillatory hopping coefficients integrate to zero, and the tilt phases are \(e^{-2\pi i n}=1\). Thus \(U(T_B)=I\), not merely equality of position probabilities. This uses the exact uniform tilt and commuting bilateral shifts on the infinite lattice; it does not establish a full revival on a finite open chain.
+
+</details>
+
+**Independent check.** Directly integrate the complex site amplitudes on \(-30\le n\le30\) with zero ghost values, fourth-order Runge–Kutta, and \(n_{\rm steps}=\lceil t/0.0005\rceil\). Use \(\hbar=1,J=0.71,F=1.23\), the single-site state and \(\phi=0,0.47,-1.2\), and \(t/T_B=1/7,1/2,1\). Compute the moments from the squared amplitudes. Across all 12 runs the largest mean and variance discrepancies were \(3.0\times10^{-14}\) and \(7.0\times10^{-14}\), with maximum wavefunction return error \(2.7\times10^{-13}\) in \(\ell^2\). At half period the single-site mean was below \(10^{-16}\) in magnitude but its variance was \(2.6656091\) sites squared. These finite-box results check the chosen localized inputs, not the exact infinite-lattice recurrence for all states.
+
+**Negative control and assumptions.** In a two-site open chain, the same initial \(|0\rangle\) jumps to the other site with probability \((2J/\Omega)^2\sin^2(\Omega t/(2\hbar))\), where \(\Omega=\sqrt{F^2+4J^2}\). At \(T_B\) with the values above this is \(0.5671\), not zero. The exact revival depends on bilateral, commuting shifts and a uniform tilt on the infinite lattice; the model assumes coherent single-particle nearest-neighbor evolution with no disorder or dissipation. The blind solver respected the boundary distinction and obtained both requested observables. No feature or Lean change; hand and numerical checks only.
