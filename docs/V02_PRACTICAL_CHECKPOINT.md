@@ -1199,3 +1199,65 @@ Floating-point check, not certified intervals. Treating the minimum as an exact 
 At exactly \(J=J_c\), the finite-layer electrode concentration stays positive at every finite time, whereas the half-space formula predicts a finite time. This is a seeded boundary-condition control, not a blind solver failure.
 
 **Assumptions and decision.** One-dimensional layer, fixed reservoir, no convection, migration, current-dependent kinetic law or bulk reaction; uniform initial concentration and a step imposed in flux at time zero. The solution is used only up to first depletion. The uncued derivation distinguished the thresholds and handled the eigenmode constant. No new tooling indicated; hand and numerical checks only, not Lean-verified.
+
+### D63. Oscillatory slit flow: the drive constraint reverses the high-frequency power law
+
+**Source and status.** The [pulsating plane Poiseuille base flow, §3.1, equations (3.2)–(3.5) and (3.9)](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/subharmonic-eigenvalue-orbits-in-the-spectrum-of-pulsating-poiseuille-flow/4D063E0A313966E0DB6207D8C7631D39) supplies the channel model. The comparison below concerns average viscous power, not the paper's flow-stability result. Baseline: [D62 checkpoint](https://github.com/T1mberland/yuruphys/blob/b425c129a6a5019cfa005699b06c6ebb2f55361ab70e3df915b9eb69739ccead/docs/V02_PRACTICAL_CHECKPOINT.md). Uncued AI, hand, and numerical checks; no Lean claim or measured apparatus data.
+
+**Uncued input.** “An incompressible Newtonian fluid with density rho>0, dynamic viscosity mu>0 fills the slit -a<y<a with rigid stationary no-slip plates. Fully developed laminar time-periodic velocity u(y,t) e_x, no entrance effects; rho u_t = G(t)+mu u_yy, with pressure-gradient drive G=-p_x. At angular frequency omega>0 compare two separate experiments: (i) prescribe G(t)=Re(Ghat exp(i omega t)) with fixed nonzero peak |Ghat|; (ii) prescribe cross-sectional mean velocity Re(Uhat exp(i omega t)) with fixed nonzero peak |Uhat|, and choose G accordingly. Determine leading high-frequency asymptotics, including constants, of cycle-averaged irreversibly dissipated power per unit fluid volume in both experiments. Derive complex pressure-to-mean-velocity admittance and show the energy balance. State any assumptions.”
+
+<details>
+<summary>Unedited first derivation</summary>
+
+Write \(u(y,t)=\Re[\hat u(y)e^{i\omega t}]\), with peak rather than RMS amplitudes, and put
+\[
+\delta=\sqrt{\frac{2\mu}{\rho\omega}},\qquad k=\frac{1+i}{\delta}.
+\]
+The amplitude equation is \(\mu\hat u''-i\rho\omega\hat u=-\hat G\). Imposing no slip at both plates gives
+\[
+\hat u(y)=\frac{\hat G}{i\rho\omega}\left(1-\frac{\cosh(ky)}{\cosh(ka)}\right),
+\qquad
+Y(\omega)=\frac{\hat U}{\hat G}
+=\frac{1}{i\rho\omega}\left(1-\frac{\tanh(ka)}{ka}\right),
+\]
+where \(\hat U=(2a)^{-1}\int_{-a}^a\hat u(y)\,dy\).
+
+For the energy balance, let \(\langle\cdot\rangle_y\) denote the cross-sectional mean. Multiplying the PDE by \(u\), integrating by parts, and using no slip gives
+\[
+\frac{d}{dt}\frac{\rho}{2}\langle u^2\rangle_y
+=G(t)U(t)-\mu\langle u_y^2\rangle_y.
+\]
+Periodicity kills the time derivative on averaging over a cycle. Thus the irreversible power per unit volume is
+\[
+\overline{P}
+=\frac{\mu}{4a}\int_{-a}^a|\hat u'(y)|^2\,dy
+=\frac12\Re(\hat G\overline{\hat U})
+=\frac{|\hat G|^2}{2}\Re Y
+=\frac{|\hat U|^2}{2}\Re(1/Y).
+\]
+For nonzero forcing the shear integral is positive (otherwise no slip forces \(\hat u=0\), inconsistent with the ODE), so \(Y\) is nonzero and prescribed mean flow determines a unique drive.
+
+At fixed \(a,\mu,\rho>0\), high frequency means \(\delta/a\to0\). Since \(\tanh(ka)=1+O(e^{-2a/\delta})\) and \(1/(ka)=(1-i)\delta/(2a)\), putting \(b=\delta/(2a)\) yields
+\[
+Y=\frac{1}{\rho\omega}\big[b-i(1-b)+O(be^{-2a/\delta})\big].
+\]
+Therefore \(\Re Y\sim b/(\rho\omega)\) and \(\Re(1/Y)=\Re Y/|Y|^2\sim b\rho\omega\). The two dissipation laws are
+\[
+\boxed{\overline P_{G}\sim\frac{|\hat G|^2}{4a\rho}\sqrt{\frac{2\mu}{\rho}}\ \omega^{-3/2}},
+\qquad
+\boxed{\overline P_{U}\sim\frac{|\hat U|^2}{4a}\sqrt{2\mu\rho}\ \omega^{1/2}}.
+\]
+The bulk response is nearly inertial; the real power is supplied to the two viscous wall layers. At fixed pressure gradient the bulk velocity amplitude falls as \(\omega^{-1}\), whereas at fixed mean velocity it stays asymptotically constant, leaving the increasing wall-shear dissipation exposed. These are results for the stated fully developed incompressible Newtonian model in its periodic state, with transients absent and no other loss mechanisms.
+
+</details>
+
+**Independent check.** Expand the constant forcing in the even Dirichlet modes \(\cos(k_jy)\), \(k_j=(j+1/2)\pi/a\). The resulting admittance is \(\sum_{j\ge0}2/[a^2 k_j^2(\mu k_j^2+i\rho\omega)]\), with positive real part. For \(a=\rho=\mu=1\), compute the series through \(j=99999\); each summand's magnitude is bounded by \(2/k_j^4\). With unit peak drive in each separate experiment:
+
+| \(\omega\) | Fixed gradient: power per volume | Fixed mean velocity: power per volume |
+|---:|---:|---:|
+| 100 | 0.000353552883 | 4.07047731 |
+| 10000 | 0.000000353553391 | 35.85887423 |
+
+At \(10^4\) the ratios to the respective high-frequency formulas are \(0.99999999999\) and \(1.01424\). The tempting inertial-only shortcut \(Y=(i\rho\omega)^{-1}\) predicts zero irreversible power in both experiments, although it gives the right leading complex velocity response. This is a seeded negative control, not the solver's answer. Use the real part of the first wall-layer correction; do not equate the magnitude of the admittance with dissipation. These are powers, not energy per cycle (multiply by \(2\pi/\omega\) for the latter).
+
+**Assumptions and decision.** Finite slit, periodic steady state, single sinusoidal drive, peak amplitudes, no slip, fully developed incompressible Newtonian flow with no other loss. The solver distinguished the actuation constraints and the real and reactive parts without a hint. No new tooling indicated; docs only.
