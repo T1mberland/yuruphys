@@ -1114,3 +1114,28 @@ When \(C_w=0\) this recovers the baseline; when \(T_w=T_0\), \(C_w=nC_v\), \(\ga
 **Numerical cross-check.** Integrate the two columns of the identity under \(M'=\left(\begin{smallmatrix}0&1\\2q\cos(2z)-a&0\end{smallmatrix}\right)M\), on \(0\le z\le\pi\) by standard fixed-step RK4. Bisect \(\mathrm{tr}(M)-2\) on \(u\in[1.4,1.5]\) for 35 steps. With 2048 integration steps, for \(\epsilon=0.2,0.1,0.05\) the threshold estimates are 1.43866185, 1.42038167, 1.41575916; the rescaled shifts \((u_c/\sqrt{2}-1)/\epsilon^2\) are 0.43218871, 0.43615093, 0.43716137, approaching 0.4375. Using 512 steps changed each threshold estimate by less than \(1.1\times10^{-10}\); determinant deviations at 2048 steps were below \(5\times10^{-15}\). These are floating-point checks, not certified root enclosures. At the *leading-order* threshold \(u=\sqrt{2}\), the three traces are respectively 2.06021346, 2.00352959, 2.00021707: a seeded negative control for the leading-only criterion, not a blind solver failure.
 
 **Assumptions and decision.** Ideal rigid length, prescribed sinusoidal drive, small angular perturbation about upright, no dissipation, \(\epsilon\to0\) and \(u\) in a fixed neighborhood of \(\sqrt{2}\). Only local *linear* stability; no claim for nonlinear trajectories, damping or remote parametric resonances. The uncued solver separated the ideal threshold, its finite-frequency correction, and the boundary’s linear growth. No reproduced failure calling for a new feature; hand derivation and numerical cross-check only, not a Lean result.
+
+
+## D59: Weak absorption shifts the Brewster minimum and fills the zero
+
+**Question.** Can minimizing reflected intensity recover the lossless Brewster condition in a weakly absorbing material? What changes if one fits the angle but assumes the minimum is an exact zero? Baseline: [97c2da9](https://github.com/T1mberland/yuruphys/commit/97c2da9538077634e5deec28e765dd13a6f0f1152bc5903b61b651f182f3e0ea). [Azzam’s bare-interface analysis](https://scholarworks.uno.edu/ee_facpubs/121/) treats the absorbing-interface reflectance minimum.
+
+**Exact blind problem.** “Light in vacuum is incident on a planar, homogeneous, nonmagnetic, absorbing half-space with complex relative permittivity epsilon=e+i delta, where e>1 is fixed, delta>0 is small, and time convention exp(-i omega t). Write u=sin^2(theta), and use the p-polarized Fresnel amplitude r_p=(epsilon sqrt(1-u)-sqrt(epsilon-u))/(epsilon sqrt(1-u)+sqrt(epsilon-u)), taking the decaying branch into the material. Find the first nonzero shift of the local reflectance minimum in u from the lossless Brewster value e/(1+e), and the leading minimum intensity reflectance. Can any real incidence angle have exactly zero p reflection for delta>0? Derive and state where the perturbation applies.”
+
+**First solver report (uncued, no literature supplied).**
+
+> Blind derivation: rationalize the Fresnel numerator, writing D=ε√(1−u)+√(ε−u), and obtain R=H(u,δ){[e−(e+1)u]²+δ²(1−u)²} with H=|ε−1|²/|D|⁴ (identity ε²(1−u)−ε+u=(ε−1)[ε−(ε+1)u]). At u0=e/(e+1), H0=(e−1)²(e+1)²/(16e⁴), and ∂u log H|0=−4D_u/D=(e+1)(1+e⁻²). Thus R_uu|0=2H0(e+1)² and the δ² coefficient of R_u(u0,δ) is H0[(∂u log H)/(e+1)²−2/(e+1)]=−H0(1−e⁻²)/(e+1). Hence u_min=u0+[(e−1)/(2e²(e+1)²)]δ²+O_e(δ⁴) (positive), R_min=[(e−1)²/(16e⁴)]δ²+O_e(δ⁴). For fixed e>1, the lossless minimum is interior and nondegenerate, D≠0, and R is real-analytic/even in δ near (u0,0), by locally continuing the square root with positive real part; IFT supplies the unique local critical point and strict minimum for sufficiently small loss, with the O_e remainder. Exact zero impossible: numerator product can only vanish if ε−(ε+1)u=0 (ε−1≠0); imaginary part δ(1−u) requires u=1, where the factor is −1. D≠0 for all physical u∈[0,1], since √(ε−u) has positive real part and Re(ε√(1−u))≥0.
+
+**Independent check.** Use \(L=\frac12\log(\epsilon-u)-\log\epsilon-\frac12\log(1-u)\) with local branches real at zero loss; \(r_p=-\tanh(L/2)\). Since \(L(u_0,e)=0\), expand \(R=|L|^2/4+O(|L|^4)\). On \(u=u_0+O(\delta^2)\), the derivative of the quartic-and-higher remainder is \(O(\delta^3)\) and, by even analyticity, \(O(\delta^4)\). The stationarity shift coefficient is \(L_{\epsilon\epsilon}/(2 L_u)-L_\epsilon L_{\epsilon u}/L_u^2\) at the lossless zero, and the intensity coefficient is \(L_\epsilon^2/4\). Substitution gives both blind coefficients.
+
+**Numerical check and negative control.** At \(e=2.25\), the predicted coefficients are 0.01168821682 for the shift in \(u\), and 0.00381039476 for the intensity. A 65-step ternary sweep of \(|r_p|^2\) on \(u_0\pm0.02\), using the square root real part \(\sqrt{(\operatorname{hypot}(e-u,\delta)+e-u)/2}\) and imaginary part \(\delta/(2\Re\sqrt{\epsilon-u})\), produced:
+
+| \(\delta\) | \((u_{\min}-u_0)/\delta^2\) | \(R_{\min}/\delta^2\) |
+|---:|---:|---:|
+| 0.300 | 0.01175411 | 0.00388532 |
+| 0.150 | 0.01170569 | 0.00382978 |
+| 0.075 | 0.01169267 | 0.00381528 |
+
+Floating-point check, not certified intervals. Treating the minimum as an exact zero (a deliberately wrong lossless shortcut) fails even when the angle shift is small; solving the zero equation forces the nonreal \(u=\epsilon/(\epsilon+1)\). This was not a blind solver failure.
+
+**Assumptions and decision.** Bare flat half-space, scalar dielectric response, vacuum incidence, fixed \(e>1\), and \(\delta\to0\) for the expansion (not uniform as \(e\downarrow1\)). No thin-film, roughness, or complex-incidence claims. The blind solver succeeded, so no tooling change or new premise type was indicated. Hand and numerical checks only; no Lean verification.
