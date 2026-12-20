@@ -1357,3 +1357,37 @@ Over a full cycle both oscillatory hopping coefficients integrate to zero, and t
 **Independent check.** Directly integrate the complex site amplitudes on \(-30\le n\le30\) with zero ghost values, fourth-order Runge–Kutta, and \(n_{\rm steps}=\lceil t/0.0005\rceil\). Use \(\hbar=1,J=0.71,F=1.23\), the single-site state and \(\phi=0,0.47,-1.2\), and \(t/T_B=1/7,1/2,1\). Compute the moments from the squared amplitudes. Across all 12 runs the largest mean and variance discrepancies were \(3.0\times10^{-14}\) and \(7.0\times10^{-14}\), with maximum wavefunction return error \(2.7\times10^{-13}\) in \(\ell^2\). At half period the single-site mean was below \(10^{-16}\) in magnitude but its variance was \(2.6656091\) sites squared. These finite-box results check the chosen localized inputs, not the exact infinite-lattice recurrence for all states.
 
 **Negative control and assumptions.** In a two-site open chain, the same initial \(|0\rangle\) jumps to the other site with probability \((2J/\Omega)^2\sin^2(\Omega t/(2\hbar))\), where \(\Omega=\sqrt{F^2+4J^2}\). At \(T_B\) with the values above this is \(0.5671\), not zero. The exact revival depends on bilateral, commuting shifts and a uniform tilt on the infinite lattice; the model assumes coherent single-particle nearest-neighbor evolution with no disorder or dissipation. The blind solver respected the boundary distinction and obtained both requested observables. No feature or Lean change; hand and numerical checks only.
+
+## D67. Ramsey and echo: identical free decay need not predict a pulse experiment
+
+**Physical source.** Beaudoin and Coish, [Microscopic models for charge-noise-induced dephasing of solid-state qubits](https://arxiv.org/abs/1412.5536), discuss Gaussian pure dephasing, free induction versus Hahn echo, and exponentially correlated noise. This test pairs the one-correlation-time model with a distinct noise model fitted to its free decay. Base: `2cff1fb0d8f0df745181e57107d61f2ab6a9866d7155e490223950e52e0d3fe7`. No source or result was supplied to the blind solver.
+
+<details>
+<summary>Exact task and unedited first answer</summary>
+
+> Solve unseen derivation independently, no web/tools, give exact first answer. An ideal dephasing-only qubit acquires phase ∫ y(t) ξ(t) dt from a stationary mean-zero Gaussian detuning with covariance σ² exp(-|t-s|/τ), σ,τ>0. The measured coherence magnitude is |E exp(i phase)|. Compare free evolution y=1 to one instantaneous sign reversal at T/2. Give exact envelopes and leading short-/long-time decay. A colleague fits every free-evolution point exactly by a time-local equation dC/dt=−γ(t)C with nonnegative γ(t) (one clock started at preparation), and interprets it as independent Gaussian phase increments. Find that γ if possible and predict that model's ideal echo. Does agreement on all free-evolution times justify the echo prediction? State the precise model assumptions.
+
+Write \(x=T/\tau\) and \(a=\sigma^2\tau^2\). For a deterministic modulation \(y\), the phase is centered Gaussian, so \(C_y(T)=e^{-\chi_y(T)}\), with
+\[
+\chi_y(T)=\frac{\sigma^2}{2}\int_0^T\int_0^T y(t)y(s)e^{-|t-s|/\tau}\,ds\,dt.
+\]
+The exact envelopes are
+\[
+C_{\rm free}=e^{-a(x-1+e^{-x})},\qquad
+C_{\rm echo}=e^{-a(x-3+4e^{-x/2}-e^{-x})}.
+\]
+Indeed, the two half-intervals each contribute their free-evolution exponent at duration \(T/2\), while their cross-covariance \(a(1-e^{-x/2})^2\) enters with a minus sign for the echo.
+
+At short times, \(-\log C_{\rm free}\sim \sigma^2T^2/2\) and \(-\log C_{\rm echo}\sim \sigma^2T^3/(12\tau)\). At long times, both decay at rate \(\sigma^2\tau\), with asymptotic prefactors \(e^a\) and \(e^{3a}\), respectively.
+
+The exact free fit has \(\gamma(t)=\sigma^2\tau(1-e^{-t/\tau})\). An independent-increment realization is a centered Gaussian phase process with increment variance \(2\int_s^t\gamma(u)\,du\), equivalently \(d\Phi_t=\sqrt{2\gamma(t)}\,dW_t\). This is time-inhomogeneous: its clock starts at preparation and is not reset by the ideal pulse. Assuming the pulse only modulates the accumulated phase by \(y\) and does not alter the increment law, the model gives
+\[
+C^{\rm ind}_y(T)=\exp\!\left[-\int_0^T y(t)^2\gamma(t)\,dt\right].
+\]
+Thus its echo equals its free envelope. The free fit fixes the one-time phase variances, not the covariance between pre- and post-pulse increments. In the actual colored Gaussian model that covariance is positive, so the echo is strictly larger than the free envelope for \(T>0\).
+
+</details>
+
+**Independent check.** In dimensionless units \(\sigma=\tau=1\), partition \([0,x]\) into 400 equal bins of width \(d\). The covariance integrated over a same-bin square is \(2(d-1+e^{-d})\); over bins separated by \(\ell\ge1\) positions it is \(e^{-d(\ell-1)}(1-e^{-d})^2\). Sum with the sign of each bin for the echo, dividing the final variance by two. At \(x=10^{-4},0.3,2,10\) the largest discrepancy in either exponent is \(2.2\times10^{-14}\). At \(x=2\), \(\chi_{\rm free}=1.1353352832\) and \(\chi_{\rm echo}=0.3361824814\). The small-\(x\) echo exponent divided by \(x^3\) is \(0.0833302\) at \(10^{-4}\), close to \(1/12\).
+
+**Negative control and scope.** The fitted independent-increment model predicts \(1.1353352832\) for both exponents at \(x=2\), despite its exact free fit at every time. This is not non-identifiability within stationary centered Gaussian detuning models: for a continuous stationary covariance, the second derivative of the free exponent recovers that covariance at positive lag. The independent-increment comparison intentionally drops stationarity of the detuning and does not reset its preparation clock at the pulse. No finite pulses, population relaxation, or quantum-bath back action. No observed solver failure and no implementation change. Hand and numerical checks only, not a Lean proof.
