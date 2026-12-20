@@ -2079,3 +2079,51 @@ To resolve the sign of \(b\), a phase-resolved scan at \(c=0\) gives phase curva
 | 2 | .3000004 | .3000001 | .3 |
 
 **Negative controls and premise ledger.** A sign flip of \(b\) gives identical visibility, even for nonzero \(c\), because parity of the spectral weight turns the sign flip into complex conjugation. A control that merely reverses the scan cannot fix that. A known added quadratic phase does, provided its effect on the detected spectral power and higher-order phase is negligible or separately calibrated. Zero *linear* shift at \(|B|=1\) does not mean exact zero shift, as the numerical row shows. The claimed width is of \(|C|\), not \(|C|^2\); the latter’s FWHM is smaller by \(\sqrt2\). Premises: centered Gaussian detected power on the full detuning line, normalized carrier-removed visibility, spatial/polarization overlap and arm throughput independent of detuning or already accounted for, fixed \(b,\sigma\), small \(c\sigma^3\) for the expansion, and higher phase orders absent. In an actual calibration, input asymmetry, arm imbalance and scanning a delay line that itself adds dispersion can change the inference. No first-attempt solver failure, so no feature change. No actual measurement or Lean verification.
+
+### D82 — Two perfect diffraction profiles can still confuse instrument blur with microstrain
+
+**Practical question.** After measuring two orders of a diffraction line, what independent calibration is still needed before interpreting a fitted broadening as material strain? The Fourier separation of size and strain motivates the test; see [Warren and Averbach](https://doi.org/10.1063/1.1699713) and [Yoshioka's line-profile study](https://www.jstage.jst.go.jp/article/jsms1963/18/192/18_192_796/_article). [NIST's SRM 660c certification](https://www.nist.gov/publications/certification-standard-reference-material-660c-powder-diffraction) is an example of a reference designed to characterize instrument line shape, not evidence that any real instrument obeys the Gaussian law below.
+
+**Baseline.** Draft #28 at `db1b9fd588d6d8c716548da558ef9137577a28c628bec4e483049ee7ff7dd71b`. The blind solver was not given any formulas beyond the measurement model or any expected failure. 
+
+<details><summary>Exact blind input</summary>
+
+Two isolated same-family X-ray Bragg orders have distinct known positive reciprocal positions Q1,Q2. Their centered normalized intensity profiles in reciprocal-coordinate offset k are convolutions P_j = S * G_{Q_j ε} * G_{sqrt(a² + b² Q_j²)}, where G_s is centered Gaussian of standard deviation s (G_0 a delta), S is an unknown common symmetric normalized size profile, and a,b,ε≥0. ε is rms microstrain under the stated independent Gaussian shift model, a,b are instrument parameters. Can arbitrarily accurate full profiles recover ε, a, b and S? Give exact counterexamples for ambiguities, and compare with the restricted model S a Cauchy density of unknown positive half-width 1/L. Derive a minimal extra reference measurement that recovers the parameters under your stated conditions, and discuss why a real Fourier-space estimate may still be unstable.
+
+</details>
+
+<details><summary>Unedited first solver answer</summary>
+
+Let \(A=a^2\), \(B=b^2+\varepsilon^2\), and use the Fourier convention \(\widehat f(t)=\int e^{itk}f(k)\,dk\). Then
+\[
+\widehat P_j(t)=\widehat S(t)e^{-(A+BQ_j^2)t^2/2}.
+\]
+Since \(\widehat S(0)=1\) and \(\widehat S\) is continuous, the transforms are nonzero near zero. Hence the exact profiles identify
+\[
+B=-\frac{2}{(Q_2^2-Q_1^2)t^2}\log\frac{\widehat P_2(t)}{\widehat P_1(t)}
+\]
+for sufficiently small nonzero \(t\), and they identify \(H=S*G_a\). Conversely, \((B,H)\) determines both measured profiles, so this is precisely the information the profiles contain.
+
+**Exact ambiguities.** For any fixed \(B>0\), \((b,\varepsilon)=(\sqrt B,0)\) and \((0,\sqrt B)\) give identical profiles with \(a,S\) unchanged. Independently, for any symmetric normalized density \(S_0\) and \(0<d\le a^2\), replacing \(a\) by \(\sqrt{a^2-d}\) and \(S_0\) by \(S_0*G_{\sqrt d}\) leaves both profiles unchanged. If \(B=0\), both \(b\) and \(\varepsilon\) are necessarily zero.
+
+**Cauchy size profile.** Writing \(\gamma=1/L>0\), one has
+\[
+-\log\widehat P_j(t)=\gamma|t|+\tfrac12(A+BQ_j^2)t^2.
+\]
+The linear and quadratic coefficients for \(t>0\) determine \(\gamma\) and each order’s total Gaussian variance. Two distinct orders therefore identify \(L,a,B\), but still not the split between \(b\) and \(\varepsilon\).
+
+**Minimal instrument calibration.** Assume the reference sees the same instrument, its intrinsic broadening is known (or negligible), and each reference peak measures one instrumental variance \(V_r=A+b^2Q_r^2\) after accounting for that intrinsic profile. In the Cauchy case, one reference peak at \(Q_r\ne0\) is necessary in general and sufficient: \(b^2=(V_r-A)/Q_r^2\) and \(\varepsilon^2=B-b^2\). A zero-position reference supplies no new information. With unrestricted \(S\), two reference peaks at distinct \(Q_r^2\) are necessary in general and sufficient; they can be in one reference scan. The intercept and slope of \(V_r\) versus \(Q_r^2\) give \(A,b^2\), and then Fourier deconvolution gives the unique \(S\) because the Gaussian multiplier never vanishes. To see why one peak is insufficient in general, start with \(A>0\) and \(0<b^2<B\). At \(Q_r\ne0\), take small \(d>0\), set \(A'=A-d\), \(b'^2=b^2+d/Q_r^2\), \(\varepsilon'^2=B-b'^2\), and \(S'=S*G_{\sqrt d}\). Both sample profiles and the reference peak are unchanged. At \(Q_r=0\), the reference fixes \(A\) but does not resolve the \(b,\varepsilon\) ambiguity.
+
+**Stability.** Near \(t=0\), estimating \(B\) from the ratio divides the log-ratio error by \(t^2|Q_2^2-Q_1^2|\). At larger \(t\), the transforms can be small or vanish, and Gaussian deconvolution amplifies noise exponentially. Finite scan windows are particularly consequential for the Cauchy fit: truncation removes its heavy tails and can erase the \(|t|\) cusp at sufficiently small \(t\). Similarly, \(\varepsilon^2\) is a difference of estimated variances and can have poor relative accuracy near zero. Exact identifiability does not imply a reliable fit.
+
+</details>
+
+**Independent check and negative controls.** Take \(A=.16,b^2=.01,\varepsilon^2=.04\) and a Cauchy size half-width .3 in reciprocal units. With unrestricted size, a second model has \(A'=.124,b'^2=.014,\varepsilon'^2=.036\), and \(S'=S*G_{\sqrt{.036}}\). They have exactly the same entire sample profiles for *every* order and the same reference variance .25 at \(Q_r=3\). At \(Q_r=4\) the reference instead gives .32 versus .348, separating them. The ambiguity in \(A\) is impossible if \(S\) is required to remain exactly Cauchy: the Gaussian convolution inserts a quadratic term in its log transform that cannot be changed into a linear term by fitting another half-width.
+
+For two sample orders \(Q_1=2,Q_2=5\) in the first model, a common additive perturbation bound \(\eta\) on each real Fourier datum gives a local bound on the \(B\) error of
+\[
+\frac{2\eta}{21t^2}\left(\frac{1}{\widehat P_1(t)}+\frac{1}{\widehat P_2(t)}\right)+O(\eta^2)
+\]
+at fixed nonzero \(t\) with positive transforms. The coefficient of \(\eta\) is about 1911 at \(t=.01\), .414 at \(t=1\), and 14.96 at \(t=3\). Thus neither the near-origin limit nor arbitrarily large Fourier coordinates are automatically useful. This is a numerical evaluation of the perturbation bound, not a simulated precision claim. A symmetrically truncated, normalized full measured profile has finite second moment and an even Taylor expansion at zero, so the unwindowed Cauchy cusp cannot be read literally from its zero-frequency derivative.
+
+**Premise ledger.** One-dimensional offset in a common reciprocal coordinate; distinct same-family lines with the same size kernel; centered normalized nonnegative profiles, independent Gaussian material shifts and calibrated instrument kernel of the specified form; no sample or geometry change during calibration. Known intrinsic reference shape is necessary for the one-variance-per-order reduction. Minimal counts are generic within this measurement model, not universal prescriptions for XRD. No first-attempt solver failure, so no feature change. No apparatus measurements, novel XRD method, or Lean verification.
