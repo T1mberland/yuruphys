@@ -1481,3 +1481,60 @@ Its trace is the same all-yes probability, but \(P(+_\chi\mid\text{all yes})=1/2
 **Independent check.** Multiplying actual two-component qubit vectors and applying each projector directly, at \(\theta=\pi/3\) and \(\chi=-\pi/2\) the coherent conditional detector probabilities for \(N=8,32,128,512\) are \(0.9494509,0.9966680,0.9997910,0.9999869\); the split-instrument control gives \(1/2\) at all four values. The corresponding \(N(1-|A_N|)\) values are \(2.97690,3.49640,3.64820,3.68776\), approaching \(3\pi^2/8\). The finite-\(N\) yes effect is identical because the two constituent operators have orthogonal path support, so the cross terms in \(K_j^\dagger K_j\) vanish. In contrast the cross terms in \(K_j\rho K_j^\dagger\) need not vanish. The product of overlap moduli follows by taking the norm at each step; the phase sign also follows independently from \(\langle\partial_\phi u|u\rangle=-ip\). Keep finite-\(N\) exceptions separate: \(N=2,\theta=\pi/2\) gives zero coherent amplitude, so both conditional fringes are flat.
 
 **Assumption/negative control.** Fix the selective quantum instrument, not just its effect or reported outcome. A reference arm is needed for the phase readout; no free dynamics, loss other than postselection, or recovery of discarded which-path information is modeled. Equal probability of success is not evidence that coherences survive. The solver distinguished these without prompts revealing the conclusion, so no new feature or Lean claim is warranted.
+
+
+## D70. Thermoelastic bending: surface heat exchange can change the loss exponent
+
+**Scope:** blind derivation, independent modal check, and finite-contact negative control. The insulated beam is based on [Lifshitz and Roukes, Secs. IV–V](https://doi.org/10.1103/PhysRevB.61.5600); prescribing curvature and changing only the thickness boundary is the benchmark design. Base: `d41fdaf21c8a01ce5bf8baeb2fa03950a2c053c08e4b3d1410a49d70f2a416fb`.
+
+<details>
+<summary>Exact blind problem</summary>
+
+In a linear thermoelastic beam approximation let x∈[-a,a] be the thickness coordinate, D>0 the thermal diffusivity, and κ(t)=Re(κ̂ e^{iωt}) a prescribed harmonic bending curvature, ω>0, κ̂≠0. The temperature perturbation obeys ∂t Θ−D∂x²Θ=A x ∂t κ with constant A≠0. Compare two idealized surfaces: insulated, ∂xΘ(±a,t)=0; and clamped to bath temperature, Θ(±a,t)=0. Let Θ̂(x) be the harmonic amplitude and define the signed normalized loss L(ω)=Im[(∫_{-a}^a x Θ̂(x) dx)/(A κ̂ ∫_{-a}^a x² dx)]. Derive both exact response functions, and find the first nonzero low- and high-frequency asymptotics of L (including coefficients and sign) using Ω=ωa²/D. Does changing only the thermal boundary leave the high-frequency decay power invariant? Keep the stated time convention throughout.
+
+</details>
+
+<details>
+<summary>Unedited first answer</summary>
+
+Let \(y=x/a\), \(z=\sqrt{i\Omega}=e^{i\pi/4}\sqrt{\Omega}\), and \(u(y)=\widehat\Theta(ay)/(A\widehat\kappa a)\). With the \(e^{i\omega t}\) convention,
+\[
+-u''+z^2u=z^2y.
+\]
+The forcing is odd and the harmonic boundary-value problem has a unique solution, so \(u=y+B\sinh(zy)\). The two boundary conditions give
+\[
+u_{\rm ins}(y)=y-\frac{\sinh(zy)}{z\cosh z},\qquad
+u_{\rm bath}(y)=y-\frac{\sinh(zy)}{\sinh z}.
+\]
+Using \(\int_0^1 y\sinh(zy)\,dy=\cosh(z)/z-\sinh(z)/z^2\), the exact normalized complex responses \(R=3\int_0^1yu(y)\,dy\) are
+\[
+R_{\rm ins}=1-\frac{3}{z^2}+\frac{3\tanh z}{z^3},
+\qquad
+R_{\rm bath}=1-\frac{3\coth z}{z}+\frac{3}{z^2}.
+\]
+In each case \(L=\operatorname{Im}R\).
+
+At low frequency, \(u=z^2(cy-y^3/6)+O(z^4)\), where \(c=1/2\) for insulation and \(c=1/6\) for the bath. The leading coefficient in \(R\) is \(c-1/10\); the \(z^4\) term is real. Thus
+\[
+L_{\rm ins}=\frac25\Omega+O(\Omega^3),\qquad
+L_{\rm bath}=\frac1{15}\Omega+O(\Omega^3).
+\]
+
+At high frequency, \(\tanh z\) and \(\coth z\) approach \(1\) with exponentially small errors. The resulting losses are
+\[
+\begin{aligned}
+L_{\rm ins}
+&=\frac3{\Omega}-\frac{3}{\sqrt2\,\Omega^{3/2}}
++O\!\left(\Omega^{-3/2}e^{-\sqrt{2\Omega}}\right),\\
+L_{\rm bath}
+&=\frac{3}{\sqrt{2\Omega}}-\frac3{\Omega}
++O\!\left(\Omega^{-1/2}e^{-\sqrt{2\Omega}}\right).
+\end{aligned}
+\]
+Both leading losses are positive with the stated convention. Changing only the thermal boundary changes the high-frequency power: insulation gives \(\Omega^{-1}\), while bath clamping gives \(\Omega^{-1/2}\). The bath must cancel an order-one surface temperature across a thin thermal boundary layer; insulation only has to cancel the surface derivative, so its layer has a smaller amplitude.
+
+</details>
+
+**Independent check.** In the normalized thickness coordinate, expand the odd source \(y\) into \(\sin(ky)\). The positive frequencies are \(k=(m+1/2)\pi\) for insulation and \(k=(m+1)\pi\) for the bath, \(m\ge0\). The weights are respectively \(6/k^4\) and \(6/k^2\) by direct integration. Each normalized mode contributes its weight times \(\Omega k^2/(k^4+\Omega^2)\) to the loss, checking positivity without a choice of square-root branch. At \(\Omega=10^{-3}\), 150,000 terms give \(L_{\rm ins}/\Omega=0.3999999344\), \(L_{\rm bath}/\Omega=0.0666666660\). At \(\Omega=10^2,10^4,10^6\) they give \(\Omega L_{\rm ins}=2.787868,2.978787,2.997879\) and \(\sqrt\Omega L_{\rm bath}=1.821323,2.091320,2.118320\), approaching \(3\) and \(3/\sqrt{2}\). The clamped-bath modal tail is bounded by a constant times \(\Omega m_{\max}^{-3}\) for this truncation.
+
+**Negative control: finite thermal contact.** For dimensionless Robin condition \(\partial_n u+h u=0\) at both faces with \(0\le h<\infty\), the coefficient of \(-\sinh(zy)\) is \((1+h)/(z\cosh z+h\sinh z)\). At fixed \(h\), the exact moment integral gives \(L\sim3(1+h)/\Omega\) as \(\Omega\to\infty\), not \(\Omega^{-1/2}\). In contrast \(h\to\infty\) at fixed frequency gives the ideal bath-clamped response. Thus the clamped exponent is not the high-frequency asymptotic of an arbitrary finite-contact bath. The model uses linear driving, only transverse diffusion, fixed thermal boundaries and the stated time convention; no claim about measured beam quality factors or about higher modes beyond this approximation. No observed failure in the blind answer, no tooling or Lean change.
