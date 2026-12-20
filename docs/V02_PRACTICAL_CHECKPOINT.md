@@ -1874,3 +1874,52 @@ For \(N=K_i=1,\theta=30^\circ\), let \(K_r^{\rm signed}\) be the scalar coeffici
 
 **Negative controls and limits.** Specular reflection in physical space is not assumed; it generally fails to preserve the internal-wave dispersion at a sloping boundary. For example, with the above \(\theta=30^\circ\) and \(\alpha=20^\circ\), reflecting \(\mathbf k_i\) by reversing its normal component gives a horizontal component \(\sin70^\circ\) and would change \(\omega/N\) from .5 to about .940. It cannot satisfy time-phase matching. At \(\alpha=\theta\), energy-flux balance is an off-critical limiting statement, not evidence for inviscid absorption at the boundary. Uniform stratification, constant \(N\), linear inviscid motion, a stationary planar impermeable boundary, and a nonrotating 2D fluid are premises. No first-attempt failure, software change, hardware validation or Lean verification.
 
+## D78: A perfect two-photon interference dip does not imply marginal purity
+
+**Physical source and task choice.** [Thoma et al., time- and temperature-dependent Hong–Ou–Mandel experiments](https://doi.org/10.1103/PhysRevLett.116.033601) vary the separation between photon emissions to probe emitter dephasing. The benchmark isolates quasi-static Gaussian frequency wander with Gaussian packets, not the complete model or a fit to their data. Baseline: `5cd44552f44e6e42350bd4fe485113ce3e1a095f385da248fb431b0e0c055ab3`.
+
+**Blind input (verbatim).**
+
+> Solve this physical derivation unaided, without tools or searching. Return your first answer, no revision: A source emits exactly one photon per triggered pulse. Conditional on a quasi-static angular-frequency shift Ω for that pulse, the photon has normalized temporal envelope proportional to exp[−t²/(4w²)]exp[−iΩt] (w>0). Across triggers the shifts form a stationary mean-zero Gaussian process with covariance σ²exp(−|s|/τc), where s is the separation of the two emission triggers, not the optical delay. Route two such photons into the distinct input ports of a perfect balanced beam splitter, align their nominal arrival times, then impose an optical arrival delay δ on one arm. The two frequencies do not change within each packet, and detection integrates over both output wave packets. Derive the ensemble-averaged coincidence curve Pcoin(δ,s), with every width and normalization, and say whether coincidence visibility for nearby emissions measures the purity of the single-photon state averaged over many triggers. What can one infer from changing s at fixed δ=0, and what does the common-shift limit physically establish?
+
+<details>
+<summary>First unedited answer (independent AI, no tools)</summary>
+
+The normalized temporal amplitude is
+\[
+\psi_\Omega(t)=(2\pi w^2)^{-1/4}e^{-t^2/(4w^2)}e^{-i\Omega t},
+\]
+so the temporal intensity has standard deviation \(w\). For a pair with fixed shifts, the overlap after delaying photon 2 is
+\[
+\left|\int \psi_{\Omega_1}^*(t)\psi_{\Omega_2}(t-\delta)\,dt\right|^2
+=e^{-\delta^2/(4w^2)}e^{-w^2(\Omega_1-\Omega_2)^2}.
+\]
+The delay contributes only an additional phase to the overlap amplitude, which drops out of its modulus. The balanced beam splitter gives conditional coincidence probability \(\tfrac12(1-|\langle\psi_1,\psi_2\rangle|^2)\).
+
+The differential shift is Gaussian with variance \(2\sigma^2(1-e^{-|s|/\tau_c})\). Integrating the squared overlap against this Gaussian yields
+\[
+\boxed{P_{\rm coin}(\delta,s)=\frac12\left[
+1-\frac{e^{-\delta^2/(4w^2)}}
+{\sqrt{1+4w^2\sigma^2(1-e^{-|s|/\tau_c})}}
+\right].}
+\]
+The coincidence baseline is \(1/2\). The Gaussian dip has standard deviation \(\sqrt2\,w\) in optical delay and full width at half depth \(4w\sqrt{\ln 2}\), independent of \(s\).
+
+At zero optical delay, the visibility \(V(s)=1-2P_{\rm coin}(0,s)\) measures pairwise indistinguishability, not necessarily single-photon purity. For \(\rho=\mathbb E_\Omega|\psi_\Omega\rangle\langle\psi_\Omega|\), purity involves *independent* draws of \(\Omega\), giving \(\operatorname{Tr}\rho^2=(1+4w^2\sigma^2)^{-1/2}=V(\infty)\). With \(w\) known, a separation scan at \(\delta=0\) gives \(\operatorname{Var}(\Omega_1-\Omega_2)=[V(s)^{-2}-1]/(2w^2)\); under the assumed covariance model, the plateau and rise of that variance determine \(\sigma^2\) and \(\tau_c\) when \(\sigma>0\). In the common-shift limit the photons are identical *within each pair*, yielding a perfect zero-delay dip even if their absolute frequency wanders substantially and the many-trigger marginal state is highly mixed.
+
+</details>
+
+**Independent check.** The beam splitter maps a conditional input with one photon per port to a one-per-output sector with internal wavefunction \((\psi_1\otimes\psi_2-\psi_2\otimes\psi_1)/2\) up to a common phase. Its squared norm is \((1-\operatorname{Tr}[\mathsf{Swap}\,\rho_{12}])/2\) after averaging the corresponding conditional pure pair density matrices. For the one-photon density operator, the kernel is \(\rho(t,t')=\psi_0(t)\overline{\psi_0(t')}\exp[-\sigma^2(t-t')^2/2]\), where \(\psi_0\) has zero frequency shift. The Hilbert–Schmidt integral for its purity is an expectation over two independent times of variance \(w^2\), yielding \((1+4w^2\sigma^2)^{-1/2}\). Thus the actual two-input state need not be \(\rho\otimes\rho\); common shifts can produce perfect overlap with a separable but correlated state. Clarification of the blind wording: the *carrier phase* from delaying the second photon drops from the modulus; the real Gaussian envelope factor still carries the optical-delay dependence.
+
+An 80,000-point midpoint integration in the standardized differential shift on \([-10,10]\), with \(w\sigma=1\), gives:
+
+| \(s/\tau_c\) | \(V(s)\) | \(P_{\rm coin}(0,s)\) | \(P_{\rm coin}(2w,s)\) |
+|---:|---:|---:|---:|
+| \(0\) (common-shift limit) | 1.000000 | .000000 | .316060 |
+| .1 | .851056 | .074472 | .343457 |
+| 1 | .532361 | .233820 | .402078 |
+| 5 | .448424 | .275788 | .417517 |
+| \(\infty\) | .447214 | .276393 | .417740 |
+
+**Assumption ledger and negative controls.** An independent pair drawn from the same one-photon density matrices and a common-shift pair have identical single-photon statistics and different coincidences. A scan of trigger separations is not an optical-delay scan. In this model changing \(s\) changes dip depth, not normalized width. If \(w\) is not separately known, the zero-delay plateau identifies \(w\sigma\), not \(\sigma\) alone. If \(\sigma=0\), \(\tau_c\) is not identifiable. Near-perfect short-lag visibility does not compare frequencies across different pairs. Static within each packet, one photon per port, equal polarization and other unmodeled degrees of freedom, no filtering or gate bias, and exact nominal timing apart from the chosen optical delay are premises. No first-attempt derivation failure, programming change, hardware validation or Lean verification.
+
