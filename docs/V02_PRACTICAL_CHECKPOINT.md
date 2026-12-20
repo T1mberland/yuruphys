@@ -1686,3 +1686,30 @@ At \(s=0\), \(I(0)=24^{1/6}\Gamma(1/6)/3\), yielding strictly positive velocity 
 | 3 | 2.588480200 | 2.485294821 | 2.462493945 | 2.456195503 |
 
 **Assumption ledger and negative controls.** One-dimensional overdamped diffusion, spatially constant noise, normalized stationary circle distribution, unwrapped displacement, sinusoidal drift with a quadratic bottleneck, \(s\) fixed in the noise limit. The mass flux \(J\) is not the velocity; the latter is \(2\pi J\). At \(F=0\) the exact current is zero and dropping the backward factor would give a nonzero current; dropping it is justified only in the stated scaling limit around \(F=1>0\). Deterministic motion at \(F=1\) does not wind, while positive noise gives a nonzero winding rate. The scaling formula is not asserted uniformly for all detunings. No failure requiring a feature was observed, no implementation was changed, and no Lean verification is claimed.
+
+## D74: A centered rotational defect shifts one parity of beam modes, not both
+
+**Source and baseline.** [Liang, Choy and Hu, *Detection of cracks in beam structures using measurements of natural frequencies*](https://www.sciencedirect.com/science/article/pii/001600329190023V) uses a massless rotational spring to represent local crack compliance, including for simply supported beams. This problem specializes the model to a centrally placed joint; it is not a claim about crack depth, fatigue life or a full experimental inverse problem. Mutation-free baseline in Draft #28: `13e5d659e192461e5c845c6705ac416582556e28cb8b7378c3c3de3f19e2b76d`.
+
+**Unseen input (exact problem).** A uniform simply supported Euler–Bernoulli beam of total length L, bending rigidity B, and mass per length μ is split at its center by a massless linear rotational spring of stiffness K>0. Midpoint deflection is continuous, relative rotation costs K/2 times the square of the right-minus-left slope; there are no other point energies or masses. Use energy and boundary variations to obtain the exact matching conditions, characterize the symmetric and antisymmetric flexural eigenfrequencies (give scalar equations and explain any unchanged branch), and derive the leading soft-spring fundamental ω² at K→0 including its coefficient by two checks if possible. Check the stiff-spring intact-beam limit. Do not silently fix slope or midpoint deflection at the joint.
+
+<details>
+<summary>First blind answer (unmodified)</summary>
+
+Blind derivation: a=L/2, [u′]=u′(a+)−u′(a−). Joint virtual work is (Bu″−−K[u′])δu′−+(−Bu″++K[u′])δu′+ + B(u‴+−u‴−)δu(a), hence continuous u, Bu″−=Bu″+=K[u′], u‴−=u‴+. Ends u=u″=0; Bu''''=μω²u. Let k⁴=μω²/B,z=ka; left u=A sin(kx)+C sinh(kx). Symmetric: u‴(a)=0, Bu″(a)=−2Ku′(a), C=A cos z/cosh z; Bk(sin z−cos z tanh z)=4K cos z, or tan z−tanh z=4Ka/(Bz). Exactly one root in each (nπ,nπ+π/2), n≥0; no other positive roots. Antisymmetric: u(a)=0, slope jump zero, u″(a)=0, hence C=0,z=nπ, n≥1; intact even-index sine modes unchanged. Soft first: tan z−tanh z∼(2/3)z³ ⇒ ω²∼6K/(μa³)=48K/(μL³). Check: K=0 zero mode is tent normalized to midpoint q=1, effective mass 2μa/3, rotational jump −2/a gives stiffness 4K/a²; Rayleigh quotient is same leading coefficient (upper bound alone, exact expansion supplies equality; simple isolated zero mode perturbation also yields equality). K→∞ shifted roots approach (n+1/2)π from below, joining odd-index intact modes. The fundamental is on the first symmetric branch, z<π/2, and for K>0 energy excludes zero.
+
+</details>
+
+**Independent check.** In the symmetric half problem the boundary terms at the free midpoint are \(Bu''(a)+2K u'(a)=0\) and \(Bu'''(a)=0\): for a test deflection on the half, the full potential energy is \(B\int_0^a(u'')^2dx+2K u'(a)^2\). This independently checks the factor 2 and spring sign. The spectral equation on the first branch is \(z(\tan z-\tanh z)=4\chi\) for \(\chi=Ka/B\). Since \(\sec^2 z-\operatorname{sech}^2 z>0\) on the positive-root intervals, bisection is valid. A \(K=0\) tent of midpoint amplitude \(q\) has \([u']=-2q/a\) and mass \(\mu L/3\), confirming the small-\(K\) Rayleigh coefficient. The root expansion verifies equality (test-function evaluation alone only gives an upper bound). Bisection on \(0<z<\pi/2\):
+
+| \(\chi\) | First \(z\) | \(z^4/(6\chi)\) |
+|---:|---:|---:|
+| .0001 | .156504657 | .999902866 |
+| .001 | .278248217 | .999029501 |
+| .1 | .859923396 | .911355481 |
+| 10 | 1.533763476 | .092232147 |
+| 1000 | 1.570403867 | .001013664 |
+
+At \(\chi=1000\), \(z^4=6.081986\), close to the intact limit \((\pi/2)^4=6.088068\). At any finite \(K>0\), substituting an intact even-index sine into the joint law gives zero curvature and zero slope jump at the joint; it is an exact unchanged mode.
+
+**Assumption ledger and negative controls.** Simply supported ends (not clamped), equal uniform halves, exact midpoint symmetry, continuous displacement and no point mass, no axial load, no crack opening/closing dynamics. Prescribing midpoint deflection zero would discard the soft symmetric mode: the physical spring costs relative rotation, not translation. For even-index intact modes, a frequency measurement alone cannot reveal this exact centered rotational compliance in the model; a displacement sensor at the midpoint also sits at a node of those modes. Moving the joint generally removes that symmetry. No solver failure, implementation change, hardware check or Lean verification observed.
