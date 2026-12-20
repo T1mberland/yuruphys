@@ -2127,3 +2127,49 @@ For two sample orders \(Q_1=2,Q_2=5\) in the first model, a common additive pert
 at fixed nonzero \(t\) with positive transforms. The coefficient of \(\eta\) is about 1911 at \(t=.01\), .414 at \(t=1\), and 14.96 at \(t=3\). Thus neither the near-origin limit nor arbitrarily large Fourier coordinates are automatically useful. This is a numerical evaluation of the perturbation bound, not a simulated precision claim. A symmetrically truncated, normalized full measured profile has finite second moment and an even Taylor expansion at zero, so the unwindowed Cauchy cusp cannot be read literally from its zero-frequency derivative.
 
 **Premise ledger.** One-dimensional offset in a common reciprocal coordinate; distinct same-family lines with the same size kernel; centered normalized nonnegative profiles, independent Gaussian material shifts and calibrated instrument kernel of the specified form; no sample or geometry change during calibration. Known intrinsic reference shape is necessary for the one-variance-per-order reduction. Minimal counts are generic within this measurement model, not universal prescriptions for XRD. No first-attempt solver failure, so no feature change. No apparatus measurements, novel XRD method, or Lean verification.
+
+### D83 — Squeeze force barely distinguishes slip from an error in the gap zero
+
+**Practical question.** Can a drainage-force fit establish interfacial slip if the absolute gap was not independently measured? [Vinogradova and Yakubov](https://doi.org/10.1103/PhysRevE.73.045302) measured rough-surface drainage and showed how an effective shift of the hydrodynamic surface could explain a reduced force without slip. Their experiment is motivation, not the parallel-disk setup calculated here.
+
+**Baseline.** Draft #28 at `f68099eee5aba9e538564b21081fd996fa6c8eeba00f727dbccfed9066fa7cb2`. The blind solver received no formula or expected failure.
+
+<details><summary>Exact blind input</summary>
+
+An incompressible Newtonian liquid of known viscosity μ drains between two rigid coaxial circular plates of radius R. The spatially uniform physical gap is h=H+δ>0, measured readout H has unknown constant zero offset δ, the upper plate moves down at known speed V=−dh/dt>0, and both surfaces have the same constant Navier length b≥0. Use axisymmetric creeping lubrication, fixed ambient rim pressure, and neglect rim corrections and static forces. Derive the normal force. From a noiseless force curve over an open interval of H, can δ and b be recovered? How does the answer differ to leading nontrivial order when H≫|δ|+b but still H≪R? Give a way to quantify what precision or independent measurement matters rather than assuming a good fit identifies slip.
+
+</details>
+
+<details><summary>Unedited first solver answer</summary>
+
+The outward flux per unit circumference is \(q=Vr/2\), from \((rq)'=Vr\) and regularity at \(r=0\). Solving \(\mu u_{zz}=p_r\) with Navier slip on both plates gives
+\[
+u(z)=-\frac{p_r}{2\mu}[z(h-z)+bh],\qquad
+q=-\frac{h^2(h+6b)}{12\mu}p_r.
+\]
+Hence \(p(r)-p_{\rm amb}=3\mu V(R^2-r^2)/[h^2(h+6b)]\). The upward normal force resisting approach is
+\[
+F(H)=\frac{3\pi\mu VR^4}{2(H+\delta)^2(H+\delta+6b)}.
+\]
+
+**Exact identifiability.** The reciprocal force normalized by the known numerator gives the monic cubic \((H+\delta)^2(H+\delta+6b)\). Its values on an open interval fix the polynomial. If \(b>0\), its double root fixes \(-\delta\), and its simple root fixes \(-\delta-6b\). A triple root means \(b=0\) and still fixes \(\delta\). Neither root needs to lie in the measured range.
+
+**Large-gap identifiability.** Set \(s=\delta+2b\) and \(K=3\pi\mu VR^4/2\). Then
+\[
+\frac{FH^3}{K}
+=1-\frac{3s}{H}+\frac{6s^2+12b^2}{H^2}
++O\!\left(\frac{(|\delta|+b)^3}{H^3}\right).
+\]
+At first order the force only measures \(s\): slip \(b\) can be imitated by adding \(2b\) to the zero offset. The first separate slip signal is quadratic in \(b/H\).
+
+For a precision estimate, fit the force with a free offset both with and without slip. To leading order, the normalized slip signature \(12b^2/H^2\) must be projected off the fitted offset direction \(1/H\), using the measurement error weights. Compare the remaining residual with the noise, not the unprojected correction. A narrow gap range makes these two directions nearly proportional. Alternatively, calibrate \(\delta\) independently: then \(b=(s-\delta)/2\) to first order, and for independent estimates the propagated uncertainty is \(\sigma_b\simeq\frac12\sqrt{\sigma_s^2+\sigma_\delta^2}\).
+
+</details>
+
+**Independent check.** The denominator is \((H+s)^3-12b^2(H+s)+16b^3\). If its quadratic and linear coefficients are \(a_2,a_1\), then \(s=a_2/3\), \(b^2=(3s^2-a_1)/12\), and \(\delta=s-2b\). This recovers the same parameters as the roots without extrapolating the force near a pole. At fixed \(s\),
+\[
+\partial_b\log F=\frac4h-\frac4{h+6b}=\frac{24b}{h(h+6b)}.
+\]
+In particular, the derivative vanishes at no slip: fitting a small \(b\) with an uncalibrated offset is intrinsically fragile even if the exact restricted model is identifiable.
+
+**Negative controls and scope.** The no-slip model with offset \(s\), not offset \(\delta\), is the first-order negative control. At actual \(h/b=10,20,50\), the exact relative force difference from that control is \(8.000\%,2.385\%,0.434\%\), respectively, before readjusting the control's offset to fit the data. Repeating at a different \(V\) does not resolve the ambiguity on its own in this model: both predictions scale with \(V\), though repetitions can reduce noise or reveal a breakdown of the model. The assumptions are two rigid parallel disks, identical constant slip, quasisteady Newtonian lubrication at \(0<h\ll R\), known geometry, speed and viscosity, ambient rim pressure, and no other force terms. Gap calibration needs to refer to the hydrodynamic surface; a rough asperity contact zero may not be that surface. No first-answer failure, feature change, apparatus data, or Lean verification.
