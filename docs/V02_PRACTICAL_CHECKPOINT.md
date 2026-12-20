@@ -1431,3 +1431,53 @@ The square-root eigenvalue splitting is not a square-root signal in this fixed-d
 **Independent check.** Eliminate the first-mode amplitude from the two linear equations for the driven steady state, giving the denominator \((\omega+i\gamma)^2-(\omega+i(\gamma-g))\delta\). Use \(\gamma=2,g=1\). For \(\delta=10^{-1},10^{-2},10^{-3}\), the absolute complex eigenvalue splitting divided by \(\sqrt{\delta}\) is \(2.0003124,2.0000031,2.0000000\); the driven imaginary part divided by \(\delta\) is \(0.0624610,0.0624996,0.0625000\); the intensity change divided by \(\delta^2\) is \(-0.00390381,-0.00390623,-0.00390625\). The defect at zero follows because \(H(0)+i\gamma I\) is nonzero and squares to zero. For fixed Gaussian variance the sample mean is sufficient; standardizing its mean displacement by its standard deviation gives the local detection scaling.
 
 **Negative control and assumptions.** At \(\omega=1\), with the same parameters, the intensity is \(1/[(3+\delta)^2+(4-\delta)^2]\); its derivative at zero is \(2/625\), nonzero (central difference at \(10^{-4}\): \(0.003199999995\)). Thus the quadratic intensity response is not a universal intensity limitation even in this same model. Keep real fixed drive, strict loss, calibrated baseline and parameters, coherent steady state, independent repeats, and the noise law attached to each stated readout. No claim of a realistic detector sensitivity, resource optimum, or leading precision for all exceptional-point devices. No observed solver failure and no implementation or Lean change.
+
+
+## D69. Quantum Zeno loop: equal yes probabilities do not fix the interference fringe
+
+**Scope:** blind derivation, independent algebra and numerical check; no Lean or hardware test. Based on the rotating-projector phase of [Facchi, Klein, Pascazio and Schulman](https://arxiv.org/abs/quant-ph/9903102); the explicit equal-effect, different-instrument comparison is the benchmark design, not a novelty claim. Base: `a459ff0c720b1f405456f9636ef2e150e779eaeaa1975d391b79558d557d2794`.
+
+<details>
+<summary>Exact blind problem</summary>
+
+A qubit has |u(φ)⟩=cos(θ/2)|0⟩+exp(iφ) sin(θ/2)|1⟩ with fixed 0<θ<π. It starts in |u(0)⟩, with a path ancilla in (|r⟩+|s⟩)/√2. No free evolution. For j=1,…,N, set φ_j=2πj/N and postselect the joint yes outcome represented by the coherent Kraus operator K_j=|r⟩⟨r|⊗I+|s⟩⟨s|⊗|u(φ_j)⟩⟨u(φ_j)|. Find the exact all-yes probability and, conditional on all yes, the final probability of the path being in |+_χ⟩=(|r⟩+exp(iχ)|s⟩)/√2. Give the large-N fringe phase and leading finite-N attenuation of the signal-arm amplitude. Then compare with instruments whose recorded yes label lumps together the two separate Kraus operators |r⟩⟨r|⊗I and |s⟩⟨s|⊗|u(φ_j)⟩⟨u(φ_j)|, with no access to the sub-outcome. Are the final interference pattern and yes probability each unchanged? Justify from the model.
+
+</details>
+
+<details>
+<summary>Unedited first answer</summary>
+
+Let \(p=\sin^2(\theta/2)\), \(q=1-p\), and \(\delta=2\pi/N\). Writing \(u_j=u(\phi_j)\), each signal-arm projection contributes \(\langle u_j|u_{j-1}\rangle=q+p e^{-i\delta}\). Since \(u_N=u_0\), the unnormalized all-yes state is
+\[
+\frac{|r\rangle+A_N|s\rangle}{\sqrt2}\otimes|u_0\rangle,
+\qquad A_N=(q+p e^{-i\delta})^N.
+\]
+Thus
+\[
+P(\text{all yes})=\frac{1+|A_N|^2}{2}
+=\frac{1+\bigl[1-\sin^2\theta\,\sin^2(\pi/N)\bigr]^N}{2},
+\]
+and
+\[
+P(+_\chi\mid\text{all yes})
+=\frac{|1+e^{-i\chi}A_N|^2}{2(1+|A_N|^2)}
+=\frac12+\frac{\operatorname{Re}(e^{-i\chi}A_N)}{1+|A_N|^2}.
+\]
+
+For large \(N\), expanding the logarithm around \(1\) gives
+\[
+\log A_N=-i2\pi p-\frac{2\pi^2pq}{N}+O(N^{-2}).
+\]
+The fringe maximum tends to \(\chi=-\pi(1-\cos\theta)\pmod{2\pi}\), and the signal-arm modulus is \(1-\pi^2\sin^2\theta/(2N)+O(N^{-2})\).
+
+For the two separate Kraus operators with the sub-outcome discarded, the yes map is a **sum of density operators**, not a sum of amplitudes. It eliminates the \(r,s\) off-diagonal blocks at the first step, while leaving the diagonal blocks to evolve exactly as in the coherent instrument. The resulting unnormalized state is
+\[
+\frac12\bigl(|r\rangle\langle r|+|A_N|^2|s\rangle\langle s|\bigr)\otimes|u_0\rangle\langle u_0|.
+\]
+Its trace is the same all-yes probability, but \(P(+_\chi\mid\text{all yes})=1/2\) for every \(\chi\): the fringe is erased, except that the two instruments already agree when \(A_N=0\).
+
+</details>
+
+**Independent check.** Multiplying actual two-component qubit vectors and applying each projector directly, at \(\theta=\pi/3\) and \(\chi=-\pi/2\) the coherent conditional detector probabilities for \(N=8,32,128,512\) are \(0.9494509,0.9966680,0.9997910,0.9999869\); the split-instrument control gives \(1/2\) at all four values. The corresponding \(N(1-|A_N|)\) values are \(2.97690,3.49640,3.64820,3.68776\), approaching \(3\pi^2/8\). The finite-\(N\) yes effect is identical because the two constituent operators have orthogonal path support, so the cross terms in \(K_j^\dagger K_j\) vanish. In contrast the cross terms in \(K_j\rho K_j^\dagger\) need not vanish. The product of overlap moduli follows by taking the norm at each step; the phase sign also follows independently from \(\langle\partial_\phi u|u\rangle=-ip\). Keep finite-\(N\) exceptions separate: \(N=2,\theta=\pi/2\) gives zero coherent amplitude, so both conditional fringes are flat.
+
+**Assumption/negative control.** Fix the selective quantum instrument, not just its effect or reported outcome. A reference arm is needed for the phase readout; no free dynamics, loss other than postselection, or recovery of discarded which-path information is modeled. Equal probability of success is not evidence that coherences survive. The solver distinguished these without prompts revealing the conclusion, so no new feature or Lean claim is warranted.
