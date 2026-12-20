@@ -1713,3 +1713,51 @@ Blind derivation: a=L/2, [u′]=u′(a+)−u′(a−). Joint virtual work is (Bu
 At \(\chi=1000\), \(z^4=6.081986\), close to the intact limit \((\pi/2)^4=6.088068\). At any finite \(K>0\), substituting an intact even-index sine into the joint law gives zero curvature and zero slope jump at the joint; it is an exact unchanged mode.
 
 **Assumption ledger and negative controls.** Simply supported ends (not clamped), equal uniform halves, exact midpoint symmetry, continuous displacement and no point mass, no axial load, no crack opening/closing dynamics. Prescribing midpoint deflection zero would discard the soft symmetric mode: the physical spring costs relative rotation, not translation. For even-index intact modes, a frequency measurement alone cannot reveal this exact centered rotational compliance in the model; a displacement sensor at the midpoint also sits at a node of those modes. Moving the joint generally removes that symmetry. No solver failure, implementation change, hardware check or Lean verification observed.
+
+## D75: A flow-aligned angle histogram does not establish rotation
+
+**Physical source and task choice.** [Dynamics of short fiber suspensions in bounded shear flow](https://www.sciencedirect.com/science/article/abs/pii/S0301932208001687) compares rotation in a bounded flow with the Jeffery orbit and gives the planar angular speed. The benchmark uses the unbounded reference model, not the bounded-flow data. [Minetti et al., *Dynamics of a large population of red blood cells under shear flow*](https://doi.org/10.1017/jfm.2019.429) illustrates why a camera's projected orientation and an orbit model matter in real measurements; the spheroid assumptions here are not a model of all those cells. Baseline: `08dc3ff98f88e876c7dbfd2b2fdf51e1f4e1cbf2280d6c940f0ab86872804515`. This tests whether the solver separates an observation's identifying power from the information in the assumed model.
+
+**Blind input (verbatim).**
+
+> Solve exactly this physical derivation unaided, without tools or searching. Return your first answer, no revision: A single isolated torque-free prolate spheroid of aspect ratio r ≥ 1 in unbounded Stokes simple shear u=(γy,0,0), γ ≠ 0, follows Jeffery's equation ṗ=Ωp+λ(Ep−(pᵀEp)p), with E and Ω the symmetric/skew parts of ∇u and λ=(r²−1)/(r²+1). Its axis stays in the shear plane. A camera sees the director only (angle mod π); the angle zero of the camera is unknown. Assume infinitesimally short exposures and observations uniformly in time over many whole orbit periods. What is the distribution of observed angles, what can one identify about r and γ from the angle histogram alone, and what additional observation is sufficient to recover what is missing? Give exact formulas and explain whether the histogram by itself establishes that the particles are rotating.
+
+<details>
+<summary>First unedited answer (independent AI, no tools)</summary>
+
+Measure the physical angle \(\theta\) from the flow direction toward the gradient direction. Writing \(p=(\cos\theta,\sin\theta,0)\), the component of Jeffery’s equation along \((-\sin\theta,\cos\theta,0)\) gives
+\[
+\dot\theta=\frac{\gamma}{2}(\lambda\cos 2\theta-1)
+=-\frac{\gamma}{r^2+1}\bigl(\cos^2\theta+r^2\sin^2\theta\bigr).
+\]
+The director traverses \(\pi\), not \(2\pi\), in one observed period. Since the unwrapped phase \(\psi=\arctan(r\tan\theta)\) satisfies \(\dot\psi=-\gamma r/(r^2+1)\), that period is
+\[
+T=\frac{\pi(r+r^{-1})}{|\gamma|}.
+\]
+
+Let \(\phi=\theta+\phi_0\pmod\pi\) be the camera angle. Uniform sampling in time gives the normalized density on any interval of length \(\pi\):
+\[
+f(\phi)=\frac{1}{T|\dot\theta|}
+=\frac{r}{\pi\bigl(\cos^2(\phi-\phi_0)+r^2\sin^2(\phi-\phi_0)\bigr)}.
+\]
+Thus \(r=\sqrt{f_{\max}/f_{\min}}\). For \(r>1\), the peak also identifies the flow direction in camera coordinates modulo \(\pi\); for \(r=1\), the histogram is uniform and gives no angular reference. Neither the magnitude nor the sign of \(\gamma\) appears in the histogram.
+
+A time-resolved track of the same director is sufficient. Its period gives \(|\gamma|=\pi(r+r^{-1})/T\); its winding sense gives the opposite sign to \(\gamma\) in the stated angle convention. In fact, a single signed instantaneous angular-velocity measurement at a known camera angle suffices by the equation above, even for \(r=1\), when \(\dot\phi=-\gamma/2\). To assign the physical sign, the camera’s angular handedness must be known, but its zero need not be calibrated independently.
+
+The histogram alone does not establish rotation: a static population of directors drawn from the same density has the same angle histogram. Rotation follows from the assumed dynamics, or can be checked directly by tracking one director over time.
+
+</details>
+
+**Independent check and observable.** Instead of integrating the angular ODE, let \(v\) solve \(\dot v=(\Omega+\lambda E)v\). The normalized vector \(v/\|v\|\) solves Jeffery's equation, since \(v^T\Omega v=0\). In the plane the two off-diagonal entries are \(\gamma r^2/(r^2+1)\) and \(-\gamma/(r^2+1)\). Starting from the flow direction gives \(v=(\cos\omega t,-r^{-1}\sin\omega t)\) for \(\omega=\gamma r/(r^2+1)\); its effective phase is uniform modulo \(\pi\). The measured density is a Poisson kernel for the doubled angle with parameter \(a=(r-1)/(r+1)\): \(f(\phi)=\pi^{-1}(1-a^2)/(1-2a\cos[2(\phi-\phi_0)]+a^2)\). Thus \(\mathbb E e^{2i\phi}=a e^{2i\phi_0}\). This gives an offset-invariant estimator \(r=(1+|\mathbb E e^{2i\phi}|)/(1-|\mathbb E e^{2i\phi}|)\) without estimating histogram extrema. For \(0\le\delta<\pi/2\), the fraction within angle \(\delta\) of the flow axis is \(2\arctan(r\tan\delta)/\pi\).
+
+100,000 equally spaced phase midpoints per case, with no fit and no apparatus measurement, gave:
+
+| \(r\) | \(\gamma\) | \(|\langle e^{2i\phi}\rangle|\) | Fraction within 15° | Director period |
+|---:|---:|---:|---:|---:|
+| 1 | 2 | 0.000000 | 0.16666 | 3.141593 |
+| 3 | 2 | 0.500000 | 0.43104 | 5.235988 |
+| 3 | −7 | 0.500000 | 0.43104 | 1.495997 |
+| 10 | 4 | 0.818182 | 0.77260 | 7.932521 |
+
+**Assumption ledger and negative controls.** Orientation lies exactly in the flow-gradient plane; neither general three-dimensional projection, Brownian rotation, inertia, finite exposure, interactions, nor wall effects are included. The shifted static ensemble is a negative control on inference from an angle marginal, not a second solution of the stated nonzero-shear ODE. Even temporal images at exactly one director period apart can repeat the same angle forever; the signed track must resolve the winding. Treating the director as an arrow and assigning a 2π period gives a factor-of-two error in inferred shear. A perfectly spherical body is the idealized \(r=1\) limit; an axis would need an observable marking there. No first-attempt failure, tool changes, hardware validation or Lean verification.
+
