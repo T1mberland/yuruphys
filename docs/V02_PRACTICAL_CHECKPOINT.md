@@ -1984,3 +1984,48 @@ As an absolute-normalization check, the two oscillator numerators sum to \((q_1^
 
 **Assumption ledger.** Common trapping frequency, identical charge-to-mass ratio in the first comparison, uniform fields, translationally invariant interactions, and dipole rather than finite-wavevector detection. Positive-frequency handedness is for the stated ordering and Fourier convention. No linewidth, dissipation, nonparabolic trap, or solid-state band effects are inferred. No first-attempt failure, software changes, new apparatus measurements or Lean verification.
 
+## D80: Three defocus planes remove blind modes, not low-frequency noise amplification
+
+**Physical sources and task choice.** [Guigay et al., mixed transfer function and transport of intensity](https://doi.org/10.1364/OL.32.001617) analyze the validity of Fresnel contrast-transfer models for X-ray phase retrieval. [The primary variable-wavelength/distance study](https://journals.iucr.org/s/issues/2010/06/00/kt5025/) discusses multiple contrast acquisitions for phase retrieval. Here both the absorption and phase are unknown and weak; the benchmark tests the difference between a missing exact mode and poor noise conditioning. Baseline: `f67a22af22efa9afb81f8d88784d9b835f626b130443e9d1286761d2f48ffb80`.
+
+**Blind input (verbatim).**
+
+> Solve this physical derivation unaided, without tools or searching. Return your first answer, no revision: A monochromatic scalar plane wave of wavelength λ and unit amplitude illuminates a weak thin sample with exit transmission exp[−a(x)+iφ(x)], where a and φ are independent unknown real weak functions of a transverse coordinate x. Detectors record normalized intensities after paraxial Fresnel propagation over positive distances z_j. Use spatial frequency f in cycles per length and propagation multiplier exp(−iπλ z_j f²). To first order, derive the per-frequency linear maps for recovering both a and φ; determine which frequencies are unidentifiable for two distinct planes and give a three-plane choice with no nonzero common blind frequency. For the latter design, determine the smallest singular value to leading order as f tends to zero, explain what can be recovered at exactly f=0, and distinguish pointwise identifiability from stability with a fixed measured frequency band. No support constraint or relation between a and φ is assumed.
+
+<details>
+<summary>First unedited answer (independent AI, no tools)</summary>
+
+Write \(u_j=I_j-1\), and let \(\theta_j=\pi\lambda z_j f^2\). To first order, the exit field is \(1-a+i\phi\), and \(u_j=2\operatorname{Re} P_{z_j}(-a+i\phi)\). The Fresnel multiplier is even in \(f\), so the conjugate symmetry of the Fourier transforms of \(a,\phi\) gives
+\[
+\widehat u_j(f)=-2\cos\theta_j\,\widehat a(f)+2\sin\theta_j\,\widehat\phi(f).
+\]
+Thus the joint map \(M(f)\) has rows \(2(-\cos\theta_j,\sin\theta_j)\).
+
+For two distinct planes, its determinant is \(-4\sin(\theta_2-\theta_1)\). Joint recovery fails exactly at
+\[
+f=0,\qquad f=\pm\sqrt{\frac{n}{\lambda |z_2-z_1|}},\quad n=1,2,\ldots .
+\]
+At each of these frequencies the rank is one: the data determine one linear combination, not both unknowns. For three planes, choose \(z_1=z_0,\ z_2=z_0+d,\ z_3=z_0+\sqrt2\,d\) with \(z_0,d>0\). Rank loss would require both \(\lambda d f^2\) and \(\sqrt2\,\lambda d f^2\) to be integers, which is impossible for \(f\ne0\).
+
+As \(f\to0\), the absorption column tends to \(-2\mathbf 1\), while the phase column is \(2\pi\lambda f^2\mathbf z+O(f^6)\). The part of the phase column parallel to the absorption column can be canceled by changing absorption, so the leading smallest singular value comes from its orthogonal component:
+\[
+\sigma_{\min}(M(f))
+=2\pi\lambda f^2\sqrt{\sum_{j=1}^3(z_j-\bar z)^2}+O(f^6)
+=2\pi\lambda d\sqrt{2-\frac{2\sqrt2}{3}}\,f^2+O(f^6).
+\]
+At exactly \(f=0\), the data give \(\widehat a(0)=-\widehat u_j(0)/2\), but give no information about the DC phase. In particular, a uniform phase offset is invisible even beyond first order.
+
+The three-plane design is therefore pointwise invertible at every nonzero measured frequency. It is uniformly stable on a fixed compact frequency band separated from zero, by continuity and full rank. If the measured band contains frequencies arbitrarily close to zero, the inverse is unbounded even after discarding \(f=0\): worst-case noise amplification grows as \(|f|^{-2}\). A finite grid with a nonzero lowest retained frequency has a bounded inverse on its retained nonzero bins, but that bound worsens as the lowest frequency decreases.
+
+</details>
+
+**Independent check.** For \(m\) planes the sum of squared singular values is \(4m\); by Cauchy–Binet their squared product is \(16\sum_{i<j}\sin^2(\theta_i-\theta_j)\). Since the larger tends to \(2\sqrt m\), expansion gives the stated coefficient using \(\sum_{i<j}(z_i-z_j)^2=m\sum_i(z_i-\bar z)^2\). The absolute starting distance cancels from both singular values: a common Fresnel angle rotates the two unknown columns. To avoid numerical cancellation in \(\sigma_{\min}^2\), divide \(\det(M^TM)\) by the larger eigenvalue. With \(\lambda=d=z_0=1\):
+
+| \(f\) | \(\sigma_{\min}\) | \(\sigma_{\min}/f^2\) |
+|---:|---:|---:|
+| .1 | .0645979630 | 6.4597963 |
+| .01 | .0006460357995 | 6.4603580 |
+| .001 | .0000064603581 | 6.4603581 |
+
+**Negative controls and limits.** Equally spaced planes share exact rank-one frequencies, despite the extra acquisition. Irrational spacing gives no exact rank loss at nonzero \(f\) in the ideal model, but not a useful uniform bound on an unbounded band: at \(\lambda d f^2=n\), the first gap is an integer multiple of \(\pi\), and integers \(n\) from continued-fraction denominators of \(\sqrt2\) make the other gap arbitrarily close to a multiple of \(\pi\). For \(n=5,29,169\) the minimum singular values are about .364, .0625 and .0107. On a fixed measured band that excludes zero, the actual minimum matters, not whether the nominal spacings are mathematically irrational. Isolated blind frequencies characterize harmonic or discrete-bin response; on bare continuous \(L^2\) they are measure zero and do not themselves give distinct \(L^2\) fields with the same data. Their neighborhoods still cause unstable inversion in bands that approach them. Weak linearized transmission, plane-wave spatial coherence, known paraxial transfer, and no aperture or pixel model are premises. No first-attempt solver failure, changes to software, apparatus measurements or Lean verification.
+
