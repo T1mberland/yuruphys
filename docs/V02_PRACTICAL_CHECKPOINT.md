@@ -1925,7 +1925,7 @@ An 80,000-point midpoint integration in the standardized differential shift on \
 
 ## D79: A uniform dipole probe can be blind to interactions
 
-**Physical sources and task choice.** [Dvoynenko et al., theory and experiment on the generalized Kohn theorem in Ge/Si dots](https://pmc.ncbi.nlm.nih.gov/articles/PMC6359628/) connects center-of-mass separation to far-infrared absorption. [Heitmann et al., far-infrared spectroscopy beyond parabolic confinement](https://www.sciencedirect.com/science/article/abs/pii/S1386947797000441) treats a distinct way in which that separation can fail. The task starts with an exactly harmonic trap and tests breaking the common charge-to-mass ratio instead. This is a model calculation, not a fit to either experiment. Baseline: `d23c4a7ef4676e3115396d54d336c299008e8c2b40ab5a0e8c363604eaf76236`.
+**Physical sources and task choice.** [Sarkisyan et al., theory and experiment on the generalized Kohn theorem in Ge/Si dots](https://doi.org/10.3390/nano9010056) connects center-of-mass separation to far-infrared absorption. [Heitmann et al., far-infrared spectroscopy beyond parabolic confinement](https://www.sciencedirect.com/science/article/abs/pii/S1386947797000441) treats a distinct way in which that separation can fail. The task starts with an exactly harmonic trap and tests breaking the common charge-to-mass ratio instead. This is a model calculation, not a fit to either experiment. Baseline: `d23c4a7ef4676e3115396d54d336c299008e8c2b40ab5a0e8c363604eaf76236`.
 
 **Blind input (verbatim).**
 
