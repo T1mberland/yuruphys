@@ -2029,3 +2029,53 @@ The three-plane design is therefore pointwise invertible at every nonzero measur
 
 **Negative controls and limits.** Equally spaced planes share exact rank-one frequencies, despite the extra acquisition. Irrational spacing gives no exact rank loss at nonzero \(f\) in the ideal model, but not a useful uniform bound on an unbounded band: at \(\lambda d f^2=n\), the first gap is an integer multiple of \(\pi\), and integers \(n\) from continued-fraction denominators of \(\sqrt2\) make the other gap arbitrarily close to a multiple of \(\pi\). For \(n=5,29,169\) the minimum singular values are about .364, .0625 and .0107. On a fixed measured band that excludes zero, the actual minimum matters, not whether the nominal spacings are mathematically irrational. Isolated blind frequencies characterize harmonic or discrete-bin response; on bare continuous \(L^2\) they are measure zero and do not themselves give distinct \(L^2\) fields with the same data. Their neighborhoods still cause unstable inversion in bands that approach them. Weak linearized transmission, plane-wave spatial coherence, known paraxial transfer, and no aperture or pixel model are premises. No first-attempt solver failure, changes to software, apparatus measurements or Lean verification.
 
+### D81 — White-light visibility can hide the sign of dispersion and misplace zero delay
+
+**Practical question.** In low-coherence interferometry, when can an envelope scan determine signed group-delay dispersion, and when can its brightest point be used as the zero of linear group delay? The primary [Drexler et al. PCI/OCT study](https://doi.org/10.1117/1.429900) treats dispersion-induced Gaussian-envelope broadening and peak loss. [Lee and Kim](https://doi.org/10.1364/AO.46.007289) instead recover dispersion using spectrum-sliced group delays. Our check is for the stated Gaussian toy envelope, not an attribution of the cubic calculation or a novelty claim.
+
+**Baseline.** This document on Draft #28, parent head `5a36b7bd671e297d4c4c3d5222c541f104477ac538a82dfeee18ff358826171b`. A blind first answer was obtained before giving any expected failure or formula; an independent differentiation and quadrature tested the same target.
+
+<details><summary>Exact blind input</summary>
+
+A white-light two-arm interferometer has a normalized Gaussian detected spectral power in detuning x=ω−ω0 with standard deviation σ>0 (use x∈R in this envelope model). Its normalized complex interference term after removal of the carrier is C(s)=E exp[i(sX + b X²/2 + c X³/6)], X~N(0,σ²), with s the residual linear group-delay mismatch and b,c differential dispersion. Only fringe visibility |C(s)| is initially measured, but a phase-resolved measurement is possible. For c=0 derive visibility, peak, width, and what is identifiable about b; then with fixed real b and small c find the first-order shift of the global visibility peak in s. State assumptions, justify the peak interpretation, and describe an experimental control that could distinguish ambiguities.
+
+</details>
+
+<details><summary>Unedited first solver answer</summary>
+
+Write \(B=b\sigma^2\) and \(z=1-iB\). For \(c=0\), the Gaussian integral gives
+\[
+C_0(s)=z^{-1/2}\exp\!\left(-\frac{\sigma^2s^2}{2z}\right),
+\qquad
+|C_0(s)|=(1+B^2)^{-1/4}
+\exp\!\left(-\frac{\sigma^2s^2}{2(1+B^2)}\right),
+\]
+with the square root continuous from \(b=0\). The unique peak is at \(s=0\), with height \((1+B^2)^{-1/4}\), Gaussian width in \(s\) of \(\sqrt{1+B^2}/\sigma\), and visibility FWHM \(2\sqrt{2\log 2}\sqrt{1+B^2}/\sigma\). With known \(\sigma\), visibility identifies \(|b|\), not its sign. In fact, for this symmetric spectral envelope \(C_{-b,c}(s)=\overline{C_{b,c}(s)}\) for all real \(s,c\), so the sign ambiguity survives cubic dispersion.
+
+Let \(L=\log|C|\) near \((s,c)=(0,0)\). The curvature and mixed derivative there are
+\[
+L_{ss}=-\sigma^2\Re(z^{-1}),\qquad
+L_{sc}=-\frac{\sigma^4}{2}\Re(z^{-2}).
+\]
+For the second identity, \(C_s=C_c=0\) at the origin by parity, and \(C_{sc}=-\tfrac16 E[X^4e^{ibX^2/2}]=-\tfrac{\sigma^4}{2}z^{-5/2}\). Thus at fixed \(b,\sigma\), for \(|c|\sigma^3\) sufficiently small,
+\[
+s_{\rm peak}(c)=-\frac{c\sigma^2}{2}\frac{1-B^2}{1+B^2}+O(c^3).
+\]
+The shift vanishes to first order at \(|B|=1\) and reverses sign across that threshold. The cubic remainder follows from smoothness and \(C_{b,-c}(-s)=C_{b,c}(s)\), which makes the unique peak location odd in \(c\).
+
+To see that this tracks the **global** peak, the Gaussian moments justify smooth differentiation, and \(\sup_s|C_c(s)-C_0(s)|\le |c|E|X|^3/6\). The unperturbed Gaussian peak has a strict visibility gap outside any fixed neighborhood. A sufficiently small perturbation therefore confines any global maximum to a compact interval around zero, where continuity preserves strict concavity of \(L\). There is exactly one such maximum.
+
+To resolve the sign of \(b\), a phase-resolved scan at \(c=0\) gives phase curvature \(-\sigma^2 B/(1+B^2)\), which is insensitive to a constant phase offset. A visibility-only alternative is to repeat the scan after adding a known signed quadratic dispersion \(\Delta b\), while keeping the spectrum fixed. The two widths give \(|b|\) and \(|b+\Delta b|\), which determine \(b\) for \(\Delta b\ne0\). To isolate the cubic peak shift from an unknown delay offset, reverse \(c\) at fixed \(b\) and take half the difference between the peak locations.
+
+</details>
+
+**Independent check.** Using \(t=\sigma s\), \(d=\sigma^3c\) and \(Y=X/\sigma\), the mixed derivative of the complex amplitude at \(t=d=0\) is \(-E[Y^4e^{iBY^2/2}]/6=-\tfrac12(1-iB)^{-5/2}\); dividing by the nonzero on-axis amplitude and taking the real part gives the mixed derivative of log visibility. Direct trapezoidal integration on \([-10,10]\) with 4096 and 8192 panels, and bisection of \(\Re(\overline C\,\partial_t C)\) on \([-.1,.1]\), gave:
+
+| \(B\) | \(t_{\rm peak}/d,\ d=.01\) | \(t_{\rm peak}/d,\ d=.005\) | linear coefficient |
+|---:|---:|---:|---:|
+| 0 | −.4999750 | −.4999938 | −.5 |
+| .5 | −.3000230 | −.3000057 | −.3 |
+| 1 | −.0000156 | −.0000039 | 0 |
+| 2 | .3000004 | .3000001 | .3 |
+
+**Negative controls and premise ledger.** A sign flip of \(b\) gives identical visibility, even for nonzero \(c\), because parity of the spectral weight turns the sign flip into complex conjugation. A control that merely reverses the scan cannot fix that. A known added quadratic phase does, provided its effect on the detected spectral power and higher-order phase is negligible or separately calibrated. Zero *linear* shift at \(|B|=1\) does not mean exact zero shift, as the numerical row shows. The claimed width is of \(|C|\), not \(|C|^2\); the latter’s FWHM is smaller by \(\sqrt2\). Premises: centered Gaussian detected power on the full detuning line, normalized carrier-removed visibility, spatial/polarization overlap and arm throughput independent of detuning or already accounted for, fixed \(b,\sigma\), small \(c\sigma^3\) for the expansion, and higher phase orders absent. In an actual calibration, input asymmetry, arm imbalance and scanning a delay line that itself adds dispersion can change the inference. No first-attempt solver failure, so no feature change. No actual measurement or Lean verification.
