@@ -1761,3 +1761,60 @@ The histogram alone does not establish rotation: a static population of director
 
 **Assumption ledger and negative controls.** Orientation lies exactly in the flow-gradient plane; neither general three-dimensional projection, Brownian rotation, inertia, finite exposure, interactions, nor wall effects are included. The shifted static ensemble is a negative control on inference from an angle marginal, not a second solution of the stated nonzero-shear ODE. Even temporal images at exactly one director period apart can repeat the same angle forever; the signed track must resolve the winding. Treating the director as an arrow and assigning a 2π period gives a factor-of-two error in inferred shear. A perfectly spherical body is the idealized \(r=1\) limit; an axis would need an observable marking there. No first-attempt failure, tool changes, hardware validation or Lean verification.
 
+## D76: A nonzero limb floor and camera integration change the transit onset
+
+**Physical sources and task choice.** [Mandel and Agol, analytic planetary transit light curves](https://doi.org/10.1086/345520) use limb-darkened occultation integrals. [Kipping, finite integration time](https://doi.org/10.1111/j.1365-2966.2010.17242.x) studies the consequences for inferring contact times and physical parameters. This benchmark isolates the exterior contact limit and compares the underlying blocked flux with the average seen by a detector. Neither a fit to transit data nor a claim of a new astronomical result. Baseline: `cd9e6214408aeb5788662f73eed3b3582e8840b19080f9f51a655a1d6af2a559`.
+
+**Blind input (verbatim).**
+
+> Solve this physical derivation unaided, without tools or searching. Return your first answer, no revision: A dark circular planet of projected radius r occults a circular star of projected radius R. Their center separation is s, and first exterior contact occurs at s=R+r. For star-centric projected radius ρ write μ=√(1−ρ²/R²). The only local brightness information is I(μ)=I0+C μ^q+o(μ^q) as μ↓0, with I0≥0, C>0 and q>0. In the limit Δ=R+r−s↓0 with fixed R,r, derive the leading blocked flux with its coefficient for both I0>0 and I0=0. State whether the result can determine q if I0 is small but positive. Finally suppose Δ(t)=v(t−t0)+o(t−t0), v>0 just after first contact (and no overlap before). A camera averages flux over a fixed positive duration centered on each exposure timestamp. What is the leading onset in the recorded loss, including its timing and coefficient relative to the instantaneous law? Assume ideal noiseless resolution and no diffraction.
+
+<details>
+<summary>First unedited answer (independent AI, no tools)</summary>
+
+Let \(a=\frac1{2R}+\frac1{2r}\). In tangent coordinates at first contact, the two circle boundaries enclose a strip of inward depth \(0\le u\le \Delta-ay^2+O(y^4)\), where \(u\) is measured from the stellar limb in the inward normal direction at the contact point. The strip has \(y=O(\sqrt\Delta)\) and \(u=O(\Delta)\). Moreover, \(\mu^2=(2u/R)(1+O(\Delta))\) uniformly in the strip for fixed \(R,r\). Thus the flux contribution from \(D\mu^{2p}\) is asymptotic to
+\[
+ D(2/R)^p\frac{\Delta^{p+3/2}}{\sqrt a}\,
+ \frac{B(1/2,p+2)}{p+1},
+\]
+by integrating \(u^p\) first and then substituting \(y=\sqrt{\Delta/a}\,z\). The little-oh brightness remainder contributes \(o(\Delta^{(q+3)/2})\).
+
+If \(I_0>0\), the leading flux is
+\[
+ F_{\rm blocked}(\Delta)\sim \frac{4I_0}{3\sqrt a}\Delta^{3/2}.
+\]
+If \(I_0=0\), put \(p=q/2\). Then
+\[
+ F_{\rm blocked}(\Delta)\sim
+ \frac{C(2/R)^{q/2}}{\sqrt a}\,
+ \frac{B(1/2,2+q/2)}{1+q/2}\,
+ \Delta^{(q+3)/2}.
+\]
+Even an arbitrarily small positive \(I_0\) hides \(q\) from the *leading* law. In principle ideal instantaneous data can still identify \(q\): infer \(I_0\) from the leading coefficient and subtract \(I_0\) times the **exact** geometric overlap area. The residual then follows the second formula, avoiding confusion with higher-order geometric terms.
+
+For exposure duration \(T>0\), write the instantaneous law as \(K\Delta^\alpha\) using the relevant coefficient and exponent above. The first possible recorded loss is at the timestamp \(t_*=t_0-T/2\), when the exposure’s trailing edge first reaches contact. There is zero loss through \(t_*\). For \(t=t_*+\varepsilon\) with \(\varepsilon\downarrow0\), the contributing part of the exposure runs only from \(t_0\) to \(t_0+\varepsilon\), giving
+\[
+ \overline F_{\rm blocked}(t_*+\varepsilon)
+ \sim \frac{K v^\alpha}{T(\alpha+1)}\varepsilon^{\alpha+1}.
+\]
+The centered average therefore shifts the onset timestamp earlier by half an exposure and increases the onset exponent by one.
+
+</details>
+
+**Independent check by exact annular integration.** Write \(d=R-\rho\) and \(s=R+r-\Delta\). At sufficiently small \(\Delta>0\) the occulted portion of a stellar annulus has half-angle
+\[
+\theta(d)=2\arcsin\sqrt{\frac{(\Delta-d)(2r-\Delta+d)}{4s(R-d)}},\qquad 0\le d\le\Delta.
+\]
+Then \(F_{\rm blocked}=\int_0^\Delta 2(R-d)\theta(d) I(\sqrt{d(2R-d)}/R)\,dd\). The annular weight is \(2\sqrt{2Rr/(R+r)}\sqrt{\Delta-d}\,[1+O(\Delta)]\) uniformly (with the limiting ratio at the zero endpoint). Setting \(p=q/2\), the coefficient of \(C\Delta^{p+3/2}\) is \(2a^{-1/2}(2/R)^p B(p+1,3/2)\), equal to the blind coefficient. This geometry also splits the result exactly into \(I_0 A_{\rm overlap}(\Delta)\) and the residual. Inferring \(q\) from that residual presumes known geometry and the true \(\Delta\), not just knowledge of the leading velocity in time.
+
+With \(R=1,r=0.2,q=1\), 100,000 midpoint annuli per case give the following ratios. Unit constant and unit \(\mu\) components computed separately, using the factored half-angle formula to avoid subtracting nearly equal cosine arguments.
+
+| \(\Delta\) | Constant component / asymptotic | \(\mu\) component / asymptotic | Ratio of floor \(0.02\) to unit \(\mu\) contribution |
+|---:|---:|---:|---:|
+| \(10^{-2}\) | .994709 | .994212 | .240205 |
+| \(10^{-3}\) | .999475 | .999423 | .759252 |
+| \(10^{-4}\) | .999947 | .999942 | 2.400856 |
+| \(10^{-5}\) | .999995 | .999994 | 7.592138 |
+
+**Negative controls and limits.** An exactly dark limb (\(I_0=0,q=1\)) has instantaneous exponent 2; the same linear limb term with any positive floor has eventual exponent \(3/2\), even when outside the asymptotic regime the limb term is larger. Subtracting just the leading geometric power can leave its \(O(\Delta^{5/2})\) correction in the residual, at the same or a larger scale than the desired signal if \(q\ge2\); use exact overlap in that comparison. A point-sampled detector does not show the half-exposure shift or the extra power. For example, at fixed width \(T\), an instantaneous \(A(t-t_0)^2\) onset gives averaged \(A\varepsilon^3/(3T)\) when only the final \(\varepsilon\) of the exposure overlaps; the timestamp itself is still before \(t_0\) for \(\varepsilon<T/2\). Nonzero normal crossing speed, fixed radii, opaque mask, static axisymmetric star, uniform exposure response, and a continuously variable exposure timestamp are premises. Sparse actual timestamps or noise need not identify an exponent. No first-attempt solver failure, software changes, data fitting or Lean verification.
+
