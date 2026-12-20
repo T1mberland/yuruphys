@@ -1923,3 +1923,64 @@ An 80,000-point midpoint integration in the standardized differential shift on \
 
 **Assumption ledger and negative controls.** An independent pair drawn from the same one-photon density matrices and a common-shift pair have identical single-photon statistics and different coincidences. A scan of trigger separations is not an optical-delay scan. In this model changing \(s\) changes dip depth, not normalized width. If \(w\) is not separately known, the zero-delay plateau identifies \(w\sigma\), not \(\sigma\) alone. If \(\sigma=0\), \(\tau_c\) is not identifiable. Near-perfect short-lag visibility does not compare frequencies across different pairs. Static within each packet, one photon per port, equal polarization and other unmodeled degrees of freedom, no filtering or gate bias, and exact nominal timing apart from the chosen optical delay are premises. No first-attempt derivation failure, programming change, hardware validation or Lean verification.
 
+## D79: A uniform dipole probe can be blind to interactions
+
+**Physical sources and task choice.** [Dvoynenko et al., theory and experiment on the generalized Kohn theorem in Ge/Si dots](https://pmc.ncbi.nlm.nih.gov/articles/PMC6359628/) connects center-of-mass separation to far-infrared absorption. [Heitmann et al., far-infrared spectroscopy beyond parabolic confinement](https://www.sciencedirect.com/science/article/abs/pii/S1386947797000441) treats a distinct way in which that separation can fail. The task starts with an exactly harmonic trap and tests breaking the common charge-to-mass ratio instead. This is a model calculation, not a fit to either experiment. Baseline: `d23c4a7ef4676e3115396d54d336c299008e8c2b40ab5a0e8c363604eaf76236`.
+
+**Blind input (verbatim).**
+
+> Solve this physical derivation unaided, without tools or searching. Return your first answer, no revision: In the xy plane, N charged particles with masses m_i>0 interact through any time-independent potential depending only on position differences. Particle i is in a harmonic trap m_i ω0² |r_i|²/2 with common ω0>0. There is a uniform static B ẑ and a spatially uniform weak electric probe E(t); write complex fields as exp(−iωt), and define circular input polarization vectors e_±=(x̂±i ŷ)/√2. Suppose all particles have the same nonzero charge-to-mass ratio η. Derive the poles and absolute prefactors of the total electric dipole susceptibility to each input polarization, with the sign of ηB accounted for, and explain what the probe can and cannot say about interacting internal modes. As a negative control, set B=0 and take two particles of equal mass m but charges q1≠q2, coupled by K|r1−r2|²/2 with K>0. Derive their exact uniform-probe dipole susceptibility and identify which interaction-dependent resonance is visible.
+
+<details>
+<summary>First unedited answer (independent AI, no tools)</summary>
+
+Let \(M=\sum_i m_i\), \(\mathbf R=M^{-1}\sum_i m_i\mathbf r_i\), and \(\Omega=\eta B\) (signed). Translation invariance gives \(\sum_i\nabla_i V=0\). Since \(q_i=\eta m_i\), the center of mass obeys
+\[
+\ddot{\mathbf R}+\omega_0^2\mathbf R
+=\eta\mathbf E+\Omega\,\dot{\mathbf R}\times\hat{\mathbf z},
+\qquad
+\mathbf p=\sum_i q_i\mathbf r_i=\eta M\mathbf R.
+\]
+For \(s=\pm1\), \(\mathbf e_s\times\hat{\mathbf z}=is\mathbf e_s\). Thus the susceptibility eigenvalue for input \(\mathbf E=E_s\mathbf e_s\), in the \(e^{-i\omega t}\) convention, is
+\[
+\chi_s(\omega)=\frac{M\eta^2}{\omega_0^2-z^2-s\Omega z},
+\qquad z=\omega+i0^+.
+\]
+Writing \(D=\sqrt{\Omega^2+4\omega_0^2}\) and \(\nu_s=(D-s\Omega)/2>0\), its poles and absolute prefactors are explicit:
+\[
+\chi_s(\omega)=\frac{M\eta^2}{D}
+\left[\frac1{\nu_s-z}+\frac1{z+\nu_{-s}}\right].
+\]
+The positive-frequency pole is \(\nu_s\), with residue \(-M\eta^2/D\) in \(z\); the negative-frequency pole is \(-\nu_{-s}\), with opposite residue. The lower positive-frequency resonance is excited by \(\mathbf e_+\) for \(\eta B>0\) and by \(\mathbf e_-\) for \(\eta B<0\). For \(B=0\) they coincide at \(\omega_0\).
+
+The uniform field drives only \(\mathbf R\): in the relative-coordinate equations it gives every particle the same acceleration, which cancels on subtraction. And the total dipole reads only \(\mathbf R\). Interactions can change the internal spectrum without leaving any trace in this susceptibility, even if an internal frequency happens to coincide with a dipole pole.
+
+For the two-particle control, put \(Q=q_1+q_2\), \(\Delta q=q_1-q_2\), \(\mathbf R=(\mathbf r_1+\mathbf r_2)/2\), and \(\mathbf u=\mathbf r_1-\mathbf r_2\). Then
+\[
+\ddot{\mathbf R}+\omega_0^2\mathbf R=\frac{Q}{2m}\mathbf E,\qquad
+\ddot{\mathbf u}+(\omega_0^2+2K/m)\mathbf u=\frac{\Delta q}{m}\mathbf E,
+\qquad
+\mathbf p=Q\mathbf R+\tfrac12\Delta q\,\mathbf u .
+\]
+The isotropic susceptibility is
+\[
+\chi(\omega)=\frac{Q^2/(2m)}{\omega_0^2-z^2}
++\frac{(\Delta q)^2/(2m)}{\omega_0^2+2K/m-z^2}.
+\]
+The relative-motion resonance at \(\sqrt{\omega_0^2+2K/m}\) is visible precisely because \(\Delta q\ne0\). If \(Q=0\), it is the only visible resonance.
+
+</details>
+
+**Independent check.** In symmetric gauge \(A\) is linear. Set \(\mathbf r_i=\mathbf R+\boldsymbol\rho_i\), \(\mathbf p_i=(m_i/M)\mathbf P+\boldsymbol\pi_i\) for canonical momenta \(\mathbf p_i\), with \(\sum_i m_i\boldsymbol\rho_i=0\) and \(\sum_i\boldsymbol\pi_i=0\). The kinetic squares separate as \(|\mathbf P-Q A(\mathbf R)|^2/(2M)\) plus relative squares, since the weighted residual gauge term and total residual momentum both vanish. The trap and probe split in the same coordinates, showing decoupling at Hamiltonian level; this does not require independent particles. For the signed frequency \(\Omega=.8,\omega_0=1\), direct roots are \(\nu_+=.6770329614,\nu_-=1.4770329614\), and reversing the field swaps the assignment. In the two-body control, invert the matrix with diagonal \(a=m(\omega_0^2-\omega^2)+K\) and off-diagonal \(-K\) away from resonance. Contracting its inverse against the charge vector gives \([a(q_1^2+q_2^2)+2Kq_1q_2]/(a^2-K^2)\). For \(m=2,K=3,\omega_0=1,q_1=2,q_2=-1\), the independent inverse and the mode sum agree:
+
+| \(\omega\) | Dipole susceptibility (both methods) |
+|---:|---:|
+| 0 | .812500 |
+| .5 | .933333 |
+| 1.5 | 1.085714 |
+| 2.5 | −1.047619 |
+
+As an absolute-normalization check, the two oscillator numerators sum to \((q_1^2+q_2^2)/m\), the inertial coefficient of the large-frequency response. A neutral opposite-charge pair can be *only* internally bright; applying the equal-ratio formula merely because the masses match would instead predict no signal.
+
+**Assumption ledger.** Common trapping frequency, identical charge-to-mass ratio in the first comparison, uniform fields, translationally invariant interactions, and dipole rather than finite-wavevector detection. Positive-frequency handedness is for the stated ordering and Fourier convention. No linewidth, dissipation, nonparabolic trap, or solid-state band effects are inferred. No first-attempt failure, software changes, new apparatus measurements or Lean verification.
+
