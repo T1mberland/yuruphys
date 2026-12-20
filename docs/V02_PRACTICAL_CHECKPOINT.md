@@ -1818,3 +1818,59 @@ With \(R=1,r=0.2,q=1\), 100,000 midpoint annuli per case give the following rati
 
 **Negative controls and limits.** An exactly dark limb (\(I_0=0,q=1\)) has instantaneous exponent 2; the same linear limb term with any positive floor has eventual exponent \(3/2\), even when outside the asymptotic regime the limb term is larger. Subtracting just the leading geometric power can leave its \(O(\Delta^{5/2})\) correction in the residual, at the same or a larger scale than the desired signal if \(q\ge2\); use exact overlap in that comparison. A point-sampled detector does not show the half-exposure shift or the extra power. For example, at fixed width \(T\), an instantaneous \(A(t-t_0)^2\) onset gives averaged \(A\varepsilon^3/(3T)\) when only the final \(\varepsilon\) of the exposure overlaps; the timestamp itself is still before \(t_0\) for \(\varepsilon<T/2\). Nonzero normal crossing speed, fixed radii, opaque mask, static axisymmetric star, uniform exposure response, and a continuously variable exposure timestamp are premises. Sparse actual timestamps or noise need not identify an exponent. No first-attempt solver failure, software changes, data fitting or Lean verification.
 
+## D77: Critical internal-wave reflection has no finite outgoing plane wave
+
+**Physical sources and task choice.** [Dauxois and Young, near-critical reflection](https://arxiv.org/abs/patt-sol/9902003) study the singular limit beyond the steady linear reflection construction. [Dauxois, Didier and Falcon](https://doi.org/10.1063/1.1711814) observe near-critical reflection and overturning in the laboratory. The task checks which diagnostics are valid in the simpler inviscid linear model, without treating its singular amplitudes as predictions for that experiment. Baseline: `b455aee1161072a2732f05c6350fd006461dabd50ed651c910175b75a561a796`.
+
+**Blind input (verbatim).**
+
+> Solve this physical derivation unaided, without tools or searching. Return your first answer, no revision: In a nonrotating inviscid incompressible Boussinesq fluid of uniform buoyancy frequency N above a straight impermeable slope z=x tan α (0<α<π/2; fluid has z>x tan α), a two-dimensional internal gravity plane wave with 0<ω<N carries its energy down and to the right toward the boundary. Starting from ω=N|kx|/√(kx²+kz²), derive a reflected positive-frequency wavevector using tangential phase matching and the outgoing energy condition. Give the reflected/incident wavelength ratio and velocity-amplitude ratio, their behavior near the critical inclination, and the balance of time-averaged normal energy fluxes. Explain whether the reflected energy goes up or down the slope on each side of critical, and what the calculation actually establishes at exact criticality.
+
+<details>
+<summary>First unedited answer (independent AI, no tools)</summary>
+
+Let \(\theta=\arcsin(\omega/N)\), and let \(\mathbf t=(\cos\alpha,\sin\alpha)\) and \(\mathbf n=(-\sin\alpha,\cos\alpha)\) be the upslope tangent and inward normal. Differentiating the positive-frequency dispersion relation gives
+\[
+\mathbf c_g=\frac{N}{|\mathbf k|^3}
+  \bigl(\operatorname{sgn}(k_x)k_z^2,-|k_x|k_z\bigr).
+\]
+Thus the downward-right incident wave has \(\mathbf k_i=K_i(\sin\theta,\cos\theta)\), with conserved tangential wavenumber \(q=K_i\sin(\theta+\alpha)>0\). On the incident wavevector line, matching \(q\) just gives the incident wave again. On the other line the unique match, for \(\alpha\ne\theta\), is
+\[
+\mathbf k_r=\frac{q}{\sin(\theta-\alpha)}(\sin\theta,-\cos\theta).
+\]
+Writing \(K_r=|\mathbf k_r|\), its normal group velocity is \(Nc_\theta|\sin(\theta-\alpha)|/K_r>0\), where \(c_\theta=\cos\theta\). Its tangential group velocity has the sign of \(\theta-\alpha\): the energy goes **upslope for \(\alpha<\theta\)** and **downslope for \(\alpha>\theta\)**.
+
+Incompressibility puts the velocity along the group-velocity line. If \(U_i,U_r\) are the magnitudes of the complex velocity amplitudes, impermeability requires the two normal velocity amplitudes to cancel at the wall. Consequently
+\[
+\frac{\lambda_r}{\lambda_i}
+ =\frac{|\sin(\theta-\alpha)|}{\sin(\theta+\alpha)},
+\qquad
+\frac{U_r}{U_i}
+ =\frac{\sin(\theta+\alpha)}{|\sin(\theta-\alpha)|}.
+\]
+At fixed \(\theta\), as \(\alpha\to\theta\), the first ratio is asymptotic to \(|\theta-\alpha|/\sin 2\theta\), and the second to its reciprocal.
+
+For each plane wave, the time-averaged total energy density is \(E=\rho_0 U^2/2\): the kinetic and buoyancy contributions are equal. Its energy flux is \(E\mathbf c_g\). The incident normal group velocity is \(-Nc_\theta\sin(\theta+\alpha)/K_i\), and
+\[
+\frac{\mathbf c_{g,r}\cdot\mathbf n}{|\mathbf c_{g,i}\cdot\mathbf n|}
+ =\left(\frac{\lambda_r}{\lambda_i}\right)^2.
+\]
+Hence the reflected and incident time-averaged normal fluxes are equal and opposite. The growing energy density exactly compensates the vanishing normal group velocity in the off-critical limit.
+
+At exact criticality, the other wavevector line has zero tangential wavenumber for every finite wavevector, whereas \(q=K_i\sin 2\theta>0\). There is **no finite phase-matched outgoing plane wave** to cancel the incident normal velocity. This establishes failure of the regular monochromatic two-plane-wave construction, not absorption or the existence of a physical wave of infinite amplitude.
+
+</details>
+
+**Independent check.** With streamfunction \(u=\partial_z\psi,\ w=-\partial_x\psi\), the normal velocity at the slope is \(-\partial_{\mathbf t}\psi\). The conserved tangent wavenumber is nonzero, so the two complex streamfunction amplitudes cancel exactly, \(\psi_r=-\psi_i\); multiplying by the wavevector lengths gives the speed ratio. This checks the amplification without dividing by a small normal velocity. With plane-wave velocity amplitude \(\mathbf U=(u,w)\), the horizontal momentum equation gives pressure per density \(P=\omega u/k_x\). From incompressibility and \(\omega/N=\sin\theta\), the amplitude of \(b/N\) has magnitude \(|\mathbf U|\). Directly \(\rho_0\operatorname{Re}(P\overline{\mathbf U})/2=(\rho_0|\mathbf U|^2/2)\mathbf c_g\), so the separate flux balance also follows from pressure-work accounting.
+
+For \(N=K_i=1,\theta=30^\circ\), let \(K_r^{\rm signed}\) be the scalar coefficient of \((\sin\theta,-\cos\theta)\) in \(\mathbf k_r\). Evaluating the dispersion gradient and the flux ratio gives:
+
+| \(\alpha\) | \(K_r^{\rm signed}\) | \(\lambda_r/\lambda_i\) | Outgoing normal group speed | Magnitude of normal flux ratio |
+|---:|---:|---:|---:|---:|
+| \(20^\circ\) | 4.41147 | .226682 | .0340892 | 1 |
+| \(29.9^\circ\) | 495.69550 | .00201737 | .00000304925 | 1 |
+| \(30.1^\circ\) | −496.69550 | .00201331 | .00000304311 | 1 |
+| \(40^\circ\) | −5.41147 | .184793 | .0277898 | 1 |
+
+**Negative controls and limits.** Specular reflection in physical space is not assumed; it generally fails to preserve the internal-wave dispersion at a sloping boundary. For example, with the above \(\theta=30^\circ\) and \(\alpha=20^\circ\), reflecting \(\mathbf k_i\) by reversing its normal component gives a horizontal component \(\sin70^\circ\) and would change \(\omega/N\) from .5 to about .940. It cannot satisfy time-phase matching. At \(\alpha=\theta\), energy-flux balance is an off-critical limiting statement, not evidence for inviscid absorption at the boundary. Uniform stratification, constant \(N\), linear inviscid motion, a stationary planar impermeable boundary, and a nonrotating 2D fluid are premises. No first-attempt failure, software change, hardware validation or Lean verification.
+
