@@ -1538,3 +1538,62 @@ Both leading losses are positive with the stated convention. Changing only the t
 **Independent check.** In the normalized thickness coordinate, expand the odd source \(y\) into \(\sin(ky)\). The positive frequencies are \(k=(m+1/2)\pi\) for insulation and \(k=(m+1)\pi\) for the bath, \(m\ge0\). The weights are respectively \(6/k^4\) and \(6/k^2\) by direct integration. Each normalized mode contributes its weight times \(\Omega k^2/(k^4+\Omega^2)\) to the loss, checking positivity without a choice of square-root branch. At \(\Omega=10^{-3}\), 150,000 terms give \(L_{\rm ins}/\Omega=0.3999999344\), \(L_{\rm bath}/\Omega=0.0666666660\). At \(\Omega=10^2,10^4,10^6\) they give \(\Omega L_{\rm ins}=2.787868,2.978787,2.997879\) and \(\sqrt\Omega L_{\rm bath}=1.821323,2.091320,2.118320\), approaching \(3\) and \(3/\sqrt{2}\). The clamped-bath modal tail is bounded by a constant times \(\Omega m_{\max}^{-3}\) for this truncation.
 
 **Negative control: finite thermal contact.** For dimensionless Robin condition \(\partial_n u+h u=0\) at both faces with \(0\le h<\infty\), the coefficient of \(-\sinh(zy)\) is \((1+h)/(z\cosh z+h\sinh z)\). At fixed \(h\), the exact moment integral gives \(L\sim3(1+h)/\Omega\) as \(\Omega\to\infty\), not \(\Omega^{-1/2}\). In contrast \(h\to\infty\) at fixed frequency gives the ideal bath-clamped response. Thus the clamped exponent is not the high-frequency asymptotic of an arbitrary finite-contact bath. The model uses linear driving, only transverse diffusion, fixed thermal boundaries and the stated time convention; no claim about measured beam quality factors or about higher modes beyond this approximation. No observed failure in the blind answer, no tooling or Lean change.
+
+
+## D71. Capillary leveling: a shear-free wall changes the long-wave power
+
+**Scope:** blind derivation of a supported film's capillary relaxation, independently checked from its stress equations. Primary reference: [Henle and Levine, Sec. III, single-layer model](https://arxiv.org/abs/cond-mat/0608134). Base: `cc4056fe91c24ca0e3b1279cc2a6ec382a73bd4a56aa5fa41cbd2fab96464eb5`.
+
+<details>
+<summary>Exact blind problem</summary>
+
+A Newtonian liquid film of mean thickness h rests on a planar rigid wall. Use 2D incompressible creeping flow (viscosity μ), no gravity, constant surface tension γ>0, negligible air stress, and a free surface z=h+η(x,t) with a small Fourier perturbation η=Re(η̂(t)e^{ikx}), k>0. The wall at z=0 is no-slip and impermeable. At z=h the linearized shear stress is zero, the liquid normal stress relative to the air is −γ k²η̂, and η̂′=ŵ(h). Derive the exact decay rate Γ(k,h) for η̂′=−Γη̂ from Stokes equations and its leading asymptotics for kh≪1 and kh≫1. Then, without redoing a general finite-slip problem, repeat the leading long-wave result for the same impermeable wall with exactly zero shear stress instead of no slip; justify how changing the wall condition affects the power of k.
+
+</details>
+
+<details>
+<summary>Unedited first answer</summary>
+
+Write \(w(z)\), \(u(z)\), and \(p(z)\) for the Fourier amplitudes. Incompressibility and horizontal Stokes balance give
+\[
+u=\frac{i}{k}w',\qquad p=\frac{\mu}{k^2}(w'''-k^2w').
+\]
+The vertical equation then gives \((\partial_z^2-k^2)^2w=0\). Put \(s=kz\), \(q=kh\), and \(W(s)=w(z)\). The shear-free condition and normal traction at the surface are
+\[
+W_{ss}(q)+W(q)=0,\qquad
+\mu k(3W_s-W_{sss})(q)=-\gamma k^2\hat\eta.
+\]
+
+For the no-slip wall, \(W(0)=W_s(0)=0\), so
+\[
+W(s)=A(s\cosh s-\sinh s)+B s\sinh s.
+\]
+Writing \(c=\cosh q\) and \(t=\sinh q\), zero surface shear gives \(Aqc+B(c+qt)=0\). Taking \((A,B)=C(c+qt,-qc)\) therefore yields
+\[
+W(q)=C(q-tc),\qquad (3W_s-W_{sss})(q)=-2C(c^2+q^2).
+\]
+The kinematic condition gives the exact rate
+\[
+\boxed{\Gamma(k,h)=\frac{\gamma k}{2\mu}
+\frac{\sinh(2kh)-2kh}{\cosh(2kh)+1+2(kh)^2}}.
+\]
+In particular,
+\[
+\Gamma=\frac{\gamma h^3 k^4}{3\mu}\bigl[1+O(q^2)\bigr]\quad(q\ll1),
+\qquad
+\Gamma=\frac{\gamma k}{2\mu}\bigl[1+O(q^2e^{-2q})\bigr]\quad(q\gg1).
+\]
+
+For an impermeable, exactly shear-free wall, \(W(0)=W_{ss}(0)=0\), leaving \(W(s)=A\sinh s+B s\cosh s\). Taking \((A,B)=C(t+qc,-t)\) makes the upper surface shear-free too, and gives \(W(q)=Ct^2\) and \((3W_s-W_{sss})(q)=2C(tc+q)\). Hence
+\[
+\boxed{\Gamma_{\rm sf}
+=\frac{\gamma k}{2\mu}\frac{\sinh^2 q}{\sinh q\cosh q+q}
+=\frac{\gamma h k^2}{4\mu}\bigl[1+O(q^2)\bigr]\quad(q\ll1).}
+\]
+No slip forces a cross-film velocity gradient, so the long-wave flow is resisted primarily by shear across the thickness. With both boundaries shear-free, the leading horizontal flow is nearly uniform across the film, and the dominant resistance comes from longitudinal extension instead. This removes two powers of \(k\) from the relaxation rate.
+
+</details>
+
+**Independent check.** Solve the two surface traction equations as a numerical \(2\times2\) linear system, imposing dimensionless normal traction \(+1\) and zero shear on the wall-admissible basis in each case. Define \(m=W(kh)\) for this unit drive, so \(\Gamma=(\gamma k/\mu)m\). At \(kh=0.01,0.05,0.2\), the no-slip \(m/(kh)^3\) is \(0.3332733,0.3318401,0.3109662\); the double-shear-free \(m/(kh)\) is \(0.2500000,0.2500000,0.2499912\). At \(kh=8\) the two mobilities are \(0.4999837,0.4999981\), approaching the half-space value \(1/2\). Positive mobility under positive traction combined with the restoring surface stress checks the decay sign.
+
+**Negative control and assumptions.** At fixed finite Navier length \(b\ge0\) the pressure-driven shallow-film flux is \(-(h^3/3+b h^2)p_x/\mu\): integrate \(\mu u_{zz}=p_x\) with \(u_z(h)=0\) and \(u(0)=b u_z(0)\). Capillary pressure \(p=-\gamma\eta_{xx}\) and mass conservation give \(\Gamma\sim(\gamma/\mu)(h^3/3+b h^2)k^4\), not the \(k^2\) of an exactly shear-free wall. The limits of infinite slip and long wavelength therefore cannot be interchanged. Keep fixed mean thickness and prescribed linearized small amplitude, no air stress or gravity, and the creeping-flow assumption in both regimes; a geometrically shallow film by itself does not justify neglect of inertia with a shear-free wall. No failure in the blind answer; no Lean claim, code change, or hardware inference.
