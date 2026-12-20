@@ -1637,3 +1637,52 @@ For the complete director path, couple the process as \(u(t)=(-1)^{N(t)}v(t)\), 
 | 0.6 | 0.1 | 0.340619659 | 0.329690170 | 0.010929489 | 0.246596964 |
 
 **Assumption ledger and negative controls.** Uniform sphere before the pulse, coincident selection and emission axes, equal transverse channels, isotropic diffusion, independent memoryless sign reversals, and orientation-independent survival shared by both intensities. Readouts resolving a polar sign need not hide flips (rows 1–2); a polar trace alone cannot generally separate diffusion from flips (rows 1 and 3). With \(D=0,\lambda>0\), fluorescence stays at \(r=2/5\) while polar correlation decays. A finite-duration resolved turn invalidates the pathwise identity. No actual solver failure was observed and no implementation was changed; documentation CI is tracked separately.
+
+## D73: Thermal noise rounds the depinning threshold of a sinusoidal drift
+
+**Source and baseline.** [Reimann et al., *Giant Acceleration of Free Diffusion by Use of Tilted Periodic Potentials*, Eq. (7)](https://www.physik.uni-augsburg.de/theo1/hanggi/Papers/273.pdf) gives the Stratonovich current in the general tilted-periodic model and discusses critical scaling. This benchmark rederives its mean current and the sinusoidal weak-noise crossover, not the effective diffusion coefficient. Baseline Draft #28 commit `3a8488d97a46215295e4a81ab247d5a8bf45d5d4f4d60b163506d99c294b7b22`.
+
+**Unseen input (exact problem).** An overdamped coordinate on a line has dX_t=(F−sin X_t)dt+sqrt(2ε)dW_t, with period L=2π, ε>0. Derive the stationary unwrapped mean velocity from the circle flux, including the backward winding factor. As ε→0 and F=1+s ε^(2/3) for fixed real s, obtain its leading term including the normalization and an explicit convergent one-dimensional scaling integral. Explain which spatial and temporal scale dominates and why portions away from the bottleneck are smaller (at least outline a valid localization or an exact alternative). Compare at s=0 to the deterministic prediction, and check how the scaling function for s→+∞ matches the deterministic above-threshold behavior. Do not assume local quadratic drift can replace the period globally without justification.
+
+<details>
+<summary>First blind answer (unmodified)</summary>
+
+Write \(U(x)=-Fx-\cos x\), so the drift is \(-U'(x)\). For the normalized stationary circle density \(p\), the current is \(J=-U'p-\epsilon p'\). Multiplying by \(e^{U/\epsilon}\) and integrating from \(x\) to \(x+L\), using \(p(x+L)=p(x)\) and \(U(x+L)=U(x)-FL\), gives
+\[
+p(x)=\frac{J}{\epsilon(1-e^{-FL/\epsilon})}
+\int_0^L e^{[U(x+y)-U(x)]/\epsilon}\,dy.
+\]
+Integrating the flux equation over the circle gives \(\mathbb E[\dot X]=LJ\), hence
+\[
+v=\frac{L\epsilon(1-e^{-FL/\epsilon})}{D_\epsilon},\qquad
+D_\epsilon=\int_0^L\!\int_0^L
+e^{[U(x+y)-U(x)]/\epsilon}\,dy\,dx .
+\]
+The backward-winding factor is \(1-e^{-FL/\epsilon}\). The velocity is zero at \(F=0\), either directly or by continuity.
+
+For \(F=1+s\epsilon^{2/3}\), center the \(x\) integration at the midpoint bottleneck by setting \(\theta=x+y/2-\pi/2\) modulo \(2\pi\). Then the exponent is \((-Fy+2\sin(y/2)\cos\theta)/\epsilon\). Set \(y=\epsilon^{1/3}u\), \(\theta=\epsilon^{1/3}z\). Its limit is \(-su-u^3/24-uz^2/2\). Consequently
+\[
+D_\epsilon\sim\epsilon^{2/3}\sqrt{2\pi}\,
+I(s),\qquad
+I(s)=\int_0^\infty u^{-1/2}e^{-su-u^3/24}\,du,
+\]
+and, since \(L=2\pi\),
+\[
+\boxed{v\sim\epsilon^{1/3}\frac{\sqrt{2\pi}}{I(s)}.}
+\]
+
+For localization, \(y-2\sin(y/2)\ge c y^3\) throughout \([0,2\pi]\), so the portion with \(y\ge\delta>0\) is exponentially small for fixed \(s\). For \(0<y\le\delta\) with \(\delta\) small, the angular factor after separating out its maximum is bounded by \(e^{-c y\theta^2/\epsilon}\) for \(\theta\in[-\pi,\pi]\). The rescaled integrand is thus dominated by \(e^{|s|u-cu^3-cu z^2}\), integrable since its \(z\)-integral is a constant times \(u^{-1/2}e^{|s|u-cu^3}\). This justifies the quadratic bottleneck limit without replacing the global drift, and proves that portions a fixed distance away from the bottleneck contribute \(o(\epsilon^{2/3})\). The spatial scale is \(\epsilon^{1/3}\); drift and diffusion both traverse that scale in time of order \(\epsilon^{-1/3}\), consistent with \(L/v\).
+
+At \(s=0\), \(I(0)=24^{1/6}\Gamma(1/6)/3\), yielding strictly positive velocity of order \(\epsilon^{1/3}\), whereas the deterministic threshold velocity is zero. For \(s\to+\infty\), \(I(s)\sim\sqrt{\pi/s}\) by rescaling \(u=w/s\). The scaling function tends asymptotically to \(\sqrt{2s}\), matching the deterministic \(v_{\rm det}=\sqrt{F^2-1}\sim\sqrt{2(F-1)}\).
+
+</details>
+
+**Independent check.** Integrate the periodic angle first exactly: \(D_\epsilon/(2\pi)=\int_0^{2\pi}e^{-Fy/\epsilon}I_0(2\sin(y/2)/\epsilon)\,dy\), where \(I_0\) is the modified Bessel function. For fixed \(u>0\), the scaled integrand tends to \(u^{-1/2}e^{-su-u^3/24}/\sqrt{2\pi}\). On \(0<y<\pi\), \(I_0(z)\le C e^z/\sqrt{1+z}\) gives an integrable rescaled bound proportional to \(u^{-1/2}e^{|s|u-cu^3}\); the rest is exponentially small. This route does not perform the double local expansion. Numerical check below uses the exact Bessel angular integral in scaled form \(e^{-w}I_0(w)=\pi^{-1}\int_0^\pi e^{-2w\sin^2(\theta/2)}d\theta\), so the denominator never forms huge intermediate exponentials. Simpson panels: 320 for \(\sqrt{1+w}\,\theta\) up to \(\min(18,\pi\sqrt{1+w})\), 2400 for \(\sqrt{y/\epsilon^{1/3}}\) up to \(\min(5,\sqrt{2\pi/\epsilon^{1/3}})\). Compare \(v/\epsilon^{1/3}\):
+
+| \(s\) | \(\epsilon=.02\) | \(\epsilon=.002\) | \(\epsilon=.0002\) | limiting scaling function |
+|---:|---:|---:|---:|---:|
+| -2 | .008332032 | .008863140 | .008977955 | .009009509 |
+| 0 | .795381786 | .795438619 | .795441152 | .795441278 |
+| 3 | 2.588480200 | 2.485294821 | 2.462493945 | 2.456195503 |
+
+**Assumption ledger and negative controls.** One-dimensional overdamped diffusion, spatially constant noise, normalized stationary circle distribution, unwrapped displacement, sinusoidal drift with a quadratic bottleneck, \(s\) fixed in the noise limit. The mass flux \(J\) is not the velocity; the latter is \(2\pi J\). At \(F=0\) the exact current is zero and dropping the backward factor would give a nonzero current; dropping it is justified only in the stated scaling limit around \(F=1>0\). Deterministic motion at \(F=1\) does not wind, while positive noise gives a nonzero winding rate. The scaling formula is not asserted uniformly for all detunings. No failure requiring a feature was observed, no implementation was changed, and no Lean verification is claimed.
