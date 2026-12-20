@@ -2173,3 +2173,47 @@ For a precision estimate, fit the force with a free offset both with and without
 In particular, the derivative vanishes at no slip: fitting a small \(b\) with an uncalibrated offset is intrinsically fragile even if the exact restricted model is identifiable.
 
 **Negative controls and scope.** The no-slip model with offset \(s\), not offset \(\delta\), is the first-order negative control. At actual \(h/b=10,20,50\), the exact relative force difference from that control is \(8.000\%,2.385\%,0.434\%\), respectively, before readjusting the control's offset to fit the data. Repeating at a different \(V\) does not resolve the ambiguity on its own in this model: both predictions scale with \(V\), though repetitions can reduce noise or reveal a breakdown of the model. The assumptions are two rigid parallel disks, identical constant slip, quasisteady Newtonian lubrication at \(0<h\ll R\), known geometry, speed and viscosity, ambient rim pressure, and no other force terms. Gap calibration needs to refer to the hydrodynamic surface; a rough asperity contact zero may not be that surface. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D84 — Removing the static pull-in fold does not prevent step-driven contact
+
+**Practical question.** Does a series capacitor that removes an actuator's static pull-in fold also prevent a voltage command from striking the stop? [Nielson and Barbastathis](https://www.sandia.gov/research/publications/details/dynamic-pull-in-of-parallel-plate-and-torsional-electrostatic-mems-actuator-2006-08-01/) motivate the energy-barrier approach for a voltage step. The series capacitor, exact hard-stop threshold distinctions and ideal lossless assumptions below belong to this exercise.
+
+**Baseline.** Draft #28 at `3d257a2ed09a877170997743e80a4198e24f1661d3a54dfc78247cae1d7b5860`. The blind solver received the measurement model but not the answer or an expected failure.
+
+<details><summary>Exact blind input</summary>
+
+An ideal parallel-plate electrostatic actuator with area A, permittivity ε, initial gap g>0, spring k>0 and mass m>0 moves by x toward a hard stop at x=g. Its variable capacitor C(x)=εA/(g−x) is in series with a fixed capacitor C_s>0, fed by an ideal voltage source V. Assume negligible fringing, no mechanical damping, zero initial net charge on the floating node, and electrical equilibration fast enough to use the instantaneous series capacitance. Compare slow quasistatic following of the equilibrium branch from V=0 with a single ideal voltage step from zero and x=0 at rest. Derive and classify the first threshold for loss of noncontacting motion as a function of C_s, distinguishing internal instability from reaching the stop; at the step threshold explicitly distinguish finite-time contact from limiting approach. What does removing the interior static fold actually guarantee?
+
+</details>
+
+<details><summary>Unedited first solver answer</summary>
+
+Write \(P=\varepsilon A\), \(d=P/C_s\), \(L=g+d\), and \(\beta=PV^2/2\). Then \(C_{\rm series}=P/(L-x)\), so the voltage-driven force is \(\beta/(L-x)^2\). The effective potential, normalized at \(x=0\), is
+\[
+U(x)=\frac{kx^2}{2}-\frac{\beta x}{L(L-x)}.
+\]
+
+**Quasistatic ramp.** Equilibria satisfy \(\beta=kx(L-x)^2\), with stiffness \(U''=k(L-3x)/(L-x)\) along the branch. Thus the first threshold occurs at \(x_s=\min(g,L/3)\), with \(V_s^2=2kx_s(L-x_s)^2/P\).
+- \(d<2g\) (\(C_s>P/(2g)\)): interior fold at \(L/3\); \(V_s^2=8kL^3/(27P)\).
+- \(d=2g\): the branch reaches the stop with zero stiffness; the fold coincides with the boundary.
+- \(d>2g\): the stable branch reaches the stop with positive stiffness; there is no interior fold. In both boundary cases \(V_s^2=2kgd^2/P\).
+
+**Voltage step.** The post-step energy is zero, so
+\[
+\frac{m}{2}\dot x^2=\frac{x}{L(L-x)}
+\left[\beta-\frac{kL}{2}x(L-x)\right].
+\]
+The first obstruction to rightward motion is controlled by the maximum of \(kLx(L-x)/2\) on \([0,g]\). Put \(x_d=\min(g,L/2)\); then \(V_d^2=kLx_d(L-x_d)/P\).
+- \(d<g\) (\(C_s>P/g\)): the threshold trajectory approaches the unstable equilibrium \(L/2<g\) asymptotically, never touching the stop. Here \(V_d^2=kL^3/(4P)\).
+- \(d=g\): the same double zero occurs at the stop. The gap tends to zero but there is no finite-time contact.
+- \(d>g\): the first zero is at the stop and is simple; the trajectory reaches it in finite time with zero velocity. Here \(V_d^2=kLgd/P\).
+
+In the double-zero cases the time integral diverges logarithmically; in the simple-zero case it is finite. Below the step threshold trajectories turn before the stop (for nonzero steps); above it they contact in finite time with positive speed. The thresholds are independent of \(m\). In the first two step regimes the threshold is an infimum of voltages giving finite-time contact, not itself a finite-time-contact voltage.
+
+Removing the interior fold (\(d\ge 2g\)) guarantees that the quasistatic branch stays stable throughout the open gap and only ends at the stop. It does not guarantee noncontacting dynamics: a step reaches the stop already at \(V_d^2/V_s^2=(g+d)/(2d)\le 3/4\), while the corresponding static equilibrium is still stable and strictly inside the gap.
+
+</details>
+
+**Independent check.** Let \(a=g/L\), \(y=x/L\), and \(w=PV^2/(kL^3)\). Equilibrium requires \(w=2y(1-y)^2\); in contrast mechanical energy conservation after the step gives \(m\dot x^2/(kL^2)=y[w-y(1-y)]/(1-y)\). At \(a<1/2\) the threshold is \(w=a(1-a)\), and the kinetic term is proportional to \(a-y\) close to contact, so the time integrand grows only as \((a-y)^{-1/2}\). At \(a\ge1/2\) and threshold \(w=1/4\), \(w-y(1-y)=(y-1/2)^2\), giving a nonintegrable time singularity even at exactly \(a=1/2\). For \(a=.25,\ .5,\ .6\), the pairs \((w_s,w_d)\) are \((.28125,.1875),\ (8/27,.25),\ (8/27,.25)\); identical threshold voltages in the last two cases do not imply that the limiting points have the same location relative to the stop.
+
+**Negative controls and scope.** With \(d=3g\) the quasistatic stiffness is still positive when the branch reaches the stop, yet a step at \(V_d/V_s=\sqrt{2/3}\) just touches the stop. With \(d=g\), time-to-contact at the step threshold is infinite, not merely long. A finite series capacitance makes the precontact electrostatic force finite even as the physical gap tends to zero; it does not model dielectric breakdown, impact, stiction, fringing or coupled electrical transients. The slow result is branch following, not capture into equilibrium under an arbitrary waveform without damping. No first-answer failure, feature change, apparatus data, or Lean verification.
