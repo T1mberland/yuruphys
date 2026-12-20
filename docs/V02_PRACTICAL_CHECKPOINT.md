@@ -1391,3 +1391,43 @@ Thus its echo equals its free envelope. The free fit fixes the one-time phase va
 **Independent check.** In dimensionless units \(\sigma=\tau=1\), partition \([0,x]\) into 400 equal bins of width \(d\). The covariance integrated over a same-bin square is \(2(d-1+e^{-d})\); over bins separated by \(\ell\ge1\) positions it is \(e^{-d(\ell-1)}(1-e^{-d})^2\). Sum with the sign of each bin for the echo, dividing the final variance by two. At \(x=10^{-4},0.3,2,10\) the largest discrepancy in either exponent is \(2.2\times10^{-14}\). At \(x=2\), \(\chi_{\rm free}=1.1353352832\) and \(\chi_{\rm echo}=0.3361824814\). The small-\(x\) echo exponent divided by \(x^3\) is \(0.0833302\) at \(10^{-4}\), close to \(1/12\).
 
 **Negative control and scope.** The fitted independent-increment model predicts \(1.1353352832\) for both exponents at \(x=2\), despite its exact free fit at every time. This is not non-identifiability within stationary centered Gaussian detuning models: for a continuous stationary covariance, the second derivative of the free exponent recovers that covariance at positive lag. The independent-increment comparison intentionally drops stationarity of the detuning and does not reset its preparation clock at the pulse. No finite pulses, population relaxation, or quantum-bath back action. No observed solver failure and no implementation change. Hand and numerical checks only, not a Lean proof.
+
+## D68. Exceptional-point splitting and a fixed-drive measurement
+
+**Physical source.** Wolfgang Langbein, [No exceptional precision of exceptional-point sensors](https://doi.org/10.1103/PhysRevA.98.023805) (2018), distinguishes complex eigenvalue splitting from a measurable signal. This trial isolates a passive two-mode transfer function and two stipulated detector noise models. Base: `e4a17bdcb5a3c5f45325100b4ab34a94e21b17a35239c73e80842dfb90a88716`. No source or expected conclusion was supplied to the solver.
+
+<details>
+<summary>Exact task and unedited first answer</summary>
+
+> Solve this unseen physics derivation independently without tools; preserve the first answer. Two passive coupled modes in a rotating frame have effective matrix H(δ)=[[δ−i(γ+g),g],[g,−i(γ−g)]], with γ>g>0 and real detuning δ. With a unit coherent drive on mode 1 at real frequency ω, let the complex amplitude readout on mode 2 be A(ω,δ)=[(ωI−H(δ))^(-1)]_(2,1). Derive the eigenvalues and their splitting near δ=0. Then derive the complex amplitude and intensity response at the fixed drive ω=0, to their first nonvanishing orders in δ. Under i.i.d. additive centered Gaussian noise of fixed variance on each measured real quadrature, what scaling of detectable |δ| with number N of repeats follows for a phase-selected quadrature? What could you infer for a detector with fixed additive Gaussian noise on intensity instead? State what this does and does not say about other readouts and noise models.
+
+The eigenvalues are
+\[
+\lambda_\pm=\frac{\delta}{2}-i\gamma\pm\sqrt{\frac{\delta^2}{4}-ig\delta}.
+\]
+At \(\delta=0\), they coalesce at \(-i\gamma\) with only one eigenvector. For small nonzero real \(\delta\), up to branch labeling,
+\[
+\lambda_+-\lambda_-=2\sqrt{g|\delta|}\,e^{-i\,\operatorname{sgn}(\delta)\pi/4}
+\bigl[1+O(|\delta|/g)\bigr].
+\]
+
+At \(\omega=0\) the inverse matrix gives
+\[
+A(0,\delta)=\frac{g}{-\gamma^2-i(\gamma-g)\delta}
+=-\frac{g}{\gamma^2}+i\frac{g(\gamma-g)}{\gamma^4}\delta+O(\delta^2).
+\]
+In particular, the first change is in the imaginary quadrature. The intensity is
+\[
+|A(0,\delta)|^2=\frac{g^2}{\gamma^4+(\gamma-g)^2\delta^2}
+=\frac{g^2}{\gamma^4}-\frac{g^2(\gamma-g)^2}{\gamma^8}\delta^2+O(\delta^4).
+\]
+
+For independent repeats with fixed Gaussian quadrature noise, the sample-mean noise scales as \(N^{-1/2}\). Selecting the imaginary quadrature, whose mean shift is linear and nonzero, gives detectable \(|\delta|\) of order \(N^{-1/2}\) at fixed false-alarm rate and power. With instead independent, fixed-variance additive Gaussian noise on intensity, the quadratic mean shift gives \(N^{-1/4}\); intensity at this drive cannot distinguish the signs of \(\delta\), even without noise.
+
+The square-root eigenvalue splitting is not a square-root signal in this fixed-drive transfer function: the drive lies away from the complex pole, and the transfer function is analytic in \(\delta\) near zero. These exponents are specific to the stated measurement and noise models, not bounds on other drive frequencies, readouts, or noise models.
+
+</details>
+
+**Independent check.** Eliminate the first-mode amplitude from the two linear equations for the driven steady state, giving the denominator \((\omega+i\gamma)^2-(\omega+i(\gamma-g))\delta\). Use \(\gamma=2,g=1\). For \(\delta=10^{-1},10^{-2},10^{-3}\), the absolute complex eigenvalue splitting divided by \(\sqrt{\delta}\) is \(2.0003124,2.0000031,2.0000000\); the driven imaginary part divided by \(\delta\) is \(0.0624610,0.0624996,0.0625000\); the intensity change divided by \(\delta^2\) is \(-0.00390381,-0.00390623,-0.00390625\). The defect at zero follows because \(H(0)+i\gamma I\) is nonzero and squares to zero. For fixed Gaussian variance the sample mean is sufficient; standardizing its mean displacement by its standard deviation gives the local detection scaling.
+
+**Negative control and assumptions.** At \(\omega=1\), with the same parameters, the intensity is \(1/[(3+\delta)^2+(4-\delta)^2]\); its derivative at zero is \(2/625\), nonzero (central difference at \(10^{-4}\): \(0.003199999995\)). Thus the quadratic intensity response is not a universal intensity limitation even in this same model. Keep real fixed drive, strict loss, calibrated baseline and parameters, coherent steady state, independent repeats, and the noise law attached to each stated readout. No claim of a realistic detector sensitivity, resource optimum, or leading precision for all exceptional-point devices. No observed solver failure and no implementation or Lean change.
