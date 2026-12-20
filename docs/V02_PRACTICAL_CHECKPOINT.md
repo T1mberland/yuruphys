@@ -1597,3 +1597,43 @@ No slip forces a cross-film velocity gradient, so the long-wave flow is resisted
 **Independent check.** Solve the two surface traction equations as a numerical \(2\times2\) linear system, imposing dimensionless normal traction \(+1\) and zero shear on the wall-admissible basis in each case. Define \(m=W(kh)\) for this unit drive, so \(\Gamma=(\gamma k/\mu)m\). At \(kh=0.01,0.05,0.2\), the no-slip \(m/(kh)^3\) is \(0.3332733,0.3318401,0.3109662\); the double-shear-free \(m/(kh)\) is \(0.2500000,0.2500000,0.2499912\). At \(kh=8\) the two mobilities are \(0.4999837,0.4999981\), approaching the half-space value \(1/2\). Positive mobility under positive traction combined with the restoring surface stress checks the decay sign.
 
 **Negative control and assumptions.** At fixed finite Navier length \(b\ge0\) the pressure-driven shallow-film flux is \(-(h^3/3+b h^2)p_x/\mu\): integrate \(\mu u_{zz}=p_x\) with \(u_z(h)=0\) and \(u(0)=b u_z(0)\). Capillary pressure \(p=-\gamma\eta_{xx}\) and mass conservation give \(\Gamma\sim(\gamma/\mu)(h^3/3+b h^2)k^4\), not the \(k^2\) of an exactly shear-free wall. The limits of infinite slip and long wavelength therefore cannot be interchanged. Keep fixed mean thickness and prescribed linearized small amplitude, no air stress or gravity, and the creeping-flow assumption in both regimes; a geometrically shallow film by itself does not justify neglect of inertia with a shear-free wall. No failure in the blind answer; no Lean claim, code change, or hardware inference.
+
+## D72: Polarized fluorescence cannot see instantaneous antipodal flips
+
+**Physical source and scope.** [*Dynamics of the Orientational Factor in Fluorescence Resonance Energy Transfer*](https://pmc.ncbi.nlm.nih.gov/articles/PMC6276794/) (section “Autocorrelation Function of κ²”) documents the single-rotor second-rank \(6D\) decay. The extra Poisson antipodal flip is an idealized contrast, not a mechanism inferred from the paper or its experiments. Baseline: `3125ab8b0022ba2f21cff8b64bd09a86e756758fdfe79eba816bdbf44b56bd96` on Draft #28. No tool changes or Lean verification.
+
+**Unseen input (exact user-level problem).** An ensemble of identical independent polar rotors has orientation u on the unit sphere; between flipping events it diffuses isotropically with generator D Δ_{S²}. At independent Poisson times of rate λ it instantaneously reverses orientation u→−u, an idealized jump. Before a pulse it is uniform. Select the excited ensemble with weight u_z². The two fluorescence intensities in a fixed viewing direction are proportional to the selected ensemble means of u_z(t)² and u_x(t)², multiplied by the same arbitrary positive survival factor S(t). Derive both intensities up to common normalization and r=(I_z−I_x)/(I_z+2I_x). Separately find C(t)=E[u(t)·u(0)] in the uniform unselected equilibrium ensemble. Determine what D and λ could be identified from each trace and from both, and whether time correlations of an ideal continuously monitored director tensor u(t)u(t)^T (not noisy measurement) can distinguish λ. Clearly distinguish the instantaneous jump model from resolving the time path of a finite physical turn.
+
+<details>
+<summary>First blind answer (unmodified)</summary>
+
+The generator is \(L=D\Delta_{S^2}+\lambda(A-\mathrm{Id})\), where \(Af(u)=f(-u)\). On degree-\(\ell\) spherical harmonics it has eigenvalue \(-D\ell(\ell+1)-\lambda[1-(-1)^\ell]\). Thus antipodal flips affect odd harmonics only.
+
+Write \(\langle\cdot\rangle_0\) for uniform spherical expectation. At the pulse, the selected expectation is \(\langle u_z^2 f\rangle_0/\langle u_z^2\rangle_0\). Since \(\langle u_z^2\rangle_0=1/3\) and \(\langle u_z^4\rangle_0=1/5\) (the uniform sphere’s \(z\)-coordinate is uniform on \([-1,1]\)), the selected \(z\)-square mean is \(3/5\). The two transverse means are equal and sum to \(2/5\), so each is \(1/5\). Each \(u_i^2-1/3\) is a degree-two harmonic. Hence, with a single common normalization \(K\),
+\[
+I_z(t)=KS(t)\!\left(\frac13+\frac4{15}e^{-6Dt}\right),\qquad
+I_x(t)=KS(t)\!\left(\frac13-\frac2{15}e^{-6Dt}\right),
+\qquad
+r(t)=\frac25 e^{-6Dt}.
+\]
+The denominator is exactly \(KS(t)\), even with arbitrary survival. The two polarization traces together (or \(r\) alone) identify \(D\), but not \(\lambda\). An individual raw intensity, with completely unknown \(S(t)\), cannot identify either: a change in \(D\) can be absorbed by a positive rescaling of the survival function.
+
+The coordinate functions are degree-one harmonics, so \(\mathbb E[u(t)\mid u(0)]=e^{-(2D+2\lambda)t}u(0)\). Since \(|u(0)|=1\),
+\[
+C(t)=e^{-2(D+\lambda)t}.
+\]
+The polar correlation generally identifies only \(D+\lambda\) (if that sum is zero, nonnegativity forces both to be zero). Together the polarization anisotropy and polar correlation identify \(D\) and \(\lambda\) separately.
+
+For the complete director path, couple the process as \(u(t)=(-1)^{N(t)}v(t)\), where \(v(t)\) is spherical diffusion with coefficient \(D\) and \(N\) an independent Poisson process of rate \(\lambda\). Antipodal symmetry of the diffusion verifies this construction. Then \(u(t)u(t)^\mathsf T=v(t)v(t)^\mathsf T\) simultaneously for all \(t\). Thus no time correlations, or any other statistic of the continuously observed director path, distinguish \(\lambda\). A resolved finite-duration turn is different: a continuous rotation from \(u\) to \(-u\) must pass through other axes, so the director traces a nonconstant loop even though the endpoints coincide. In fact, the continuous director path can be lifted after choosing an initial sign, retaining the turn’s endpoint sign relative to its start. The instantaneous model erases that intermediate path; what can be inferred for finite turns requires a model for how they occur and are observed.
+
+</details>
+
+**Independent check.** In the axial coordinate \(x=u_z\), the diffusion operator on functions of \(x\) is \(D[(1-x^2)\partial_x^2-2x\partial_x]\). The selected axial law is \((3/2)x^2\,dx\) on \([-1,1]\). Propagating \(x^2\) as \(a(t)+b(t)x^2\) gives \(a'=2Db,\ b'=-6Db\); propagating \(x\) as \(c(t)x\) gives \(c'=-2(D+\lambda)c\). This derives the factors without the harmonic eigenvalue formula. Numerical check: RK4 (2000 steps to \(t=1\)), Simpson integration of the selected mean on 2000 subintervals, \(I_x=(1-I_z)/2\) with the common factor divided out:
+
+| \(D\) | \(\lambda\) | \(I_z/(KS)\) | \(I_x/(KS)\) | \(r(1)\) | \(C(1)\) |
+|---:|---:|---:|---:|---:|---:|
+| 0.4 | 0.3 | 0.357524788 | 0.321237606 | 0.036287181 | 0.246596964 |
+| 0.4 | 0.8 | 0.357524788 | 0.321237606 | 0.036287181 | 0.090717953 |
+| 0.6 | 0.1 | 0.340619659 | 0.329690170 | 0.010929489 | 0.246596964 |
+
+**Assumption ledger and negative controls.** Uniform sphere before the pulse, coincident selection and emission axes, equal transverse channels, isotropic diffusion, independent memoryless sign reversals, and orientation-independent survival shared by both intensities. Readouts resolving a polar sign need not hide flips (rows 1–2); a polar trace alone cannot generally separate diffusion from flips (rows 1 and 3). With \(D=0,\lambda>0\), fluorescence stays at \(r=2/5\) while polar correlation decays. A finite-duration resolved turn invalidates the pathwise identity. No actual solver failure was observed and no implementation was changed; documentation CI is tracked separately.
