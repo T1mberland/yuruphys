@@ -428,3 +428,56 @@ Nonconstancy gives \(a_1=a_2=r\). Distinct critical densities then force \(r=1\)
 **Independent check.** With point-lens source offset \(0.5\), the scalar equation gives image positions \(1.2807764,-0.7807764\). Direct Fermat evaluation, before and after adding the positive sheet for \(a=.8\), gives delay differences \(1.01032113,0.80825690\); the unsigned flux ratio remains \(2.69087346\). The signed magnifications shift from \(1.59141031,-.59141031\) to \(2.48657861,-.92407861\). Independent calibration of the unlensed angular-source profile or magnification is not part of the image-only problem. In the two-source argument, the essential constraint is that both planes see the same added **physical** density, not the same independently adjustable dimensionless convergence.
 
 **Premises and verdict.** Single-plane thin-lens optics, surface-brightness conservation, ideal uniform sheet, unknown static source profile for the resolved imaging argument. Comparing a delay at fixed distance is different from fitting a fixed observed delay with variable distance. Multiple deflectors and data over finite image regions are outside the no-common-sheet argument. First answer correct; no feature change, Lean verification or astronomy data fit.
+
+# D106 — Two complementary fractional Talbot images can miss the same grating phase
+
+Primary optics references: [Berry and Klein, Integer, fractional and fractal Talbot effects](https://doi.org/10.1080/09500349608232876) and [Banaszek et al., finite shifted-copy formulation](https://doi.org/10.1364/OE.2.000169). Baseline: `a9a4dba76b03236e19ed067cedca7155c7aa3f62696ebab64e3490cd43220a17`. No tools or sources supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently from the information below. Do not use tools or look anything up. Return your first complete derivation and limits of the claims.
+
+A normally incident monochromatic plane wave traverses an infinite one-dimensional, lossless thin phase grating with transmission f(x)=exp(i phi(x)), real smooth periodic phi of period p. In scalar Fresnel propagation with common carrier removed, Fourier order m acquires factor exp(-i*pi*lambda*z*m^2/p^2). Define Z=2p^2/lambda. A camera measures normalized intensity, not complex field. Derive the exact complex field and camera intensity at z=Z/4 and z=3Z/4 in terms of the grating. Do the two full noiseless intensity profiles suffice to recover the phase up to a global constant, even if the phase is arbitrarily weak and the x-origin is calibrated? Give an explicit pair with fundamental period p if recovery fails. Is it possible to distinguish your example pair at a different distance within this same propagation model? Show why, analytically, at least to the first nonzero order with explicit control of what is being approximated. Do not claim an experimental result.
+
+</details>
+
+<details>
+<summary>First independent response (unmodified)</summary>
+
+Let \(T_z\) be the Fresnel propagator and write \(a=f(x)\), \(b=f(x+p/2)\). Since a half-period shift multiplies Fourier order \(m\) by \((-1)^m\), the even and odd order parts of \(f\) are \((a+b)/2\) and \((a-b)/2\), respectively. At \(Z/4\), the propagation multiplier is \(1\) on even orders and \(-i\) on odd orders; at \(3Z/4\), it is \(1\) and \(+i\). Thus
+\[
+T_{Z/4}f=\frac{a+b-i(a-b)}2,\qquad
+T_{3Z/4}f=\frac{a+b+i(a-b)}2.
+\]
+Equivalently, with \(\mu=(\phi(x)+\phi(x+p/2))/2\) and \(d=(\phi(x)-\phi(x+p/2))/2\), these are \(e^{i\mu}(\cos d+\sin d)\) and \(e^{i\mu}(\cos d-\sin d)\). The normalized intensities are therefore
+\[
+I_{Z/4}(x)=1+\sin(\phi(x)-\phi(x+p/2)),\qquad
+I_{3Z/4}(x)=1-\sin(\phi(x)-\phi(x+p/2)).
+\]
+
+Any real, \(p/2\)-periodic addition to \(\phi\) is invisible at both planes. For example, with \(k=2\pi/p\), take
+\[
+\phi_1(x)=\varepsilon\cos(kx),\qquad
+\phi_2(x)=\varepsilon\bigl(\cos(kx)+\cos(2kx)\bigr).
+\]
+For every \(\varepsilon>0\), both phases have fundamental period \(p\) by their nonzero first Fourier coefficient. So do their transmissions: if \(e^{i\phi(x+h)}=e^{i\phi(x)}\), continuity forces \(\phi(x+h)-\phi(x)\) to be a constant multiple of \(2\pi\), and averaging over \(p\) forces that constant to be zero. The profiles coincide pointwise at the calibrated origin, and the phase difference is nonconstant. Taking \(\varepsilon\) as small as desired gives the weak-phase counterexample.
+
+At \(z=Z/16\), the multiplier on \(m=\pm2\) is \(-i\). Hence linearizing the **field**, \(T_z e^{i\phi}=1+iT_z\phi+O(\varepsilon^2)\), gives
+\[
+I_2(x;z)-I_1(x;z)=2\varepsilon\cos(2kx)+O(\varepsilon^2).
+\]
+For an explicit uniform bound, use the absolute Fourier coefficient sum \(\|\cdot\|_A\), which is submultiplicative, dominates the supremum norm, and is preserved by \(T_z\). For \(A=\|\phi\|_A\), the exponential series bounds the field remainder by \(e^A-1-A\) and the full field perturbation by \(e^A-1\). Consequently
+\[
+\bigl\||T_z e^{i\phi}|^2-1-2\operatorname{Re}(iT_z\phi)\bigr\|_\infty
+\le 2(e^A-1-A)+(e^A-1)^2.
+\]
+For \(A\le0.1\) this is at most \((e^{0.1}+e^{0.2})A^2\). Since the two \(A\)'s are \(\varepsilon\) and \(2\varepsilon\), the intensity difference remainder is bounded by \(12\varepsilon^2\) for \(0<\varepsilon\le 1/20\). At \(x=0\) the difference is thus strictly positive. This distinguishes the pair analytically within the given Fresnel model; it is not an experimental claim or a general uniqueness claim for the third plane.
+
+</details>
+
+Independent check: with \(t=2\pi x/p\), choose \(\phi_0=\epsilon\cos t\), \(\phi_1=\epsilon(\cos t+\cos2t)\). Both have fundamental period \(p\). The half-period differences agree exactly, so at both quarter distances the intensity profiles are identical. At \(z=Z/16\), order 2 acquires \(-i\). The first intensity difference is \(2\epsilon\cos2t\). In the Wiener norm (absolute sum of Fourier coefficients), propagation is an isometry; the phase exponential remainder is bounded by \(r=e^{|\epsilon|A}-1-|\epsilon|A\) for \(A=\|g\|_{\mathcal A}\) and \(\phi=\epsilon g\). The intensity remainder is bounded uniformly by \(2r+(e^{|\epsilon|A}-1)^2\). For \(A=1,2\) and \(\epsilon=.01\), their sum is below .0011, so the difference at \(t=0\) is strictly positive. In an independent 128-point direct DFT, with modes \(-64,\ldots,63\) and multiplier \(\exp(-2\pi i(z/Z)m^2)\), the maximum grid difference at either quarter plane was \(3.7\times 10^{-14}\); the two intensities at \(t=0\) at \(Z/16\) were 1.0077038755 and 1.0277776878. Numerical roundoff is not the exact proof.
+
+Scope: scalar paraxial, periodic, lossless transmission and coherent illumination; camera intensities with aligned coordinates, not phase readout. A third plane distinguishes the explicit pair but this is not a general three-plane uniqueness theorem. No real detector test, Lean verification, or feature change.
+
+Disposition: the first response passed all requested checks. In particular, it treated the camera signal as intensity, preserved the fundamental period in its negative control, and controlled the weak-phase expansion rather than claiming exact recovery from an approximation. No observed need to change the verifier.
