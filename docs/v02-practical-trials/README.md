@@ -225,3 +225,62 @@ A contact midpoint averages the times when the separation crosses a specified co
 Halving \(e\) reduces the corrected residual by a factor of about 8, while the nominal-angle residual roughly halves. At \(\omega=\pi/2\), the exact calculation gives zero. The finite-inclination correction can have either sign: the signed span increases for \(e\cos\omega>0\) and decreases for \(e\cos\omega<0\).
 
 **Premises and verdict.** The expansion holds locally at fixed inclination, not as a bound uniform all the way to face-on. Inclination and physical overlap must be checked separately; a light-curve fitted midtime is not what was calculated. No Rømer delay or brightness asymmetry is modeled. First solution correct, including the cubic remainder and the observational caveat. Hand and numerical check only; no Lean or feature change.
+
+# D102 — Pulsar braking index does not uniquely determine the obliquity
+
+Companion to [the v0.2 practical checkpoint](../V02_PRACTICAL_CHECKPOINT.md). Primary reference: [Philippov, Tchekhovskoy, and Li](https://arxiv.org/abs/1311.1513), §§3 and 5, especially the unit-coefficient approximation to the torque fits and the first integral. Baseline: 186778453f24ee9dbc62542dd54bed519e41c1d5f0921a4cdf470c8ab0b87100. No tools or references were supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently without tools or references; give one complete final with reasoning. An idealized isolated pulsar obeys dΩ/dt = −K Ω³(1+sin²α), dα/dt = −K Ω² sinα cosα, with Ω>0, 0≤α≤π/2, and constant but unknown K>0. Define the intrinsic braking index n=ΩΩ̈/Ω̇². Find a first integral for interior obliquities and the late-time behavior of Ω and α, distinguishing exactly aligned and exactly orthogonal from interior solutions. Compute the exact range of n and determine whether knowing Ω, Ω̇, and n at one epoch identifies α if K is unknown. If not, give an exact calibration of two distinct states with those three observables equal and find a higher timing observable that separates them in this model. State what observing n<3 would and would not imply.
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+For \(0<\alpha<\pi/2\), dividing the evolution equations gives
+\[
+\frac{d\log\Omega}{d\alpha}
+=\frac{1+\sin^2\alpha}{\sin\alpha\cos\alpha}
+=\frac{d}{d\alpha}\log\frac{\sin\alpha}{\cos^2\alpha}.
+\]
+Thus \(C=\Omega\cos^2\alpha/\sin\alpha>0\) is constant. Since
+\[
+\frac{d}{dt}\Omega^{-2}=2K(1+\sin^2\alpha),
+\]
+the spin tends to zero; the first integral then forces \(\alpha\to0\). The derivative above tends to \(2K\), so
+\[
+\Omega\sim(2Kt)^{-1/2},\qquad
+\alpha\sim C^{-1}(2Kt)^{-1/2}.
+\]
+The endpoints are invariant. If initially aligned, \(\Omega^{-2}=\Omega_0^{-2}+2Kt\) and \(\alpha=0\). If initially orthogonal, \(\Omega^{-2}=\Omega_0^{-2}+4Kt\) and \(\alpha=\pi/2\), so \(\Omega\sim(4Kt)^{-1/2}\).
+
+Set \(x=\sin^2\alpha\). Then \(\dot x=-2K\Omega^2x(1-x)\), and differentiating the spin-down law yields
+\[
+n=3+\frac{2x(1-x)}{(1+x)^2},\qquad
+\frac{dn}{dx}=\frac{2(1-3x)}{(1+x)^3}.
+\]
+The exact range is \([3,13/4]\): the minimum occurs at both endpoints, the maximum only at \(x=1/3\). Every strictly intermediate value gives two obliquities. The spin data fix only \(A=-\dot\Omega/\Omega^3=K(1+x)\), so unknown \(K\) does not remove the ambiguity. For any given \(\Omega>0\) and \(A>0\), take
+\[
+(x_1,K_1)=(1/5,5A/6),\qquad (x_2,K_2)=(1/2,2A/3).
+\]
+These distinct interior states have the same \(\Omega,\dot\Omega,n\), with \(n=29/9\).
+
+The third spin derivative separates them. In dimensionless form,
+\[
+m=\frac{\Omega^2\dddot\Omega}{\dot\Omega^3}
+=n(2n-1)+\frac{\Omega\dot n}{\dot\Omega}
+=n(2n-1)+\frac{4x(1-x)(1-3x)}{(1+x)^4}.
+\]
+The correction is \(10/81\) at \(x_1\) and \(-8/81\) at \(x_2\). More generally it has opposite signs on the two interior branches. The two endpoint states at \(n=3\) are different: with \(K\) rescaled so \(A\) agrees, their entire spin histories agree, so no higher spin derivative can separate them.
+
+A reliably measured intrinsic \(n<3\) rules out the stated constant-\(K\) evolution model for every obliquity. It does not by itself establish increasing obliquity, a changing \(K\), or any particular alternative torque.
+
+</details>
+
+**Independent checks.** The maximum follows without calculus from
+\(13/4-n=(1-3x)^2/[4(1+x)^2]\). The matched pair has third indices \(53/3\) and \(157/9\). To check directly against the torque ODE, initialize \(\Omega=1,\ \alpha=\arcsin\sqrt{x},\ K=(1+x)^{-1}\); integrate one RK4 step in each direction with \(h=10^{-4}\), evaluate the spin-down rate at both ends, and take central first and second differences of that rate. The first index was 3.22222245 and 3.22222244, the third index 17.66666782 and 17.44444551. Negative control: the exactly aligned case with \(K=1\) and exactly orthogonal case with \(K=1/2\) instead coincide at every time when initial spins agree. A higher derivative cannot distinguish that pair.
+
+**Premises and verdict.** Constant \(K\), unit coefficients in both torques, fixed moment of inertia implicit in the spin ODE, no glitches or measurement noise. A measured \(n<3\) does not name the missing physics. Formal identifiability from the third derivative does not imply the derivative can be measured with useful precision. First answer correct; no feature change, Lean verification, or data fit.
