@@ -379,3 +379,52 @@ A nonperturbing out-of-loop detector with additive noise independent of the moti
 **Independent check.** Set \(u=\dot x+g\eta\). Then the stable first-order system for \((x,u)\) is driven by white inputs of covariance intensities \(A\) in the \(u\) equation and \(B\) along \((-g,\Gamma g)\). Its stationary covariance satisfies \(P_{xu}=-Bg^2/2\), \(2\Gamma P_{uu}=-2\omega_0^2P_{xu}+\Gamma^2Bg^2+A\), and \(\omega_0^2P_{xx}=P_{uu}-\Gamma P_{xu}-\Gamma Bg^2\), giving the same position variance without using spectral integrals. \(P_{uu}\) is not the velocity variance. With \(m=\gamma=\omega_0=S_F=S_\eta=1,\ g=4\), the position variance rises from \(0.5\) to \(1.7\) and the in-loop line drops from \(2\) to \(0.08\). Even the true line drops from \(1\) to \(0.68\) in this second negative control. Therefore a correct out-of-loop measurement at that frequency alone can still miss the net increase.
 
 **Premises and verdict.** White readout noise and ideal differentiation are the reason the kinetic quantity diverges; a physical controller rolls off, and a different noise or bandwidth model can change the energy optimum. Position suppression does not prove equipartition or a thermodynamic temperature. First solution correct; the floor-subtraction inequality is strict only at nonzero gain and nonzero frequency. No feature change, Lean verification, or apparatus measurement.
+
+# D105 — Identical strong-lens images need not give the same Hubble constant
+
+Companion to [the v0.2 practical checkpoint](../V02_PRACTICAL_CHECKPOINT.md). Primary references: [Schneider and Sluse on the mass-sheet and source-position transformations](https://arxiv.org/abs/1306.4675), [Schneider on multi-plane systems](https://arxiv.org/abs/1406.6152). Baseline: 2ba2b2fa15b355b464d33df73419afab9f35bee7e16e97cef14b169f2dd03686. No tools or references were supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently without tools or references; give one complete final with reasoning. In a single thin gravitational lens plane with dimensionless lens potential ψ, consider modifying ψ by multiplying by a>0 and adding b|θ|²/2. Starting from the lens equation and Fermat potential, find whether b and a rescaling of the unknown source can preserve all image-plane maps (including a resolved image of a source of unknown brightness profile). Derive the changes in absolute and relative magnification, Fermat-potential differences, modeled delays at fixed time-delay distance, and inferred H₀ at fixed observed delay with fixed dimensionless cosmology. Give a concrete nonzero-delay two-image counterexample to inferring H₀ from image geometry and relative fluxes alone. Then, at fixed cosmological distance ratios, assume a single physical deflector plane and two non-deflecting source planes with distinct critical surface densities. Can one rescale the same nonconstant physical density and add one uniform physical sheet, preserving the global mass-sheet degeneracy for both sources simultaneously? State exactly what this does not prove for real data or multiple deflector planes.
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+The mass-sheet transformation is
+\[
+\psi_a(\theta)=a\psi(\theta)+(1-a)\frac{|\theta|^2}{2},
+\qquad \beta_a=a\beta,\quad a>0.
+\]
+Indeed, the transformed lens equation gives
+\[
+\theta-\nabla\psi_a(\theta)
+=a\bigl(\theta-\nabla\psi(\theta)\bigr)+(1-a-b)\theta
+\]
+when the quadratic coefficient is \(b\). Thus \(b=1-a\) gives the global source rescaling. Even for a single pair of distinct images of the same source point, requiring them to remain images of the same transformed point forces \(1-a-b=0\): subtract the transformed lens equations. The lens map itself is not unchanged in absolute source coordinates. What is unchanged is the image data: if \(S\) is the unknown source brightness, take \(S_a(u)=S(u/a)\). Surface-brightness conservation then gives \(S_a(\beta_a(\theta))=S(\beta(\theta))\) pointwise, including for fully resolved images.
+
+The Jacobian becomes \(A_a=aA\), so the signed magnification becomes \(\mu_a=\mu/a^2\), with the same scaling for \(|\mu|\). Critical curves and parities are unchanged, as are relative magnifications and observed image flux ratios; the unknown unlensed source flux scales by \(a^2\).
+
+For the Fermat potential \(\phi(\theta;\beta)=\frac12|\theta-\beta|^2-\psi(\theta)\), direct expansion yields
+\[
+\phi_a(\theta;a\beta)=a\phi(\theta;\beta)+\frac{a(a-1)}2|\beta|^2.
+\]
+The last term cancels between images of the same source point. Thus \(\Delta\phi_a=a\Delta\phi\), and the modeled delay \(\Delta t=(D_{\Delta t}/c)\Delta\phi\) scales by \(a\) at fixed \(D_{\Delta t}\). Fitting a fixed nonzero observed delay instead gives \(D_{\Delta t,a}=D_{\Delta t}/a\). With redshifts and dimensionless cosmology fixed, \(D_{\Delta t}\propto H_0^{-1}\), so \(H_{0,a}=aH_0\).
+
+**Concrete counterexample.** In units of the point lens’s Einstein radius, let \(\psi(\theta)=\log|\theta|\) and put the source at \((3/2,0)\). Its images are at \((2,0)\) and \((-1/2,0)\). Their signed magnifications are \(16/15\) and \(-1/15\), from \(\det A=1-|\theta|^{-4}\), and the second image’s Fermat potential minus the first is \(15/8+2\log 2>0\). The model \(\psi_{1/2}=\frac12\log|\theta|+\frac14|\theta|^2\), with source \((3/4,0)\), has the same image positions and \(16:1\) flux ratio but half the Fermat difference. Even with the observed delay supplied, the two models fit it with different \(H_0\): the second infers half the first.
+
+**Two source planes.** For a single physical deflector, let \(\kappa_i(\theta)=\Sigma(\theta)/\Sigma_{{\rm crit},i}\), and try \(\Sigma'=r\Sigma+s\) for a common constant sheet \(s\). A global mass-sheet transformation for each source would require
+\[
+(r-a_i)\Sigma(\theta)+s=(1-a_i)\Sigma_{{\rm crit},i}
+\quad\text{for all }\theta.
+\]
+Nonconstancy gives \(a_1=a_2=r\). Distinct critical densities then force \(r=1\) and \(s=0\). This rules out only this exact global transformation by a common rescaling and one physical sheet at fixed distance ratios. It does not establish a unique mass model or \(H_0\) from real data: images constrain only finite regions, and other exact or approximate degeneracies are not excluded. Nor does the argument exclude generalized mass-sheet transformations with multiple deflector planes, where the rays are deflected successively and sheets can be placed on different planes.
+
+</details>
+
+**Independent check.** With point-lens source offset \(0.5\), the scalar equation gives image positions \(1.2807764,-0.7807764\). Direct Fermat evaluation, before and after adding the positive sheet for \(a=.8\), gives delay differences \(1.01032113,0.80825690\); the unsigned flux ratio remains \(2.69087346\). The signed magnifications shift from \(1.59141031,-.59141031\) to \(2.48657861,-.92407861\). Independent calibration of the unlensed angular-source profile or magnification is not part of the image-only problem. In the two-source argument, the essential constraint is that both planes see the same added **physical** density, not the same independently adjustable dimensionless convergence.
+
+**Premises and verdict.** Single-plane thin-lens optics, surface-brightness conservation, ideal uniform sheet, unknown static source profile for the resolved imaging argument. Comparing a delay at fixed distance is different from fitting a fixed observed delay with variable distance. Multiple deflectors and data over finite image regions are outside the no-common-sheet argument. First answer correct; no feature change, Lean verification or astronomy data fit.
