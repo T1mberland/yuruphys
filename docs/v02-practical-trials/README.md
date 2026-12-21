@@ -481,3 +481,50 @@ Independent check: with \(t=2\pi x/p\), choose \(\phi_0=\epsilon\cos t\), \(\phi
 Scope: scalar paraxial, periodic, lossless transmission and coherent illumination; camera intensities with aligned coordinates, not phase readout. A third plane distinguishes the explicit pair but this is not a general three-plane uniqueness theorem. No real detector test, Lean verification, or feature change.
 
 Disposition: the first response passed all requested checks. In particular, it treated the camera signal as intensity, preserved the fundamental period in its negative control, and controlled the weak-phase expansion rather than claiming exact recovery from an approximation. No observed need to change the verifier.
+
+# D107 — A barely occupied spin level sets the threshold isentrope
+
+Primary physics references: [single-ion anisotropy in spin-1 magnets](https://doi.org/10.1088/1367-2630/ab3dba) and [direct magnetocaloric measurements and isentropes near a level crossing](https://doi.org/10.1038/ncomms6321). This trial uses a reduced independent-ion model, not the experimental Hamiltonian from the second reference. Baseline: `305b15e04246b05e7be1b04c6118099ba00b882a61b5338947083a8773698ea1`. No tools or sources supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve from the information below, without tools or lookup. Return your first complete derivation and identify what dynamics the argument does and does not justify.
+
+An ideal equilibrium magnetocaloric model has independent spin-1 ions, each with energy E_m=D*m^2-h*m for m=-1,0,1, D>0, field parameter h with units of energy, and k_B=1. Define an isentrope by the positive-temperature canonical Gibbs entropy per ion being fixed at s in (0,ln 3). Find the behavior of the corresponding temperature as h approaches D from either side for s<ln 2, s=ln 2, and s>ln 2, including the leading scale and leading coefficient whenever T vanishes. Decide whether a positive-T equilibrium point on the same isentrope exists at h=D. Is a model keeping only the two lowest energies adequate in all three cases? Compare the equilibrium idealization with a perfectly isolated ion undergoing unitary evolution under this time-dependent diagonal Hamiltonian. Explain what, if anything, the calculated cooling implies about that isolated evolution or reaching zero temperature in finite time.
+
+</details>
+
+<details>
+<summary>First independent response (unmodified)</summary>
+
+Write \(\epsilon=h-D\) and \(\delta=|\epsilon|\). Near \(D\), shifting the ground energy to zero gives the three levels \(0,\delta,A\), where \(A=2D+\epsilon\) for \(\epsilon<0\) and \(A=2D+2\epsilon\) for \(\epsilon>0\). Set \(x=\delta/T\), \(y=A/T\). The entropy is
+\[
+S=\log(1+e^{-x}+e^{-y})
+ +\frac{x e^{-x}+y e^{-y}}{1+e^{-x}+e^{-y}}.
+\]
+At positive \(T\), \(dS/dT=\operatorname{Var}(E)/T^3>0\). For \(\delta>0\), its range is \((0,\ln3)\); at \(\delta=0\), it is \((\ln2,\ln3)\), so a positive-temperature equilibrium point at \(h=D\) exists exactly for \(s>\ln2\).
+
+- **\(s<\ln2\):** \(T\to0\), since every positive-\(T\) limiting entropy at \(D\) exceeds \(\ln2\). Hence \(y\to\infty\), and the entropy reduces to \(S_2(x)=\ln(1+e^{-x})+x/(1+e^x)\) up to \(o(1)\). As \(S_2\) strictly decreases from \(\ln2\) to \(0\), \(x\to x_s>0\), the unique solution of \(S_2(x_s)=s\). Thus \(T\sim|h-D|/x_s\).
+- **\(s=\ln2\):** Again \(T\to0\) and \(y\to\infty\), but now \(x\to0\). The expansion is
+  \[
+  S-\ln2=-\frac{x^2}{8}(1+o(1))+\frac{(1+y)e^{-y}}2(1+o(1)).
+  \]
+  The two terms balance, giving \(y e^y=(4A^2/\delta^2)(1+o(1))\). With \(L=\ln(A/\delta)\), this yields \(y=2L-\ln L+\ln2+o(1)\), and in particular \(T\sim D/\ln(2D/|h-D|)\) on either side.
+- **\(s>\ln2\):** \(T\to T_*>0\), the unique solution of
+  \[
+  s=\ln(2+e^{-z})+\frac{z e^{-z}}{2+e^{-z}},\qquad z=2D/T_*.
+  \]
+  In fact \(T=T_*+\frac{3T_*}{4D}(h-D)+O((h-D)^2)\): at the crossing, the first-order entropy derivative with respect to field sees only the average slope \(-1/2\) of the two degenerate levels and the slope \(+1\) of the upper level. Thus to first order the gap changes by \(\tfrac32(h-D)\), and maintaining the entropy requires maintaining the gap-to-temperature ratio.
+
+The two-level model is sufficient for the leading asymptotic below \(\ln2\), fails to give a finite \(T\) for nonzero splitting at \(\ln2\) (where the exponentially small upper-level occupation is essential), and cannot realize \(s>\ln2\).
+
+For a perfectly isolated ion the Hamiltonians at all times commute, and populations in the fixed \(m\)-basis are conserved, irrespective of ramp speed. An initially Gibbs-diagonal state therefore keeps exactly the same density matrix, not merely the same entropy. In general it is not Gibbs for the changed field; at the crossing a finite-temperature Gibbs state has equal populations of the two degenerate levels, whereas an initial Gibbs state away from the crossing has unequal populations there. The equilibrium curve assumes a way to redistribute populations, not supplied by this Hamiltonian. Its vanishing \(T\) is a formal limiting statement, not a time estimate, a cooling protocol, or a proof of finite-time attainability or unattainability for more general dynamics. Below \(\ln2\), the limiting ground-space mixture even depends on the side of approach and differs from the equal mixture obtained by taking \(T\to0\) at the crossing itself.
+
+</details>
+
+Independent equilibrium check: label the shifted gaps \(0,\delta,G\), with \(\delta=|h-D|\) and \(G=2D-\delta\) below the crossing, \(G=2D+2\delta\) above it. For any fixed \(h\), the canonical entropy satisfies \(ds/dT=\operatorname{Var}(E)/T^3>0\). At the crossing the range of positive-temperature entropy is \((\ln2,\ln3)\). Use \(x=\delta/T\), \(L=G/T\), and upper-level probability \(w=e^{-L}/(1+e^{-x}+e^{-L})\). Exactly, \(s=(1-w)s_2(x)+H_{\mathrm b}(w)\). At \(s=\ln2\), monotonicity and the crossing range give \(T\to0\); then \(w\to0\), \(s_2\to\ln2\), hence \(x\to0\). Expanding \( \ln2-s_2(x)=x^2/8+O(x^4)\), and \(H_{\rm b}(w)=w(1-\ln w)+O(w^2)\), gives \(x^2/8\sim (L/2)e^{-L}\). Inverting yields \(L+\ln L=\ln(4G^2/\delta^2)+o(1)\), so \(T\sim D/\ln(D/\delta)\). This derivation isolates the exponentially little populated third level that nevertheless fixes the threshold isentrope. It does not establish equilibration or a rate for a finite-time sweep. Away from the crossing, for \(s<\ln2\), \(x\) tends to the positive binary-entropy root; for \(s>\ln2\), \(T\) stays positive and the implicit function theorem applies.
+
+Numerical check: for \(D=1\) from below, solve the exact mixture entropy using \(\ln2-s_2(x)= (x/2)\tanh(x/2)-\log(1+2\sinh^2(x/4))\), avoiding the cancellation from subtracting two entropies close to \(\ln2\). For \(\delta=10^{-2},10^{-4},10^{-8},10^{-16}\), respectively, \(T=0.2028735131,0.1090592385,0.0554689197,0.0277047563\), and \(L+\ln L-\ln(4G^2/\delta^2)=0.11947,0.05353,0.02736,0.01376\). The last gap was varied directly, not computed by subtracting nearly equal floating-point fields. No apparatus measurement or Lean check.
+
+Disposition: the first response correctly separated the three entropy regimes and the isolated, commuting real-time evolution from the assumed equilibrium isentrope. The positive-temperature derivative also checks by differentiating (s): at (h=D), (operatorname{Cov}(E,partial_h E)/operatorname{Var}(E)=(3/2)/(2D)), so (T'(D)=3T_*/(4D)). No reproducible solver failure or verifier change.
