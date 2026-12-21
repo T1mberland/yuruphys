@@ -162,3 +162,66 @@ using \(\phi(u)=1-\mu u+o(u)\). This proves \(qT_d\Rightarrow\mathrm{Exp}(\text{
 Continuity covers the repeated-root case, and the same formula follows from the three linear equations for \(x^2,y^2,xy\). Differentiating at zero reproduces \(-\mu\). In units with \(\Omega=\gamma=1\), \(E[T_d]=3/q\), and the exact transforms at \(s=1\) of \(qT_d\) give \(0.2136752,0.2406739,0.2481266\) for \(q=0.2,0.05,0.01\), approaching \(1/4\). An independent limit argument is \(qN\Rightarrow\mathrm{Exp}(\text{rate }1)\); since \(N\) diverges in probability as \(q\downarrow0\), the sample mean \(T_d/N\) tends in probability to \(\mu\) by the law of large numbers and independence of the branch labels and waits.
 
 **Premises and negative controls.** All emitted photons (including the dark-entry photon) are counted; losing either detection channel changes the first-detected waiting problem. Channel labels can be ignored only after summing their *probabilities* under the stipulated independent channels. At \(q=0\) the atom never enters the dark state and the long-run count rate is \(1/\mu\); at every \(q>0\) the total count is finite almost surely. First-count equality alone would miss even that distinction. Correct first answer; no feature change, Lean verification, or apparatus measurement.
+
+# D101 — Nominal conjunction misses part of the eccentric eclipse timing shift
+
+Companion to [the v0.2 practical checkpoint](../V02_PRACTICAL_CHECKPOINT.md). Primary reference: [Winn, Transits and Occultations](https://arxiv.org/abs/1001.2010), §§2.1 and 2.4 (projected separation and the usual timing approximation). Baseline: fcd03ec1723949aaf6e847bb219a7a9d9cc54374952342da99dcb78f4103893f. The solver received no tools or sources.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve this unseen physics derivation independently, no tools or external references. Give one complete final including reasoning. A planet and star are spheres moving in a Keplerian relative ellipse with semimajor axis a, period P, eccentricity e≪1, inclination i near π/2 held fixed (0<i≤π/2), argument of pericenter ω. Put u=f+ω for true anomaly f, take the front half as sin u>0, and ignore light propagation delays. Define each event time by the local minimum of sky-projected center separation on the corresponding half, assuming the radii permit both eclipses. Derive the signed difference (secondary time minus primary time)/P−1/2 through first order in e without setting i=π/2; test the prescription u=π/2,3π/2 and justify whether the next error can be O(e³), not just O(e²). Distinguish this definition of eclipse center from a contact-time midpoint, minimum observed flux, and claims about detectability. Choose and explain a negative control.
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+Taking the front-half event as primary and the following back-half event as secondary, I get
+\[
+\boxed{\frac{t_{\rm sec}-t_{\rm pri}}P-\frac12
+=\frac{e\cos\omega}{\pi}\bigl(2+\cot^2 i\bigr)+O(e^3).}
+\]
+The expansion is at fixed \(i>0\), including \(i=\pi/2\).
+
+Write \(S(u)=r^2Q(u)\) for squared projected center separation, with
+\[
+Q(u)=1-\sin^2i\,\sin^2u,\qquad
+r=\frac{a(1-e^2)}{1+e\cos(u-\omega)}.
+\]
+The stationarity equation, without dividing by \(Q\), is
+\[
+(1+e\cos(u-\omega))\frac{Q'(u)}2
++e\sin(u-\omega)Q(u)=0.
+\]
+At either circular minimum \(u_0=\pi/2,3\pi/2\), \(Q(u_0)=\cos^2i\) and \(Q''(u_0)/2=\sin^2i>0\). Hence the minima persist analytically for small \(e\), with
+\[
+u_{\rm pri}=\frac\pi2-e\cos\omega\cot^2i+O(e^2),\qquad
+u_{\rm sec}=\frac{3\pi}2+e\cos\omega\cot^2i+O(e^2).
+\]
+At exactly edge-on these angles are exact, since the projected separation vanishes there. Kepler’s time law gives
+\[
+\frac{2\pi}{P}\frac{dt}{du}
+=\frac{(1-e^2)^{3/2}}{(1+e\cos(u-\omega))^2}
+=1-2e\cos(u-\omega)+O(e^2).
+\]
+Integrating between the shifted limits, the increased angular span contributes \(2e\cos\omega\cot^2i\), and the nonuniform angular speed contributes \(4e\cos\omega\), in units of mean anomaly. Prescribing the nominal angles \(\pi/2,3\pi/2\) keeps only the speed term and therefore misses a first-order correction at generic non-edge-on inclinations.
+
+For the cubic remainder, extend the formulas analytically to signed \(e\). Changing \(e\) to \(-e\) shifts both the projected-separation function and the time density by \(\pi\) in \(u\), exchanging the two labeled events. The forward primary-to-secondary interval becomes its complement in one period. The centered timing difference is therefore odd in \(e\), so the quadratic coefficient vanishes.
+
+**Negative control:** Take \(\omega=\pi/2\) at a non-edge-on inclination that still permits both eclipses. The nominal event angles then correspond to pericenter and apocenter. They are exact stationary points and remain the local minima for small \(e\); their mean anomalies differ by exactly \(\pi\). Thus the timing offset is identically zero, despite nonzero eccentricity and generally unequal eclipse durations. An \(e\sin\omega\) timing term would fail this test.
+
+A contact midpoint averages the times when the separation crosses a specified contact threshold. It need not equal the geometric minimum because the separation need not evolve symmetrically in time around that minimum. Minimum observed flux agrees with the geometric center when flux is a strictly increasing function of separation around the minimum, but a flat-bottomed eclipse has no unique minimum-flux time, and asymmetric brightness can shift it. The timing formula alone says nothing about detectability, which also depends on eclipse depth, cadence, noise, and how the light curve is modeled.
+
+</details>
+
+**Independent check.** Bracket the roots of the exact derivative equation in windows of half-width 0.3 rad around the two nominal angles, bisect each, and use \(E=2\operatorname{atan2}(\sqrt{1-e}\sin(f/2),\sqrt{1+e}\cos(f/2))\), \(M=E-e\sin E\), rather than the solver’s time integral. For \(i=83^\circ,\omega=0.4\) rad (both eclipses possible e.g. at \(a/R_\star=5,\ R_{\rm p}/R_\star=0.1\)):
+
+| \(e\) | Exact centered interval | Inclination-corrected linear | Nominal angles, linear |
+| ---: | ---: | ---: | ---: |
+| .01 | .005907815713 | .005907856787 | .005863656403 |
+| .005 | .002953923260 | .002953928394 | .002931828202 |
+
+Halving \(e\) reduces the corrected residual by a factor of about 8, while the nominal-angle residual roughly halves. At \(\omega=\pi/2\), the exact calculation gives zero. The finite-inclination correction can have either sign: the signed span increases for \(e\cos\omega>0\) and decreases for \(e\cos\omega<0\).
+
+**Premises and verdict.** The expansion holds locally at fixed inclination, not as a bound uniform all the way to face-on. Inclination and physical overlap must be checked separately; a light-curve fitted midtime is not what was calculated. No Rømer delay or brightness asymmetry is modeled. First solution correct, including the cubic remainder and the observational caveat. Hand and numerical check only; no Lean or feature change.
