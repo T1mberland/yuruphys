@@ -2321,3 +2321,56 @@ Positive densities and mobilities exclude an invisible species, and \(K>0\) make
 **Independent check.** Treat \(V\) as the signed mobility taking values \(a,-b\) with conductivity weights \(p,q\), and write \(M_j=E[V^j]\). The real and imaginary entries of the conductivity matrix are obtained by averaging \(1/(1+V^2B^2)\) and \(VB/(1+V^2B^2)\) separately. Inverting the real two-by-two matrix yields \(SR=M_1,\ K=M_2-M_1^2,\ SC=2M_1M_2-M_1^3-M_3\). The signed mobility satisfies \(V^2=(a-b)V+ab\) at both points. Consequently \(SC=K(M_1-(a-b))\), recovering the solver's inversion. Direct double-precision substitution on all 125 triples \(a\in\{.25,.5,1,2,4\}, b\in\{.2,.6,1,1.5,3\},p\in\{.1,.3,.5,.7,.9\}\) recovered \(a,b,p\) with maximum absolute error below \(9\times10^{-16}\), using exact model coefficients computed by arithmetic rather than fitted noisy data.
 
 **Negative controls and scope.** The two displayed samples match \(R,K,\rho_{xx}(0)\), but \(SC/u^3\) is 0 versus \(-1.5\). As another consistency check, the coefficient of \(B^4\) in \(S\rho_{xx}\) must be \(-Kd^2\); it cannot determine the sign of \(d\) on its own. If a single carrier is allowed the model has \(K=0\), and mobility and density of the invisible carrier cannot be inferred. Exact identifiability does not ensure precise estimates: uncertainty in \(SC\) is amplified by \(1/K\) in \(d\), and the cubic signal vanishes near compensation. Real data require a field range and errors sufficient to identify curvature and a check for additional bands, field-dependent scattering, or anomalous Hall terms. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D87 — Equal mean stiffness and duty cycle need not give equal stability
+
+**Source and baseline.** [*Enhancing and controlling parametric instabilities in mechanical systems*](https://www.sciencedirect.com/science/article/pii/S2352431621000195) studies a damped mechanical oscillator with square-wave stiffness modulation. This test uses the linear piecewise-constant model, not experimental amplitudes. Draft #28 baseline commit: be85fe05897ede30097f6671fad2aae841778cb869abe9379d4a64d492b042a0. The solver saw only the following prompt.
+
+<details><summary>Exact blind input</summary>
+
+A mechanical oscillator obeys x''+2γx'+ω(t)^2x=0, where γ>0 is constant and ω(t) alternates periodically between constants ω1,ω2>γ for durations t1,t2>0. Displacement and velocity are continuous at the switches. Both frozen systems are asymptotically stable. Determine a necessary and sufficient criterion for exponential decay of every solution, distinguish equality from growth, and give a concrete unstable example. Can two waveforms with the same period, average stiffness and time spent at each stiffness give different stability? Either give an explicit example or prove this impossible; additional switches per period are allowed for this comparison.
+
+</details>
+
+<details><summary>Unedited first solver answer</summary>
+
+Set \(x(t)=e^{-\gamma t}y(t)\) and \(\nu_i=\sqrt{\omega_i^2-\gamma^2}\). Then \(y''+\nu_i^2y=0\) on each segment, and \(y,y'\) are continuous at switches. The segment transfer matrix for \((y,y')\) is
+\[
+R_i(\theta)=
+\begin{pmatrix}
+\cos\theta&\sin\theta/\nu_i\\
+-\nu_i\sin\theta&\cos\theta
+\end{pmatrix},\qquad \theta=\nu_i t.
+\]
+Let \(T=t_1+t_2\), \(\theta_i=\nu_i t_i\), and \(M=R_2(\theta_2)R_1(\theta_1)\). The period matrix for \((x,x')\) is similar to \(e^{-\gamma T}M\): the change of state is \(e^{-\gamma t}\begin{pmatrix}1&0\\-\gamma&1\end{pmatrix}\). Writing \(\tau=\operatorname{tr}M\), we have
+\[
+\tau=2\cos\theta_1\cos\theta_2-
+\left(\frac{\nu_1}{\nu_2}+\frac{\nu_2}{\nu_1}\right)
+\sin\theta_1\sin\theta_2.
+\]
+Since \(\det M=1\), its eigenvalues solve \(\lambda^2-\tau\lambda+1=0\). For \(|\tau|\le2\) they have modulus one, and any Jordan factor is at most linear in the number of periods and is absorbed by exponential damping. For \(|\tau|>2\), their larger modulus is \((|\tau|+\sqrt{\tau^2-4})/2\). Thus **every solution decays exponentially iff**
+\[
+|\tau|<2\cosh(\gamma T).
+\]
+The transfer over any fraction of a period is uniformly bounded, so the discrete criterion implies continuous-time decay. At equality the two damped multipliers are distinct, one \(\pm1\) and the other \(\pm e^{-2\gamma T}\) with the same sign. All solutions are bounded, but the neutral mode is periodic or antiperiodic and does not decay. Above the threshold an eigenmode grows exponentially in magnitude at period endpoints.
+
+For an example, take \(\gamma=1/10\), \(\nu_1=1,\nu_2=4\) (so \(\omega_i^2=\nu_i^2+1/100\)), and \(t_1=\pi/2,\ t_2=\pi/8\). Both angles are \(\pi/2\), and \(M=\operatorname{diag}(-1/4,-4)\). The larger damped multiplier has modulus \(4e^{-\pi/16}>1\).
+
+Now keep the same stiffnesses and total times but use the sequence
+\[
+(1,\pi/6),\quad(2,\pi/16),\quad(1,\pi/3),\quad(2,\pi/16),
+\]
+where each pair gives the stiffness index and duration. The period is still \(5\pi/8\), and the average stiffness is unchanged because the total duration at each stiffness is unchanged. The unequal durations at stiffness 1 ensure this is not just a shorter waveform repeated twice. To compute the new trace, write \(J_i=R_i(\pi/2)\), so \(R_2(\pi/4)=(I+J_2)/\sqrt2\). With \(\alpha=\pi/6,\ \beta=\pi/3\), the trace of \(R_2(\pi/4)R_1(\beta)R_2(\pi/4)R_1(\alpha)\) is
+\[
+-\frac{17}{4}+\frac12
+\left[\left(16+\frac1{16}\right)\sin\alpha\sin\beta
+      -2\cos\alpha\cos\beta\right]
+=-\frac{17}{4}+\frac{225\sqrt3}{128}\approx-1.21.
+\]
+It lies inside \((-2,2)\), so the rearranged waveform is exponentially stable despite having the same period and stiffness averages as the unstable one.
+
+</details>
+
+**Independent check.** For the physical period map \(P\), Liouville's identity gives \(\det P=e^{-2\gamma T}\). With determinant strictly between zero and one, the real quadratic for its eigenvalues has roots inside the unit circle exactly when \(1+\det P>|\operatorname{tr}P|\). This independently yields the reported threshold after removing the factor \(e^{-\gamma T}\). Direct multiplication for the solver's four segments gives trace approximately \(-1.20538\). A second exact control: use \(\nu_1=1,\nu_2=3,\gamma=.1\), with total quarter-wave durations \(t_1=\pi/2,t_2=\pi/6\). This gives multiplier modulus \(3e^{-\pi/15}>1\). Divide each duration into \(1/3\) then \(2/3\), alternating the two stiffnesses twice. The two pair matrices are \(\left(\begin{smallmatrix}2/3&\sqrt3/3\\-\sqrt3&0\end{smallmatrix}\right)\) and \(\left(\begin{smallmatrix}0&\sqrt3/3\\-\sqrt3&-2\end{smallmatrix}\right)\); their product has diagonal \((-1,-1)\) and upper entry zero. Thus even a nontrivial Jordan factor at the undamped trace boundary is absorbed by damping.
+
+**Premises and negative controls.** Constant viscous damping and inertia, linear displacement force, independent prescribed periodic stiffness, no impulses at switch, underdamped segments, and bounded period transfer. Equal stiffness reduces to an ordinary damped harmonic oscillator. Shifting the starting phase of the same waveform conjugates the monodromy; merely exchanging two blocks is therefore not a stability change. The four-block test changes the actual waveform, not the time origin. Finite-time transient amplification and stability of a nonlinear or finite-slew actuator are separate questions. No first-answer failure, feature change, apparatus data, or Lean verification.
