@@ -325,3 +325,57 @@ Finally, the data are invariant under \((\delta,V)\mapsto(-\delta,-V)\). In \((0
 **Independent check.** Direct complex Jones multiplication for \(E_x=0.7+0.2i,\ E_y=0.4-0.5i,\ \delta=0.9\) rad gives \((I,Q,U,V)=(.94,.12,.36,-.86)\). Over 101 angles \(j\pi/101\) the direct detector difference agrees with the harmonic expression to \(4\times10^{-16}\); the negative \(V\) tests the adopted phase convention. A nonzero-circular negative control that also has linear polarization: \((\delta,U,V)=(\pi/2,.2,.2)\) and \((\pi/3,.4,.4/\sqrt{3})\), both with \(Q=0,I=1\), have identical H/V traces, yet differ at the \(45^\circ\) splitter. The circular-only pair in the first answer is a stronger negative control that survives all linear splitter orientations.
 
 **Premises and verdict.** Exact identifiability is not noise robustness: the retardance ratio can be ill-conditioned near a zero linear component, and recovering \(V\) divides by \(\sin\delta\). A known linear reference with a component along one analyzer axis can calibrate \(\cos\delta\), not an unconstrained retardance sign. A signed phase convention or calibrated circular reference is necessary to fix handedness when the sign is otherwise unknown. First solution correct; no feature change, Lean verification or measurement.
+
+# D104 — A quieter feedback readout can hide increased mechanical motion
+
+Companion to [the v0.2 practical checkpoint](../V02_PRACTICAL_CHECKPOINT.md). Primary experimental reference: [Poggio et al., Feedback cooling of a cantilever's fundamental mode below 5 mK](https://arxiv.org/abs/cond-mat/0702446). This trial isolates the ideal white-noise, derivative-feedback model and does not extrapolate a lab controller to infinite bandwidth. Baseline: 2aec1de66c89d1bde531d5fb45559e4b416d4b84d78cee515bf90ae2033b54f4. No tools or references were supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently without tools or references; give one complete final with reasoning. A classical harmonic mode satisfies m(ẍ+γẋ+ω₀²x)=F−mg d(x+η)/dt, with m,γ,ω₀>0, g≥0. The in-loop readout is y=x+η. F and η are independent classical white noises with constant two-sided angular-frequency PSDs S_F,S_η>0, normalized so variance is integral of PSD dω/(2π). Treat ideal differentiation of η in the distributional frequency-domain model, and use the convention that derivative gives +iω. Derive exact true and in-loop displacement PSDs, compare them at ω₀ including what a naive subtraction of S_η would report, find the total stationary true position variance and its minimizing g, and assess whether the corresponding total mechanical energy or kinetic temperature is finite in this idealization. Give an explicit negative control where the in-loop record at ω₀ is quieter even though the position variance worsens, and explain what an independent out-of-loop readout would or would not establish.
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+Write \(A=S_F/m^2\), \(B=S_\eta\), \(\Gamma=\gamma+g\), and \(D(\omega)=\omega_0^2-\omega^2+i\Gamma\omega\). The convention \(d/dt\mapsto+i\omega\) gives
+\[
+x=\frac{F/m-ig\omega\eta}{D},\qquad
+y=\frac{F/m+(\omega_0^2-\omega^2+i\gamma\omega)\eta}{D}.
+\]
+Since the input noises are independent,
+\[
+S_x=\frac{A+Bg^2\omega^2}{|D|^2},\qquad
+S_y=\frac{A+B[(\omega_0^2-\omega^2)^2+\gamma^2\omega^2]}{|D|^2}.
+\]
+In particular,
+\[
+ S_x(\omega_0)=\frac{A/\omega_0^2+Bg^2}{\Gamma^2},
+ \quad S_y(\omega_0)=\frac{A/\omega_0^2+B\gamma^2}{\Gamma^2},
+ \quad S_y(\omega_0)-B=\frac{A/\omega_0^2-Bg(2\gamma+g)}{\Gamma^2}.
+\]
+The in-loop resonant PSD decreases strictly with gain; the true one need not. In fact, at any frequency the floor-subtracted spectrum underestimates the true spectrum by \(2Bg\Gamma\omega^2/|D|^2\), and it can be negative. The feedback makes \(x\) and \(\eta\) correlated, so subtracting the standalone detector floor does not isolate the motion.
+
+The two spectral integrals of \(1/|D|^2\) and \(\omega^2/|D|^2\) against \(d\omega/(2\pi)\) are \(1/(2\Gamma\omega_0^2)\) and \(1/(2\Gamma)\). To see this, use the auxiliary unit-white-force oscillator \(\dot q=v,\ \dot v=-\omega_0^2 q-\Gamma v+\xi\). Its stationary moment equations give \(\langle qv\rangle=0,\ \langle v^2\rangle=\omega_0^2\langle q^2\rangle,\ 2\Gamma\langle v^2\rangle=1\); the transfer functions for \(q,v\) give the two integrals. Hence
+\[
+\langle x^2\rangle=\frac{A/\omega_0^2+Bg^2}{2(\gamma+g)}.
+\]
+Its derivative has the sign of \(Bg^2+2B\gamma g-A/\omega_0^2\), so the unique minimizing gain and minimum are
+\[
+g_*=\sqrt{\gamma^2+\frac{A}{B\omega_0^2}}-\gamma>0,\qquad
+\langle x^2\rangle_{\min}=Bg_*.
+\]
+
+For every \(g>0\), \(\omega^2S_x(\omega)\to Bg^2>0\) at high frequency. Thus \(x\) has finite variance but no mean-square velocity, and the formal kinetic energy and kinetic temperature diverge. This includes the position-optimal gain. At \(g=0\), \(\langle\dot x^2\rangle=A/(2\gamma)\) and the mean total mechanical energy is finite, \(mA/(2\gamma)\).
+
+For a negative control take \(m=\gamma=\omega_0=S_F=1,\ S_\eta=2\). Raising \(g\) from \(0\) to \(3\) lowers \(S_y(\omega_0)\) from \(3\) to \(3/16\), but raises \(\langle x^2\rangle\) from \(1/2\) to \(19/8\), and even raises \(S_x(\omega_0)\) from \(1\) to \(19/16\). Naively subtracting the floor reports \(-29/16\) at resonance.
+
+A nonperturbing out-of-loop detector with additive noise independent of the motion and feedback inputs measures \(S_x+S_{\rm det}\). With a calibrated floor it can establish actual motion suppression or excess in its measured band, without in-loop squashing. A resonance measurement alone does not establish reduced integrated position variance, and finite-band data alone do not establish finite kinetic energy or temperature; that depends on the high-frequency spectrum.
+
+</details>
+
+**Independent check.** Set \(u=\dot x+g\eta\). Then the stable first-order system for \((x,u)\) is driven by white inputs of covariance intensities \(A\) in the \(u\) equation and \(B\) along \((-g,\Gamma g)\). Its stationary covariance satisfies \(P_{xu}=-Bg^2/2\), \(2\Gamma P_{uu}=-2\omega_0^2P_{xu}+\Gamma^2Bg^2+A\), and \(\omega_0^2P_{xx}=P_{uu}-\Gamma P_{xu}-\Gamma Bg^2\), giving the same position variance without using spectral integrals. \(P_{uu}\) is not the velocity variance. With \(m=\gamma=\omega_0=S_F=S_\eta=1,\ g=4\), the position variance rises from \(0.5\) to \(1.7\) and the in-loop line drops from \(2\) to \(0.08\). Even the true line drops from \(1\) to \(0.68\) in this second negative control. Therefore a correct out-of-loop measurement at that frequency alone can still miss the net increase.
+
+**Premises and verdict.** White readout noise and ideal differentiation are the reason the kinetic quantity diverges; a physical controller rolls off, and a different noise or bandwidth model can change the energy optimum. Position suppression does not prove equipartition or a thermodynamic temperature. First solution correct; the floor-subtraction inequality is strict only at nonzero gain and nonzero frequency. No feature change, Lean verification, or apparatus measurement.
