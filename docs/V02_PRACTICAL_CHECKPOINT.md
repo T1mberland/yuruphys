@@ -2760,3 +2760,70 @@ Setting the first root to \(\pi/2\) gives the stated tuning. The expression at \
 with equality for the bare fundamental. This independently verifies both the value and the position of the first frequency. For the next non-nodal frequency let \(\eta=m/(\rho L)\). Its equation on \((\pi,3\pi/2)\) reads \(\cot z=\eta(z-\pi^2/(4z))\); the left side decreases from infinity to zero, the right increases and is positive there. Bisection gives \(\omega_3/\omega_1=2.99733631,2.76972902,2.21987200,2.00269583\) for \(\eta=0.001,0.1,1,100\), respectively. The mode at \(z=\pi\) is nodal, not the limit attained by the third mode for any finite mass.
 
 **Premises and negative controls.** The first frequency is unchanged because spring and inertial forces cancel at that frequency, not because the midpoint is a node. The second mode actually has a node and is unaffected for any \(m,K\) here. With only the point mass and no spring, the bare fundamental as a trial mode already gives a strict frequency decrease. At the tuned attachment, the retained first eigenfunction has added modal inertia, so identical eigenfrequencies do not imply identical forced-response amplitudes. The model assumes a point attachment, perfect fixed ends, unchanged uniform tension, no bending stiffness and no damping; a third resonance can be informative only if the apparatus excites and observes it. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D96 — Identical mean conductivity does not make differently oriented laminates equivalent
+
+**Source and scope.** [Alali and Milton, Effective conductivities of thin-interphase composites](https://doi.org/10.1016/j.jmps.2013.08.022) uses a periodic cell and a perfect-interface reference to study thin interphases. This blind task uses only the perfect-interface, anisotropic cell model, with no interphase correction. Trial baseline: 281a3b95a493362a276b2a2d21a11579adba1d62eb32d59caa251912640f4101 on Draft #28. The solver had no tools, reference or additional clues.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve the following problem independently and return your complete derivation. Do not use tools or outside references.
+
+A 2D periodic conducting material consists of equal-width layers of two phases with conductivity matrices K± = [[a, ±b], [±b, c]] in laboratory x,y coordinates, where a,c>0 and b²<ac. There is perfect electrical contact and no interfacial resistance. Define the effective conductivity by imposing a macroscopic electric field via an affine potential plus a periodic corrector and averaging the current. Compare two samples made with identical phases and fractions: sample X has interfaces normal to x, sample Y has interfaces normal to y. Derive both full effective conductivity matrices from the local equations; explain whether and when a measurement along x alone distinguishes the samples, and whether the arithmetic mean of the tensors predicts that result. Include a concrete numerical check and distinguish cell-scale effective response from any assertion about finite electrodes.
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+The two laminates have different effective tensors:
+\[
+K_{\rm eff}^{X}=
+\begin{pmatrix}a&0\\0&c-b^2/a\end{pmatrix},
+\qquad
+K_{\rm eff}^{Y}=
+\begin{pmatrix}a-b^2/c&0\\0&c\end{pmatrix}.
+\]
+
+Write the potential as \(u(\mathbf r)=-\bar{\mathbf E}\cdot\mathbf r+\phi(\mathbf r)\), with \(\phi\) periodic, so \(\mathbf E=\bar{\mathbf E}-\nabla\phi\), \(\mathbf J=K\mathbf E\), and \(\nabla\cdot\mathbf J=0\). Let \(s=\pm1\) label the layers, with \(\langle s\rangle=0\). At perfect interfaces the tangential field and normal current are continuous. For each laminate, constructing a corrector depending only on the normal coordinate suffices: the resulting field must be the cell solution, since the difference of any two periodic correctors has zero energy by testing its equation against itself, and \(K\) is positive definite.
+
+**Sample X.** Take \(\phi=\phi(x)\). Then \(E_y=\bar E_y\), and conservation fixes \(J_x=q_x\) throughout the cell. In each layer,
+\[
+q_x=aE_x+sb\bar E_y,\qquad
+E_x=\frac{q_x}{a}-\frac{sb}{a}\bar E_y.
+\]
+Averaging gives \(q_x=a\bar E_x\). The other current component is
+\[
+J_y=sbE_x+c\bar E_y
+=\frac{sb}{a}q_x+\left(c-\frac{b^2}{a}\right)\bar E_y.
+\]
+The signed term averages to zero. The constructed normal field has the prescribed mean, so its deviation from that mean integrates to a periodic corrector.
+
+**Sample Y.** Take \(\phi=\phi(y)\). Now \(E_x=\bar E_x\), and \(J_y=q_y\) is constant. Thus
+\[
+E_y=\frac{q_y}{c}-\frac{sb}{c}\bar E_x,\qquad
+q_y=c\bar E_y,
+\]
+where the second equality follows by averaging. The longitudinal current is
+\[
+J_x=a\bar E_x+sbE_y
+=\left(a-\frac{b^2}{c}\right)\bar E_x+\frac{sb}{c}q_y.
+\]
+Again the signed term averages to zero, and the normal field defines a periodic corrector.
+
+**What an \(x\)-only measurement sees.** For nonzero imposed \(\bar E_x\), the measured ratio \(\bar J_x/\bar E_x\) is \(a\) for X and \(a-b^2/c\) for Y. They differ exactly when \(b\ne0\). Because both effective tensors are diagonal and positive definite, setting \(\bar E_y=0\) or imposing zero *average* transverse current gives the same result. The arithmetic mean \((K_++K_-)/2=\operatorname{diag}(a,c)\) predicts no difference. It happens to get X’s \(x\)-response right, but misses the layerwise transverse field in Y, whose sign reverses together with the off-diagonal conductivity. Their product therefore does not cancel.
+
+For example, take \(a=4,c=3,b=2\) and \(\bar{\mathbf E}=(1,0)\). In X the layer currents are \((4,\pm2)\), with mean \((4,0)\). In Y the fields are \((1,\mp2/3)\), making the current \((8/3,0)\) in both layers. The full tensors are \(\operatorname{diag}(4,2)\) and \(\operatorname{diag}(8/3,3)\), whereas their common phase arithmetic mean is \(\operatorname{diag}(4,3)\).
+
+These are periodic cell responses, not predictions for arbitrary finite electrodes. Electrode geometry, edge conditions, and the number and termination of layers can change a finite specimen’s voltage-to-current ratio. For instance, the solution for X has zero *average* transverse current but nonzero transverse current within each layer, so it does not directly satisfy pointwise insulation on a finite \(y\)-edge.
+
+</details>
+
+**Independent variational check.** In X, average the periodic trial field along \(y\); convexity of \(E^\mathsf{T}K(x)E\) cannot increase its energy under this averaging. The remaining admissible fields have components \((E_x+w(x),E_y)\), with \(\langle w\rangle=0\). Their energy is
+\[
+ a\langle(E_x+w+sbE_y/a)^2\rangle+(c-b^2/a)E_y^2.
+\]
+The lower bound \(aE_x^2+(c-b^2/a)E_y^2\) is attained by \(w=-sbE_y/a\). Averaging along \(x\) for Y yields the swapped argument; the square term is \(c\langle(E_y+w+sbE_x/c)^2\rangle\). With \((a,c,b)=(3,5,2)\) and \(\bar E=(1,0)\), the minimized energies are respectively \(3\) and \(11/5\); for Y the sign-changing transverse field has magnitude \(2/5\) and the normal current vanishes in each layer. Both tensors are positive and have determinant \(ac-b^2\).
+
+**Premises and negative controls.** The contrast needs correlations between local fields and phase orientation; zero mean of the off-diagonal entries is insufficient. With \(b=0\) both become \(\operatorname{diag}(a,c)\) and the contrast vanishes exactly. The periodic \(x\)-response is not a finite-electrode prediction: X can carry locally nonzero transverse current with zero mean. Correct first answer, no system change, no Lean check, and no apparatus measurements.
