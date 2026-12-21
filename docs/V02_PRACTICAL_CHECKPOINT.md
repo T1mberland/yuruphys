@@ -2721,3 +2721,42 @@ The orders are indistinguishable at every frequency exactly when the thermal eff
 **Independent check.** With \(s=i\omega\), differentiating the heat equation at \(s=0\) and integrating by parts with the zero-frequency profile \(T_0\) gives \(dY/ds|_0=\int c T_0^2\,dx\). In thermal resistance coordinate \(r(x)=\int_0^x dx'/k(x')\), \(T_0=1-r/(R_1+R_2)\). Reversing the stack and reflecting back onto the original coordinate replaces \(T_0\) by \(1-T_0\); subtracting the squared profiles yields the same coefficient. For \((k_1,c_1,L_1)=(2,3,1.2)\), \((k_2,c_2,L_2)=(0.8,1.1,0.6)\), the predicted coefficient is \(1.70666667\). Direct multiplication at \(\omega=10^{-4}\) gives a real difference \(8.0782\times10^{-9}\) and an imaginary difference \(1.7066666618\times10^{-4}\). Changing only \(c_2\) to \(7.5\) matches the effusivities without matching the diffusivities, and gives zero difference to roundoff through \(\omega=0.7\). Analytically, in the matched case the two transfer matrices are exponentials of scalar multiples of the same matrix, so they commute.
 
 **Premises and negative controls.** Equality of series resistances only controls DC. Matching diffusivities \(k/c\) is not the criterion: e.g. \(k_1=c_1=1,\ k_2=c_2=2\) gives the same diffusivity but different effusivities. The leading order-dependent signal is in quadrature under the specified time convention, so a measurement of the real part alone does not see it at linear order. The result concerns linear one-dimensional conduction, positive thicknesses, ideal contact, prescribed front temperature, and an ideal rear bath. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D95 — A nonzero attachment can leave the first two string frequencies unchanged
+
+**Practical question.** Is matching two low resonances a reliable way to verify that a string has no added mechanical load? The fixed-end half-sine construction is the same one used in [Bachelet's analysis of a point-loaded string](https://www.giovannibachelet.it/MS2005/settimana_07/varie_su_corda_vibrante/string_difficile.pdf). Here a midpoint spring is added in parallel with the attachment's inertia.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+A uniform taut string of length L, tension S, and linear density rho has fixed ends and undergoes small transverse vibrations with no damping. At its midpoint, a point mass m&gt;0 moves with the string, and an ideal transverse spring of stiffness K&gt;0 connects this same point to a fixed support. Assume the attachment does not change the equilibrium tension. Can the first two eigenfrequencies, ordered by size, both be exactly the same as those of the unloaded string for a nonzero attachment? Derive the midpoint jump condition, find the tuning if it exists, and determine which of the first three frequencies first detects the attachment at that tuning. Give an exact interval for that shifted frequency, valid for every finite positive m, and justify the ordering rather than assuming a midpoint node cannot be overtaken by another mode.
+
+</details>
+
+<details>
+<summary>Unedited first response (independent solver)</summary>
+
+Yes. The unique tuning is \(K=m(\pi c/L)^2\), where \(c=\sqrt{S/\rho}\). The first two frequencies stay at \(\pi c/L\) and \(2\pi c/L\); the third shifts into the sharp interval \((2\pi c/L,3\pi c/L)\).
+
+Writing the mode as \(u(x)e^{i\omega t}\), continuity at \(a=L/2\) and Newton’s law give
+\[
+S(u'(a+)-u'(a-))=(K-m\omega^2)u(a).
+\]
+Set \(z=\omega L/(2c)\). At each \(z=n\pi\), the two half-string solutions have zero midpoint displacement and derivative continuity fixes their relative amplitude, yielding one nodal eigenmode. Away from those points the fixed-end half-sines and the jump condition give
+\[
+\frac{4S}{L}z\cot z+K-m(2c/L)^2z^2=0.
+\]
+This expression decreases strictly on each interval between poles, since \((z\cot z)'=(\sin z\cos z-z)/\sin^2z<0\). It crosses zero exactly once on each interval: the first has positive left limit \(4S/L+K\), and all subsequent intervals have limits \(+\infty\) and \(-\infty\). No nonpositive \(\omega^2\) can occur, by positivity of the string-plus-spring energy. Hence the first root precedes the node at \(\pi\), and the next root follows it.
+
+Setting the first root to \(\pi/2\) gives the stated tuning. The expression at \(3\pi/2\) is then strictly negative, so its second root lies strictly between \(\pi\) and \(3\pi/2\). The upper endpoint is approached as \(m\to0^+\) and the lower as \(m\to\infty\), with the tuning maintained.
+
+</details>
+
+**Independent check.** At the proposed tuning, the Rayleigh quotient minus the bare fundamental squared is
+\[
+\frac{S\int_0^L |u'|^2\,dx-(\pi c/L)^2\rho\int_0^L |u|^2\,dx}
+{\rho\int_0^L|u|^2\,dx+m|u(a)|^2}\ge0,
+\]
+with equality for the bare fundamental. This independently verifies both the value and the position of the first frequency. For the next non-nodal frequency let \(\eta=m/(\rho L)\). Its equation on \((\pi,3\pi/2)\) reads \(\cot z=\eta(z-\pi^2/(4z))\); the left side decreases from infinity to zero, the right increases and is positive there. Bisection gives \(\omega_3/\omega_1=2.99733631,2.76972902,2.21987200,2.00269583\) for \(\eta=0.001,0.1,1,100\), respectively. The mode at \(z=\pi\) is nodal, not the limit attained by the third mode for any finite mass.
+
+**Premises and negative controls.** The first frequency is unchanged because spring and inertial forces cancel at that frequency, not because the midpoint is a node. The second mode actually has a node and is unaffected for any \(m,K\) here. With only the point mass and no spring, the bare fundamental as a trial mode already gives a strict frequency decrease. At the tuned attachment, the retained first eigenfunction has added modal inertia, so identical eigenfrequencies do not imply identical forced-response amplitudes. The model assumes a point attachment, perfect fixed ends, unchanged uniform tension, no bending stiffness and no damping; a third resonance can be informative only if the apparatus excites and observes it. No first-answer failure, feature change, apparatus data, or Lean verification.
