@@ -2587,3 +2587,53 @@ The last polynomial is zero at \(x=1\) and strictly decreasing on \((0,1)\), sin
 **Independent check.** With \(r/b\) as radial variable, impose the four interface equations directly on amplitudes \(C,B,D,A_l\), including continuity of \(k\partial_r T\). The core boundary eliminates the singular shell amplitude with \(D/B=-l(k_1-k_2)x^{2l+1}/[lk_1+(l+1)k_2]\); the two outer equations then give the reported coefficient. For the strict comparison, clearing denominators and dividing the contrast out gives the positive factor \(x^3[(1-x^2)+d(6-5x^2-x^5)/15]\). At the smallest limiting contrast \(d=-1\) the bracket is \((9-10x^2+x^5)/15>0\); its slope as a function of \(d\) is positive on \(0<x<1\). Solving the four equations numerically with pivoting on 210 cases (\(x=0.15,0.25,0.5,0.7,0.95\); \(k_1=0.04,0.15,0.5,1,2,10,100\); \(k_2=0.2,1,3\); \(l=1,2\)) agreed with the closed forms within \(6\times10^{-16}\) absolute error.
 
 **Premises and negative controls.** Replacing the entire inclusion with a homogeneous sphere of conductivity \(K_1\) is exact for the exterior dipole experiment, but would incorrectly predict quadrupole neutrality at \(k_0=K_1\). For \(x=1/2,k_2=1\), the tuned dipoles have \(A_1=0\) in every case, while \(k_1=4,1/4,1\) give \(A_2\simeq 0.05509250,-0.03802443,0\), respectively. Rotating the uniform gradient cannot detect the contrast in this concentric isotropic model; changing the harmonic degree can. Strict non-neutrality does not guarantee a measurable signal: it decays as \(r^{-3}\) and vanishes as the contrast or core volume vanishes, or as the shell disappears. Assumptions are steady conduction, no sources in the transmission regions, perfect interfaces, and a single homogeneous isotropic shell; the result says nothing about multilayer coatings or transient heat flow. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D92 — Bounded thermistor heating does not rule out two stable temperatures
+
+**Practical question.** A series resistor caps thermistor power, but does that guarantee a unique calibration temperature at each supply voltage? [Keskin's thermistor model](https://www.sciencedirect.com/science/article/pii/S0924424704006326) motivates the lumped heat balance. The exponential in temperature *rise* below is an idealized constitutive law, not a claim that a real thermistor obeys it over an unlimited range.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+A lumped thermistor has resistance R(T)=R0 exp[−a(T−Ta)] with R0,a&gt;0, thermal capacity C&gt;0, and heat-loss power G(T−Ta), G&gt;0. It is driven by an ideal DC voltage V&gt;0 through a temperature-independent series resistor Rs&gt;0. Only the power dissipated in the thermistor heats it. In this idealized model (law assumed for every T≥Ta), find the sharp threshold on Rs/R0 separating circuits that have a unique equilibrium for every V from circuits that can have two locally attracting equilibrium temperatures at the same V. Derive the equilibrium and local stability picture including equality at the threshold. Does any nonzero Rs ruling out unbounded temperature imply that bistability is impossible? Explain.
+
+</details>
+
+<details>
+<summary>Unedited first response (independent solver)</summary>
+
+Let \(x=a(T-T_a)\), \(r=R_s/R_0\), and \(b=aV^2/(GR_0)\). The thermistor dissipates \(V^2R/(R_s+R)^2\), so
+\[
+\dot x=\frac GC\left[b\,\frac{e^{-x}}{(r+e^{-x})^2}-x\right].
+\]
+Thus equilibria solve
+\[
+b=F_r(x):=x\frac{(r+e^{-x})^2}{e^{-x}},\qquad x\ge0,
+\]
+and the sign of \(\dot x\) is the sign of \(b-F_r(x)\). In particular a simple root is locally attracting exactly when \(F_r'(x)>0\).
+
+Differentiation gives
+\[
+F_r'(x)=(r+e^{-x})e^x\big[(1+x)r+(1-x)e^{-x}\big].
+\]
+This is positive for \(x\le1\). For \(x>1\) its sign is the sign of \(r-h(x)\), where
+\[
+h(x)=e^{-x}\frac{x-1}{x+1},\qquad
+\frac{h'(x)}{h(x)}=-1+\frac{2}{x^2-1}.
+\]
+The function \(h\) vanishes in the limits at \(1\) and \(+\infty\), and has its unique, nondegenerate maximum at \(x_*=\sqrt3\). The sharp threshold is therefore
+\[
+\boxed{r_*=(2-\sqrt3)e^{-\sqrt3}.}
+\]
+
+- **\(r>r_*\):** \(F_r\) strictly increases from zero to infinity, so every voltage gives one equilibrium, which is locally exponentially attracting.
+- **\(r=r_*\):** \(F_r\) still strictly increases, but \(F_r'\) vanishes at \(x_*\). The equilibrium there, at \(b=F_r(x_*)\), attracts from both sides despite the zero linearization. Indeed \(h''(x_*)<0\), so \(F_r'(x)\) has a quadratic zero, and the first nonzero term of the dynamics about the equilibrium is a negative multiple of \((x-x_*)^3\). All other equilibria at this ratio are locally exponentially attracting.
+- **\(0<r<r_*\):** Let \(x_-<x_+\) be the two solutions of \(r=h(x)\). Then \(F_r\) has a local maximum at \(x_-\) and a local minimum at \(x_+\). For \(F_r(x_+)<b<F_r(x_-)\), there are three equilibria: the lower and upper are attracting, and the middle is repelling. Outside the closed interval there is one attracting equilibrium. At each endpoint there is one simple attracting equilibrium and one double, semistable equilibrium: the local maximum attracts from below, and the local minimum attracts from above. Convert any endpoint \(b\) to voltage using \(V=\sqrt{GR_0b/a}\), and any equilibrium \(x\) to temperature using \(T=T_a+x/a\).
+
+Every positive \(R_s\) bounds heating power by \(V^2/(4R_s)\), since \((R+R_s)^2\ge4RR_s\). Consequently \(T-T_a\) stays below or equal to \(\max\{T(0)-T_a,V^2/(4GR_s)\}\). This rules out unbounded heating at fixed voltage, not bistability: for \(0<r<r_*\) the upper attractor is a finite hot equilibrium that coexists with the finite cool one.
+
+</details>
+
+**Independent check.** At an equilibrium, the slope of the dimensionless heat-balance vector field (with time in units of \(C/G\)) is \(x(1-r e^x)/(1+r e^x)-1\). A positive slope therefore requires \(x>1\) and \(r e^x<(x-1)/(x+1)\); the tangency condition independently recovers \(r_*\simeq0.0474058944\). For \(r=r_*\) the nullcline is strictly increasing except for the single horizontal tangent, so its sign on both sides gives attraction without requiring linearization. The cubic term then predicts local relaxation of order \(t^{-1/2}\) rather than exponential relaxation at the degenerate equilibrium. Bisection directly in the heat balance at \(b=0.35\) gives \(x=0.58600405,\,2.07664588,\,4.25140279\) for \(r=0.02\); the corresponding slopes are approximately \(-0.455,+0.505,-1.715\). At the same \(b\) but \(r=0.06\), the sole root is \(x\simeq0.46382184\) with negative slope.
+
+**Premises and negative controls.** A finite upper bound on the temperature is not a uniqueness test. Conversely, the zero slope at the exact threshold is not evidence of a second state or of instability. Ideal fixed current reverses the feedback: the heating becomes \(I^2 R(T)\), a decreasing function, and intersects the increasing cooling power once. This is a one-temperature model with instantaneous electrical response, fixed \(T_a,G\), a thermally isolated series resistor, and no material degradation. No first-answer failure, feature change, apparatus data, or Lean verification.
