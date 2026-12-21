@@ -2637,3 +2637,39 @@ Every positive \(R_s\) bounds heating power by \(V^2/(4R_s)\), since \((R+R_s)^2
 **Independent check.** At an equilibrium, the slope of the dimensionless heat-balance vector field (with time in units of \(C/G\)) is \(x(1-r e^x)/(1+r e^x)-1\). A positive slope therefore requires \(x>1\) and \(r e^x<(x-1)/(x+1)\); the tangency condition independently recovers \(r_*\simeq0.0474058944\). For \(r=r_*\) the nullcline is strictly increasing except for the single horizontal tangent, so its sign on both sides gives attraction without requiring linearization. The cubic term then predicts local relaxation of order \(t^{-1/2}\) rather than exponential relaxation at the degenerate equilibrium. Bisection directly in the heat balance at \(b=0.35\) gives \(x=0.58600405,\,2.07664588,\,4.25140279\) for \(r=0.02\); the corresponding slopes are approximately \(-0.455,+0.505,-1.715\). At the same \(b\) but \(r=0.06\), the sole root is \(x\simeq0.46382184\) with negative slope.
 
 **Premises and negative controls.** A finite upper bound on the temperature is not a uniqueness test. Conversely, the zero slope at the exact threshold is not evidence of a second state or of instability. Ideal fixed current reverses the feedback: the heating becomes \(I^2 R(T)\), a decreasing function, and intersects the increasing cooling power once. This is a one-temperature model with instantaneous electrical response, fixed \(T_a,G\), a thermally isolated series resistor, and no material degradation. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D93 — A Faraday mirror compensates a static reciprocal link, not arbitrary changes between passes
+
+**Practical question.** When is a round-trip polarizing beam splitter reading immune to fiber polarization changes, and what falls outside that guarantee? [Pistoni and Martinelli](https://doi.org/10.1364/OL.16.000711) experimentally investigated reciprocal-birefringence compensation in a retracing fiber. This test fixes the port conventions before distinguishing polarization, returned power, and an actual change between traversals.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+A coherent two-polarization optical link carries an input Jones vector u from port A to a remote reflector at B. Use paired reciprocal mode bases, such that for a static reciprocal single-mode fiber with forward Jones matrix J the reverse matrix is J^T, not J^†. J may be any invertible complex 2×2 matrix, including polarization-dependent loss. At B put an ideal Faraday mirror represented in these bases by F=[[0,−1],[1,0]]. A PBS at A transmits one fixed linear polarization and routes its orthogonal polarization to a return detector. What round-trip Jones matrix does the link have? What is and is not compensated, and would saying that the return equals the Hermitian-orthogonal state for every elliptical launch be correct in these coordinates? Finally, if the fiber changes during the round trip and the two traversals are described by J_f and J_b^T with J_b not necessarily equal to J_f, give a necessary and sufficient condition for exact compensation for all launch states and a counterexample with lossless matrices.
+
+</details>
+
+<details>
+<summary>Unedited first response (independent solver)</summary>
+
+The round-trip Jones matrix is \(J^T FJ=(\det J)F\). In fact,
+\[
+\begin{pmatrix}a&c\\ b&d\end{pmatrix}
+\begin{pmatrix}-c&-d\\ a&b\end{pmatrix}
+=\begin{pmatrix}0&-(ad-bc)\\ ad-bc&0\end{pmatrix}.
+\]
+Thus the normalized return has the same polarization as \(Fu\), independently of the static reciprocal fiber. If the PBS launches its first linear eigenpolarization \(e_1\), the return is \((\det J)e_2\), so an ideal PBS routes all *surviving* return power to the detector. Polarization-dependent loss no longer distorts the normalized round-trip Jones state, but lost power is not recovered: for singular values \(s_1,s_2\), the round-trip power factor is \(|\det J|^2=s_1^2s_2^2\). The determinant’s scalar phase is not compensated either.
+
+In these coordinates, \(Fu\) is **not** generally Hermitian-orthogonal to \(u\). The identity is \(u^TFu=0\), whereas for \(u=(a,b)^T\), \(u^\dagger Fu=\bar b a-\bar a b\), which need not vanish. The Hermitian-orthogonal state is represented by \(F\bar u\). For example \(u=(1,i)^T/\sqrt2\) satisfies \(Fu=-iu\). For a linear launch, where \(u\) is real up to phase, the two notions agree.
+
+For unequal traversals,
+\[
+J_b^TFJ_f=(\det J_b)FJ_b^{-1}J_f.
+\]
+Exact polarization compensation for every launch therefore holds iff \(J_f=cJ_b\) for a nonzero scalar \(c\). Even if the requirement only specifies the output ray for each launch separately, it implies a common scalar: \(F^{-1}J_b^TFJ_f\) must preserve every line, so it is scalar (apply it to two basis vectors and their sum). For a lossless counterexample take \(J_f=I\) and \(J_b=F\), both unitary. Then \(J_b^TFJ_f=I\), so even the PBS’s linear launch returns in the original polarization rather than the detector’s orthogonal channel.
+
+</details>
+
+**Independent check.** The form \(w^TFu\) is alternating and transforms by the determinant; reciprocal propagation pulls back precisely this bilinear form. For a diagonal reciprocal retarder \(J=\operatorname{diag}(e^{i\delta},e^{-i\delta})\), the correct reverse rule gives \(J^TFJ=F\), while substituting \(J^\dagger\) gives off-diagonals \(-e^{-2i\delta},e^{2i\delta}\), generically changing rays. If only the backward traversal has that retardance, use \(u=(1,1)^T/\sqrt2\) at the PBS. The return in its launch channel is \(u^\dagger J_b^TFu=-i\sin\delta\), and the desired channel has power \(\cos^2\delta\). At \(\delta=0.1\) rad the launch channel contains \(0.99667\%\) of the returned power even though both passes are individually lossless. This diagnostic also shows why testing only \(e_1\) does not establish compensation for all states: the mismatched diagonal example still returns that particular input in the desired channel.
+
+**Premises and negative controls.** Compensation means an undistorted return *ray relative to the known mirror action*; it does not guarantee the scalar phase or gain. Neither a circular-coordinate state that returns in the same ray, nor small measured leakage on just one linear input, contradicts the fixed-basis calculation. The two-mode coherent model omits depolarization, mode conversion out of the two-dimensional space, mirror imperfections and time dependence within each individual traversal. No first-answer failure, feature change, apparatus data, or Lean verification.
