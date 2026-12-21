@@ -2374,3 +2374,46 @@ It lies inside \((-2,2)\), so the rearranged waveform is exponentially stable de
 **Independent check.** For the physical period map \(P\), Liouville's identity gives \(\det P=e^{-2\gamma T}\). With determinant strictly between zero and one, the real quadratic for its eigenvalues has roots inside the unit circle exactly when \(1+\det P>|\operatorname{tr}P|\). This independently yields the reported threshold after removing the factor \(e^{-\gamma T}\). Direct multiplication for the solver's four segments gives trace approximately \(-1.20538\). A second exact control: use \(\nu_1=1,\nu_2=3,\gamma=.1\), with total quarter-wave durations \(t_1=\pi/2,t_2=\pi/6\). This gives multiplier modulus \(3e^{-\pi/15}>1\). Divide each duration into \(1/3\) then \(2/3\), alternating the two stiffnesses twice. The two pair matrices are \(\left(\begin{smallmatrix}2/3&\sqrt3/3\\-\sqrt3&0\end{smallmatrix}\right)\) and \(\left(\begin{smallmatrix}0&\sqrt3/3\\-\sqrt3&-2\end{smallmatrix}\right)\); their product has diagonal \((-1,-1)\) and upper entry zero. Thus even a nontrivial Jordan factor at the undamped trace boundary is absorbed by damping.
 
 **Premises and negative controls.** Constant viscous damping and inertia, linear displacement force, independent prescribed periodic stiffness, no impulses at switch, underdamped segments, and bounded period transfer. Equal stiffness reduces to an ordinary damped harmonic oscillator. Shifting the starting phase of the same waveform conjugates the monodromy; merely exchanging two blocks is therefore not a stability change. The four-block test changes the actual waveform, not the time origin. Finite-time transient amplification and stability of a nonlinear or finite-slew actuator are separate questions. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D88 — Poor single-segment contrast does not imply incoherent double passage
+
+**Source and baseline.** [Oliver et al., *Mach–Zehnder interferometry in a strongly driven superconducting qubit*](https://doi.org/10.1126/science.1119678) demonstrate interference from twice traversing an avoided crossing. Here the transfer matrices and effective echo are specified rather than derived from the experimental pulse shape. Draft #28 baseline: fed1064c529c82e4a3603bf92838490e8033f7f0729b122b572ac5905c2dd623. The fresh solver saw only the prompt below.
+
+<details><summary>Exact blind input</summary>
+
+Model a two-pass experiment through a qubit avoided crossing by the following amplitudes in a fixed basis. The outgoing forward crossing is represented by U=[[sqrt(1-p),-sqrt(p)],[sqrt(p),sqrt(1-p)]] with 0<p<1, and the return crossing by U†. The intervening evolution is diag(exp(-iΦ/2),exp(iΦ/2)) with no population relaxation. Start in the first basis state and measure the second after the return crossing. Derive its exact probability for one realization and its ensemble fringe as a controllable phase φ is swept. Compare two ways of inserting a phase-noise echo: Φ=φ+ξ1+ξ2 without echo, and Φ=φ+ξ1−ξ2 with echo (same calibrated coherent φ, no net population swap at readout). Assume joint zero-mean Gaussian ξ1,ξ2, both variance σ²>0, correlation r∈[-1,1], and the same p. Can measurements of a single segment ever distinguish different r in this model? If both normalized double-pass visibilities can be measured exactly, what can be identified? Explain precisely when one may replace the crossings by classical population transitions and when that replacement can fail despite identical single-segment visibility.
+
+</details>
+
+<details><summary>Unedited first solver answer</summary>
+
+Write \(a=\sqrt{1-p}\), \(b=\sqrt p\). The forward crossing sends \(|1\rangle\) to \(a|1\rangle+b|2\rangle\). After the phase evolution and the return crossing, the amplitude in \(|2\rangle\) is
+\[
+-ab e^{-i\Phi/2}+ab e^{i\Phi/2}=2iab\sin(\Phi/2).
+\]
+Thus for one realization,
+\[
+P_2(\Phi)=4p(1-p)\sin^2(\Phi/2)=2p(1-p)(1-\cos\Phi).
+\]
+
+Let \(\eta_\pm=\xi_1\pm\xi_2\), where \(+\) means no echo and \(-\) means echo. These are centered Gaussians with variance \(2\sigma^2(1\pm r)\), including the degenerate case of zero variance. Since \(\mathbb E e^{i\eta_\pm}=\exp[-\sigma^2(1\pm r)]\), the fringes are
+\[
+\overline P_2^{\,\pm}(\phi)=2p(1-p)[1-V_\pm\cos\phi],\qquad
+V_\pm=e^{-\sigma^2(1\pm r)}.
+\]
+Here \(V_\pm=(P_{\max}-P_{\min})/(P_{\max}+P_{\min})\), also the modulation amplitude divided by its noise-free value. The echo improves contrast for \(r>0\), worsens it for \(r<0\), and makes no difference for \(r=0\). At \(r=1\) the echo cancels the noise exactly; at \(r=-1\) the no-echo sequence already cancels it.
+
+A measurement that probes only one segment cannot distinguish different \(r\): the marginal law of either segment is always \(N(0,\sigma^2)\), and its normalized phase visibility is \(e^{-\sigma^2/2}\). Observing both segments jointly, even via separate readouts, is not a single-segment marginal measurement. If both double-pass visibilities are known exactly, put \(L_\pm=-\log V_\pm\). Then
+\[
+\sigma^2=\frac{L_++L_-}{2},\qquad
+r=\frac{L_+-L_-}{L_++L_-}.
+\]
+The denominator is positive by assumption. This identifies the full joint Gaussian noise law in the stated model, but the normalized visibilities contain no information about \(p\). The fringe mean would separately determine \(p(1-p)\), not distinguish \(p\) from \(1-p\).
+
+A classical population calculation adds the probabilities of the two paths, \(p(1-p)+(1-p)p=2p(1-p)\), and drops their interference. It is exact for this readout at a given \(\phi\) precisely when \(\operatorname{Re}(e^{i\phi}\mathbb E e^{i\eta_\pm})=0\); it is exact over the entire sweep precisely when \(\mathbb E e^{i\eta_\pm}=0\). Actual complete dephasing before recombination gives that condition. Merely averaging the noise of one segment in isolation does not establish it, because the second segment can undo the first segment’s phase in each run. For finite Gaussian variance the contrast is never exactly zero, so the classical prediction is at best an approximation over a sweep when \(V_\pm\ll1\). For example, at fixed large \(\sigma\), both segments can have almost zero marginal visibility while \(r=1\) gives a perfect echo fringe and \(r=0\) gives a nearly flat echo fringe.
+
+</details>
+
+**Independent check.** Just before the return, the density matrix has diagonal entries \(1-p,p\) and upper-right entry \(\sqrt{p(1-p)}e^{-i\Phi}\). Taking its expectation first, then projecting onto the vector \(U|2\rangle=(-\sqrt p,\sqrt{1-p})\), yields the same fringe without multiplying the two passage probabilities. The maximum absolute error of that population-only calculation over the entire phase sweep is \(2p(1-p)V_\pm\). Using \(\sigma=2,r=.6\) gives \(V_+\simeq0.00166156,V_-\simeq0.201897\), which invert to variance 4 and correlation .6. At the same \(\sigma\), \(r=1\) gives perfect echo contrast; changing to \(r=-1\) gives perfect no-echo contrast instead with identical single-segment visibility. For arbitrary classical phase noise the two fringes probe only two circular characteristic values, not the joint law; adding integer multiples of \(2\pi\) to the random phases can leave the probabilities invariant while changing ordinary covariance.
+
+**Premises and scope.** Known inverse crossing matrices in one fixed gauge, no leakage, no population relaxation, and prescribed phase-only echo with the coherent phase independently calibrated. A separate pair of fits at unequal beam-splitter settings or with imperfect inversion need not admit this simple inverse. Tiny visibility also makes the log inversion sensitive to measurement error. No first-answer failure, software change, hardware data, or Lean verification.
