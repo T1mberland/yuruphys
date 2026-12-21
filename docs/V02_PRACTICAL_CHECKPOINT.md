@@ -2827,3 +2827,53 @@ These are periodic cell responses, not predictions for arbitrary finite electrod
 The lower bound \(aE_x^2+(c-b^2/a)E_y^2\) is attained by \(w=-sbE_y/a\). Averaging along \(x\) for Y yields the swapped argument; the square term is \(c\langle(E_y+w+sbE_x/c)^2\rangle\). With \((a,c,b)=(3,5,2)\) and \(\bar E=(1,0)\), the minimized energies are respectively \(3\) and \(11/5\); for Y the sign-changing transverse field has magnitude \(2/5\) and the normal current vanishes in each layer. Both tensors are positive and have determinant \(ac-b^2\).
 
 **Premises and negative controls.** The contrast needs correlations between local fields and phase orientation; zero mean of the off-diagonal entries is insufficient. With \(b=0\) both become \(\operatorname{diag}(a,c)\) and the contrast vanishes exactly. The periodic \(x\)-response is not a finite-electrode prediction: X can carry locally nonzero transverse current with zero mean. Correct first answer, no system change, no Lean check, and no apparatus measurements.
+
+### D97 — A rigid lid predicts the slow interface speed, not the leading instantaneous surface signal
+
+**Source and scope.** [Duchêne, On the rigid-lid approximation for two shallow layers of immiscible fluids with small density contrast](https://arxiv.org/abs/1309.3115) analyzes the slow/fast decomposition for the shallow-water system. This only tests the linear initial-value calculation and which observable is retained. Trial baseline: 7d561e6094c353eddc8f49178fd3cf3980b49ae84ed7d01aa48e39752b899ca9 on Draft #28. The solver did not receive the source or use tools.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently without tools or references, and return the complete derivation.
+
+In a flat-bottom two-layer inviscid fluid with a free surface, upper depth h1, lower depth h2, and densities rho1<rho2, use the linear hydrostatic shallow-water model without surface tension. Let eta be upward free-surface displacement, zeta upward interface displacement, and take a single nonzero horizontal Fourier mode. Initially eta=0, zeta=A cos(kx), and both layer velocities vanish. Derive the two mode speeds and the exact time dependence of eta. In the limit delta=1-rho1/rho2 -> 0 at fixed positive depths, does the faster mode become negligible compared with the slower mode in (i) the interface displacement and (ii) the surface displacement? Explain whether a rigid-lid model that gets the slow speed right can predict the leading nonzero surface signal. Give a numerical or analytic negative control, and say what approximation is being made.
+
+</details>
+
+<details>
+<summary>Verbatim first complete solver answer</summary>
+
+The thickness perturbations are \(\eta-\zeta\) and \(\zeta\). With \(r=\rho_1/\rho_2=1-\delta\), the linearized continuity and momentum equations are
+\[
+(\eta-\zeta)_t=-h_1u_{1x},\quad \zeta_t=-h_2u_{2x},\qquad
+u_{1t}=-g\eta_x,\quad u_{2t}=-g(r\eta_x+\delta\zeta_x).
+\]
+Consequently \((\eta,\zeta)_{tt}^{T}=gM(\eta,\zeta)_{xx}^{T}\), with
+\[
+M=\begin{pmatrix}h_1+rh_2&\delta h_2\\rh_2&\delta h_2\end{pmatrix}.
+\]
+Its trace is \(H=h_1+h_2\) and determinant is \(\delta h_1h_2\). Thus
+\[
+\lambda_\pm=\frac{H\pm\sqrt{H^2-4\delta h_1h_2}}2,\qquad
+c_\pm=\sqrt{g\lambda_\pm},\qquad\omega_\pm=|k|c_\pm.
+\]
+Write \(D=\lambda_+-\lambda_-\). Apply the projector \(P_+=(M-\lambda_-I)/D\) and its complement to the initial amplitude \((0,A)^T\). Since both time derivatives vanish initially, each projected amplitude evolves by its cosine:
+\[
+\eta=A\cos(kx)\frac{\delta h_2}{D}
+       (\cos\omega_+t-\cos\omega_-t),
+\qquad
+\zeta=A\cos(kx)\big[b\cos\omega_+t+(1-b)\cos\omega_-t\big],
+\quad b=\frac{\delta h_2-\lambda_-}{D}.
+\]
+At fixed positive depths, \(\lambda_-=\delta h_1h_2/H+O(\delta^2)\) and \(b=\delta h_2^2/H^2+O(\delta^2)\). So the fast interface amplitude is negligible relative to the slow one. The two surface amplitudes, in contrast, are exactly equal in magnitude and opposite initially, both of order \(\delta A\).
+
+The rigid-lid condition gives zero total horizontal flux for the nonzero Fourier mode. Writing the lid pressure perturbation as \(p\), momentum becomes \(u_{1t}=-p_x/\rho_1\), \(u_{2t}=-p_x/\rho_2-g\delta\zeta_x\). Eliminating \(p\) gives \(c_{\rm lid}^2=g\delta h_1h_2/(h_1+rh_2)\), which agrees with the leading \(c_-^2\). But this does not recover the leading instantaneous surface signal. At a crest and \(t=\pi/\omega_+\), the exact solution gives \(\eta/(A\delta)\to-2h_2/H\); the lid gives zero, and keeping only the exact slow contribution gives \(-h_2/H\), also failing the initially flat surface condition. A fast-time average is a different observable.
+
+These results use linear small-amplitude, hydrostatic long-wave dynamics, neglecting viscosity and surface tension. The stated asymptotics are in small density contrast, and expanding the cosine phases at fixed time is not a uniform approximation over arbitrary times.
+
+</details>
+
+**Independent check.** Eliminate the interface amplitude from the two Fourier-mode acceleration equations. The surface amplitude \(F\) then solves \(F''''+gk^2 H F''+g^2 k^4\delta h_1h_2 F=0\). Directly from the continuity and momentum equations, the initial data are \(F=F'=F'''=0\) and \(F''=-gk^2\delta h_2 A\). The zero initial surface and vanishing odd derivatives force opposite cosine coefficients; the acceleration fixes the common magnitude. As a numerical check with \(g=h_1=h_2=|k|=1\) in the reduced equations and \(\delta=0.04\), the two squared speeds are \(0.02020410289\) and \(1.97979589711\). The faster-mode fraction of the initial interface amplitude is \(0.01010205144\) but the two signed surface coefficients are \(+0.02041241452A\) and \(-0.02041241452A\). The values are nondimensional algebra checks, not an assertion of long-wave accuracy at \(|k|h_i=1\); the same modal fractions hold for any nonzero \(k\) within this model.
+
+**Premises and negative controls.** The claim concerns a flat initial surface and motionless layers, a hydrostatic long-wave approximation, a nonzero single Fourier mode, and a surface observable resolved on the fast timescale. In the same linear equations, instead prescribing an initial displacement in the slow eigenspace, still with zero velocities, removes the fast contribution exactly; initial data matter. Fast-time averaging, an instantaneous surface gauge, and the slow speed are different targets. The first answer was correct. No feature change, Lean check, or apparatus measurement.
