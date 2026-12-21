@@ -2217,3 +2217,50 @@ Removing the interior fold (\(d\ge 2g\)) guarantees that the quasistatic branch 
 **Independent check.** Let \(a=g/L\), \(y=x/L\), and \(w=PV^2/(kL^3)\). Equilibrium requires \(w=2y(1-y)^2\); in contrast mechanical energy conservation after the step gives \(m\dot x^2/(kL^2)=y[w-y(1-y)]/(1-y)\). At \(a<1/2\) the threshold is \(w=a(1-a)\), and the kinetic term is proportional to \(a-y\) close to contact, so the time integrand grows only as \((a-y)^{-1/2}\). At \(a\ge1/2\) and threshold \(w=1/4\), \(w-y(1-y)=(y-1/2)^2\), giving a nonintegrable time singularity even at exactly \(a=1/2\). For \(a=.25,\ .5,\ .6\), the pairs \((w_s,w_d)\) are \((.28125,.1875),\ (8/27,.25),\ (8/27,.25)\); identical threshold voltages in the last two cases do not imply that the limiting points have the same location relative to the stop.
 
 **Negative controls and scope.** With \(d=3g\) the quasistatic stiffness is still positive when the branch reaches the stop, yet a step at \(V_d/V_s=\sqrt{2/3}\) just touches the stop. With \(d=g\), time-to-contact at the step threshold is infinite, not merely long. A finite series capacitance makes the precontact electrostatic force finite even as the physical gap tends to zero; it does not model dielectric breakdown, impact, stiction, fringing or coupled electrical transients. The slow result is branch following, not capture into equilibrium under an arbitrary waveform without damping. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D85 — Positive optical damping can coexist with a static instability
+
+**Practical question.** A red-detuned drive adds damping in the single-mode radiation-pressure model. Does this make the operating point linearly stable at arbitrary drive strength? [Arcizet et al.](https://www.nature.com/articles/nature05244) connect detuning-dependent radiation pressure to both cooling and instability. This test instead checks the exact local eigenvalues of the specified ideal single-mode model, not the stability of an experimental scan.
+
+**Baseline.** Draft #28 at `943f425a3d874469aa2e4b6705c09be92fba97d88d5d1386397bd0d24d0fb71d`. The first solver got only the equations and the question, not expected failure modes.
+
+<details><summary>Exact blind input</summary>
+
+A single driven dispersive optical cavity acting on a mechanical mode is linearized at a fixed operating point: δȧ=(iΔ−κ/2)δa+iG a₀x with a₀ real, δF=ℏG a₀(δa+δa*), and m(ẍ+γẋ+Ω²x)=δF+Fext, where κ,γ,Ω,m>0 and Δ=ωdrive−ωcavity. Assume no other couplings and use e^(−iωt). Derive the optical force coefficient and the shifts of the real spring and damping terms, including their signs for red detuning as ω varies. For Δ<0, is positive dynamical damping sufficient for full linear stability at any drive strength? Find the exact stability criterion without weak coupling, and give a limiting or sign check. Treat parameters as the local linearization, without assuming that a laser scan leaves the operating point fixed.
+
+</details>
+
+<details><summary>Unedited first solver answer</summary>
+
+Let \(h=\kappa/2\), \(g=Ga_0\), and \(A=h^2+\Delta^2\). The Fourier components of \(\delta a\) and its time-domain conjugate give
+\[
+\delta F(\omega)=K_{\rm opt}(\omega)x(\omega),\qquad
+K_{\rm opt}(\omega)=\frac{-2\hbar g^2\Delta}{(h-i\omega)^2+\Delta^2}.
+\]
+In particular, with \(C=-2\hbar g^2\Delta\) and \(Q=(A-\omega^2)^2+\kappa^2\omega^2\), the inverse mechanical susceptibility is
+\[
+\chi^{-1}=m\big[\Omega^2+\delta\Omega^2(\omega)-\omega^2
+-i\omega(\gamma+\delta\gamma(\omega))\big],
+\]
+where
+\[
+\delta\Omega^2=-\frac{C(A-\omega^2)}{mQ},\qquad
+\delta\gamma=\frac{C\kappa}{mQ}.
+\]
+The damping formula at \(\omega=0\) means the continuous limit of the coefficient of \(-i\omega\). For red detuning and nonzero coupling, the optical damping is positive at every real frequency; the spring softens for \(|\omega|<\sqrt A\), is unchanged at \(\sqrt A\), and stiffens above it. These are frequency-dependent terms, not weak-coupling pole shifts.
+
+**Positive damping is not sufficient.** The exact characteristic polynomial for growth \(e^{st}\) is
+\[
+P(s)=(s^2+\gamma s+\Omega^2)(s^2+\kappa s+A)-C/m.
+\]
+Writing \(P=s^4+a_1s^3+a_2s^2+a_3s+a_4\), increasing the red-detuned coupling from zero decreases only \(a_4=A\Omega^2-C/m\). At zero coupling both quadratics are Hurwitz. Thus \(a_1a_2-a_3>0\) stays fixed and \(a_1a_2a_3-a_3^2-a_1^2a_4\) only increases. The remaining Hurwitz condition is exactly
+\[
+\boxed{2\hbar G^2a_0^2|\Delta|<m\Omega^2[(\kappa/2)^2+\Delta^2].}
+\]
+Equality gives a zero eigenvalue; above threshold \(P(0)<0\) gives a positive real root. As a sign check, the threshold is precisely where the static stiffness \(m\Omega^2-K_{\rm opt}(0)\) vanishes despite positive optical damping. All quantities refer to the given operating point.
+
+</details>
+
+**Independent check.** Writing \(\delta a=X+iY\) gives \(\dot X=-hX-\Delta Y\), \(\dot Y=\Delta X-hY+gx\) and \(\delta F=2\hbar gX\). The determinant of these equations with the mechanical equation yields the same \(P\), without dropping the conjugate optical quadrature or relying on cancellation of optical poles. On the red side at equality, \(P/s\) is a cubic with positive coefficients and the unchanged strict condition \(a_1a_2>a_3\), so the other three modes are stable. Above threshold, the positive real root is unique since the two positive quadratic factors of \(P+C/m\) strictly increase for \(s\ge0\).
+
+**Negative controls and scope.** In dimensionless test units use \(h=|\Delta|=\Omega=m=1\), \(\Delta=-1,\gamma=.1,\hbar g^2=1.5\). Then at \(\omega=\Omega\) the damping increment is \(+1.2\), but \(P(0)=-1\) and bisection gives a growing eigenvalue \(s\simeq0.29732215\). On exact resonance \(\Delta=0\), the force coefficient vanishes because displacement excites only the phase quadrature in this model. The independent static test is susceptibility to slowly varying mechanical force at the same operating point, not merely the linewidth around a mechanical resonance at a different detuning. Premises: one optical and one mechanical mode, positive intrinsic losses, purely dispersive linear coupling, real steady amplitude, no photothermal response or control loop. No first-answer failure, feature change, apparatus data, or Lean verification.
