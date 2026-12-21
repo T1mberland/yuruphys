@@ -528,3 +528,37 @@ Independent equilibrium check: label the shifted gaps \(0,\delta,G\), with \(\de
 Numerical check: for \(D=1\) from below, solve the exact mixture entropy using \(\ln2-s_2(x)= (x/2)\tanh(x/2)-\log(1+2\sinh^2(x/4))\), avoiding the cancellation from subtracting two entropies close to \(\ln2\). For \(\delta=10^{-2},10^{-4},10^{-8},10^{-16}\), respectively, \(T=0.2028735131,0.1090592385,0.0554689197,0.0277047563\), and \(L+\ln L-\ln(4G^2/\delta^2)=0.11947,0.05353,0.02736,0.01376\). The last gap was varied directly, not computed by subtracting nearly equal floating-point fields. No apparatus measurement or Lean check.
 
 Disposition: the first response correctly separated the three entropy regimes and the isolated, commuting real-time evolution from the assumed equilibrium isentrope. The positive-temperature derivative also checks by differentiating (s): at (h=D), (operatorname{Cov}(E,partial_h E)/operatorname{Var}(E)=(3/2)/(2D)), so (T'(D)=3T_*/(4D)). No reproducible solver failure or verifier change.
+
+# D108 — A flowing dielectric can cancel a rotating detector’s return-time difference
+
+Primary motivation: [Wang, Zheng and Yao, Generalized Sagnac Effect](https://doi.org/10.1103/PhysRevLett.93.143901). This trial tests an idealized fixed circular path with independently chosen medium and detector speeds, not those experiments. Baseline: `e5e895fe2048f66339d6d70fa846cd993ed346dcfcae7bed16af547a083c9a8f`. No tools or sources supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently with no tools or lookup. Return your first complete derivation and state what is actually observable in the model.
+
+Consider an ideal circular guide of radius R fixed as a geometric circle in an inertial lab, length L=2*pi*R. A source and detector at the same point move along it at constant signed lab tangential velocity v. A homogeneous dielectric circulates tangentially with constant signed lab speed w, not necessarily v; in each local rest frame of the dielectric a nondispersive, constrained light pulse moves along the tangent with speeds +/-c/n, n>1. Both pulses are launched at the same event. Use the local special-relativistic law of velocity addition, and consider only parameters for which each pulse can go one full lap relative to the detector in its nominal direction. Derive the exact signed difference (positive-direction return minus negative-direction return) in the detector's proper times and its joint leading term for small v/c and w/c. Compare the cases w=v and w=0. Can a nonzero detector rotation have equal proper return times by selecting w? Give the relation and feasibility conditions. Explain why this is not automatically a measured interferometric phase in a dispersive guide or an arbitrary moving-loop geometry.
+
+</details>
+
+<details>
+<summary>First independent response (unmodified)</summary>
+
+Writing \(a=c/n\), the lab speeds are \(u_\pm=(w\pm a)/(1\pm wa/c^2)\). A return requires the pulses to gain or lose one circumference relative to the detector, so
+\[
+\Delta\tau=\frac{L}{\gamma_v}\left(\frac1{u_+-v}-\frac1{v-u_-}\right),\qquad u_-<v<u_+.
+\]
+For \(X=w-v,\ Y=a(1-vw/c^2),\ k=wa/c^2\), this is \(2L(kY-X)/[\gamma_v(Y^2-X^2)]\). The joint first-order term is \(2L[n^2 v-(n^2-1)w]/c^2\), with cubic remainder for fixed \(n\).
+
+For \(w=v\), the exact result is \(2L\gamma_v v/c^2\), independent of \(n\). For \(w=0\), it is \(2Lv/[\gamma_v(a^2-v^2)]\), with \(|v|<a\).
+
+Equal returns occur exactly when \(v=(u_++u_-)/2=w(1-1/n^2)/(1-w^2/(n^2c^2))\). This strictly increasing map takes \((-c,c)\) onto itself, so each subluminal \(v\) has a unique admissible \(w\). At nonzero \(v\), \(w\) has the same sign and greater magnitude. The midpoint condition automatically guarantees both laps.
+
+The observable is a difference of timestamps on one detector clock, given identifiable pulse arrivals. In a dispersive guide, group arrivals do not by themselves fix the carrier-phase difference at coherent recombination. Nor does the fixed-circle relative-lap condition automatically apply to an arbitrary moving guide.
+
+</details>
+
+Independent check: put \(a=c/n,\ d=w-v,\ b=a(1-vw/c^2),\ g=wa/c^2\). The two lab times are \(L(1+g)/(b+d)\) and \(L(1-g)/(b-d)\); validity is \(b>|d|\). Subtracting and converting to detector proper time yields \(2L\sqrt{1-v^2/c^2}(gb-d)/(b^2-d^2)\). The propagation speed is tangent-local, while \(L=2\pi R\) is a lab length; no rotating-frame synchronized length was used. Equal times solve \(v/c=(n^2-1)(w/c)/(n^2-(w/c)^2)\). At cancellation \(d=gb\) with \(|g|<1\), so the lap conditions are automatic. In units \(c=L=1\) with \(n=1.5,v=.12\), direct velocity addition and individual proper times give \(\Delta\tau=.2417468892\) for \(w=v\), .5540490921 for \(w=0\), and 0 at \(w=.2116976731\) (each return proper time 1.5279771422). The test is of pulse return times with the prescribed propagation law, not an interference, apparatus, or Lean test.
+
+Disposition: all requested predictions agree (with `gamma_v = 1/sqrt(1-v^2/c^2)` in the solver's notation). The solver kept the detector timestamp difference separate from carrier phase, and tested lap feasibility on both branches. No reproducible solver failure or verifier change.
