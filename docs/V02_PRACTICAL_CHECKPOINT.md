@@ -2479,3 +2479,52 @@ Here \(D_{\rm eff}\) is the bending rigidity **at zero axial force**, equivalent
 **Independent check.** With weighted centroid \(z_c=h(r-1)/(2(1+r))\), expand the strain around \(z_c\) and minimize \(\tfrac12\int E(\varepsilon-b)^2dz\). Extension and curvature decouple. The thermal first moment about \(z_c\) is \(h\,\Delta\) times the reduced axial stiffness \((hE_-)(hE_+)/(hE_-+hE_+)\). The mechanical second moment decomposes into each layer's own \(h^3 E_i/12\) and the positive parallel-axis term \(h^3 E_-E_+/(E_-+E_+)\). These reproduce both equations. In fact \(\kappa_{\rm free}(r)=\kappa_{\rm free}(1/r)\) but \(|M_{\rm flat}(r)|/|M_{\rm flat}(1/r)|=r\) when \(E_-\) is fixed. At \(r=100\) and \(0.01\) the identical normalized free curvature is \(0.1052539\), whereas normalized couple magnitudes are \(0.990099\) and \(0.00990099\).
 
 **Negative controls and scope.** At \(b_+=b_-\) the force-free straight strip has no thermal stress. In contrast, imposing both \(\kappa=0\) and \(\varepsilon_0=0\) creates \(N=-T,\ M=-U\) about the interface; shifting the moment origin then matters because \(N\) need not vanish. Fixing the interface strain is not the stated pure-couple boundary condition. The beam model excludes end stresses, transverse constraint effects, debonding and changes of section modulus with temperature. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D90 — Zero steady reflection is not optimal pulse storage
+
+**Source and baseline.** [Bader et al., *Efficient coupling to an optical resonator by exploiting time-reversal symmetry*](https://arxiv.org/abs/1309.6167) investigate coupling with finite-duration rising pulses. The model below treats inaccessible decay as an internal-loss port; it does not interpret the paper's measured efficiency as a general identity. Draft #28 baseline: 3848a14153bcd9733d6bf10a9b36b6ed80543e87b94abc6e66da358c1061779e.
+
+<details><summary>Exact blind input</summary>
+
+A resonant single-mode cavity has a single accessible port with external energy-decay rate κe>0, and internal loss κi≥0. In a rotating frame its complex amplitude satisfies da/dt=−(κe+κi)a/2+sqrt(κe)s(t), while reflected amplitude is s_out=s−sqrt(κe)a. Stored energy is |a|² and incident power is |s|². The cavity is empty at t=−T, and a pulse on [−T,0] has fixed incident energy Ein>0; no other drive. Derive the maximum stored energy fraction at t=0 and all optimizing pulses. Does the optimizer make reflection vanish throughout the loading interval; in what limit or under what additional condition is that intuition valid? Contrast maximum storage with zero steady reflected power on resonance, and use an energy-balance or limiting check. No bandwidth or peak-power constraint.
+
+</details>
+
+<details><summary>Unedited first solver answer</summary>
+
+Let \(\kappa=\kappa_e+\kappa_i\) and \(T>0\). The cavity amplitude at the end of the pulse is
+\[
+a(0)=\sqrt{\kappa_e}\int_{-T}^0 e^{\kappa t/2}s(t)\,dt.
+\]
+By Cauchy–Schwarz, the maximum stored energy fraction is
+\[
+\boxed{\frac{|a(0)|^2_{\max}}{E_{\rm in}}
+=\frac{\kappa_e}{\kappa}(1-e^{-\kappa T}).}
+\]
+Equality holds exactly for the rising exponentials
+\[
+s(t)=e^{i\phi}\sqrt{\frac{\kappa E_{\rm in}}{1-e^{-\kappa T}}}\,e^{\kappa t/2},
+\qquad -T\le t\le 0,
+\]
+up to arbitrary constant phase \(\phi\) and changes on sets of measure zero.
+
+**Maximum storage does not generally mean zero reflection.** For the optimal pulse,
+\[
+\frac{s_{\rm out}(t)}{s(t)}
+=\frac{\kappa_i}{\kappa}+\frac{\kappa_e}{\kappa}e^{-\kappa(t+T)}.
+\]
+The cavity starts empty, so initially it cannot cancel the incident field. In the long-pulse limit, at fixed time relative to the pulse end, the reflected amplitude fraction tends to \(\kappa_i/\kappa\). Thus the optimizer becomes reflectionless for a lossless cavity driven by a rising exponential from the infinite past. More generally, exact cancellation requires \(s=\sqrt{\kappa_e}a\), which forces \(\dot a=(\kappa_e-\kappa_i)a/2\). Starting from an empty cavity at finite time gives only the zero solution; a suitably preloaded cavity can instead follow this cancellation trajectory.
+
+**Zero steady reflection is a different criterion.** A constant resonant drive gives \(s_{\rm out}/s=(\kappa_i-\kappa_e)/\kappa\) in steady state, so reflection vanishes at critical coupling, \(\kappa_e=\kappa_i\). The incident power then goes entirely into internal loss, not into increasing the stored energy. At that same coupling the optimal long pulse stores only half its incident energy.
+
+The balance
+\[
+\frac{d}{dt}|a|^2=|s|^2-|s_{\rm out}|^2-\kappa_i|a|^2
+\]
+checks both conclusions. In particular, with no internal loss the optimal finite pulse reflects exactly the fraction \(e^{-\kappa_e T}\), which vanishes as \(T\to\infty\).
+
+</details>
+
+**Independent check.** Let \(k(t)=\sqrt{\kappa_e}e^{\kappa t/2}\). Decompose the input into its projection on \(k\) and an orthogonal remainder in the pulse's energy inner product. The remainder contributes exactly zero to the terminal amplitude, so spending any part of the energy on it strictly loses terminal storage. Integrating the power balance for the long optimal pulse gives the incident-energy fractions \(\kappa_e/\kappa\) stored, \((\kappa_i/\kappa)^2\) reflected, and \(\kappa_i\kappa_e/\kappa^2\) internally dissipated during loading; they sum to one. As a finite check, for \(\kappa_e=\kappa_i=1,T=2\) and unit input energy, the stored fraction is \(0.49084218\); midpoint integration over 10,000 steps gives \(0.29189363\) reflected and \(0.21726419\) internally lost. The balance closes to \(4\times10^{-9}\).
+
+**Premises and negative controls.** Emptiness at finite start is crucial: the zero-output differential equation then has only the zero trajectory, regardless of pulse shape. A preloaded cancelling drive need not optimize the empty-start problem, and neither need a steady critically coupled drive with zero reflection. The lossless case has no zero steady reflection at positive external coupling but can approach full loading as \(T\) grows. The model assumes constant rates, resonance, a linear single mode, no other coherent input, and temporally unconstrained incident amplitude in \(L^2\). Stored energy is measured before ringdown, not eventual absorption into the loss channel. No first-answer failure, feature change, apparatus data, or Lean verification.
