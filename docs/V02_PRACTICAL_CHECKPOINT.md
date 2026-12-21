@@ -2528,3 +2528,62 @@ checks both conclusions. In particular, with no internal loss the optimal finite
 **Independent check.** Let \(k(t)=\sqrt{\kappa_e}e^{\kappa t/2}\). Decompose the input into its projection on \(k\) and an orthogonal remainder in the pulse's energy inner product. The remainder contributes exactly zero to the terminal amplitude, so spending any part of the energy on it strictly loses terminal storage. Integrating the power balance for the long optimal pulse gives the incident-energy fractions \(\kappa_e/\kappa\) stored, \((\kappa_i/\kappa)^2\) reflected, and \(\kappa_i\kappa_e/\kappa^2\) internally dissipated during loading; they sum to one. As a finite check, for \(\kappa_e=\kappa_i=1,T=2\) and unit input energy, the stored fraction is \(0.49084218\); midpoint integration over 10,000 steps gives \(0.29189363\) reflected and \(0.21726419\) internally lost. The balance closes to \(4\times10^{-9}\).
 
 **Premises and negative controls.** Emptiness at finite start is crucial: the zero-output differential equation then has only the zero trajectory, regardless of pulse shape. A preloaded cancelling drive need not optimize the empty-start problem, and neither need a steady critically coupled drive with zero reflection. The lossless case has no zero steady reflection at positive external coupling but can approach full loading as \(T\) grows. The model assumes constant rates, resonance, a linear single mode, no other coherent input, and temporally unconstrained incident amplitude in \(L^2\). Stored energy is measured before ringdown, not eventual absorption into the loss channel. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D91 — A coating neutral to a uniform temperature gradient is visible to a quadrupole
+
+**Practical question.** Can a single isotropic coating that hides an inclusion from a uniform heat-flow measurement also hide it from a curved incident temperature field? The physical starting point is the Hashin coated-sphere example of neutrality to a uniform field, discussed by [Bolaños and Vernescu](https://doi.org/10.1098/rsos.140394). This test examines a different incident field under the same transmission model.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+An infinite isotropic thermal conductor of conductivity k0 contains a concentric spherical inclusion: the core 0&lt;r&lt;a has conductivity k1 and the shell a&lt;r&lt;b has conductivity k2. All conductivities are positive, 0&lt;a&lt;b, there are no sources, and temperature and normal heat flux are continuous across both interfaces. For two separate experiments the imposed background at infinity is Tinc = r^l P_l(cos theta), first l=1 and then l=2 (unit amplitude; the difference from Tinc tends to zero). Find the exterior scattered coefficient in each case, in the convention T−Tinc = A_l (b/r)^(l+1) b^l P_l(cos theta) for r&gt;b. Choose k0 so that the exterior perturbation in the first experiment is identically zero. Can that same choice also make the second experiment neutral for a nontrivial core/shell contrast? Give a proof covering both signs of k1−k2, not only an example.
+
+</details>
+
+<details>
+<summary>Unedited first response (independent solver)</summary>
+
+Let \(x=a/b\), \(d=k_1/k_2-1>-1\), and define the effective conductivity for the \(l\)-th spherical harmonic by
+\[
+K_l=k_2\left[1+
+\frac{d\,x^{2l+1}}{1+\frac{l}{2l+1}d(1-x^{2l+1})}\right].
+\]
+Then the scattered coefficients in the requested convention are
+\[
+A_1=\frac{k_0-K_1}{2k_0+K_1},
+\qquad
+A_2=\frac{2(k_0-K_2)}{3k_0+2K_2}.
+\]
+Dipole neutrality fixes \(k_0=K_1\). This also gives quadrupole neutrality **only if \(k_1=k_2\)**. In fact, after setting \(k_0=K_1\), the sign of \(A_2\) is the sign of \(k_1-k_2\).
+
+To derive the formulas, suppress the \(P_l(\cos\theta)\) factor and write the radial solutions in the core and shell as \(Cr^l\) and \(Br^l+Dr^{-l-1}\), respectively. Continuity of temperature and of \(k\partial_r T\) at \(a\) gives
+\[
+D=B a^{2l+1}q_l,\qquad
+q_l=\frac{l(k_2-k_1)}{l k_1+(l+1)k_2}.
+\]
+The shell flux-to-temperature ratio at \(b\) is therefore \(lK_l/b\), with
+\[
+K_l=k_2\frac{1-\frac{l+1}{l}q_l x^{2l+1}}{1+q_l x^{2l+1}},
+\]
+which simplifies to the expression above. At \(b\) the exterior temperature and radial derivative, with the same harmonic suppressed, are \(b^l(1+A_l)\) and \(b^{l-1}[l-(l+1)A_l]\). Thus
+\[
+k_0[l-(l+1)A_l]=lK_l(1+A_l),
+\]
+giving both coefficients.
+
+For strict noncoincidence, set \(u=x^3\), \(v=x^5\). The sign of \(K_1-K_2\) is the sign of
+\[
+d\left[u-v+dB_*\right],
+\qquad B_*=\frac25u(1-v)-\frac13v(1-u),
+\]
+because the two denominators defining \(K_1,K_2\) are positive. Since \(0<v<u<1\), we have \(B_*>0\). For every \(d>-1\),
+\[
+u-v+dB_*>u-v-B_*=\frac{x^3}{15}(9-10x^2+x^5)>0.
+\]
+The last polynomial is zero at \(x=1\) and strictly decreasing on \((0,1)\), since its derivative is \(5x(x^3-4)\). Hence \(K_1-K_2\) has the sign of \(d\) for either sign of the contrast, and it vanishes only when \(d=0\).
+
+</details>
+
+**Independent check.** With \(r/b\) as radial variable, impose the four interface equations directly on amplitudes \(C,B,D,A_l\), including continuity of \(k\partial_r T\). The core boundary eliminates the singular shell amplitude with \(D/B=-l(k_1-k_2)x^{2l+1}/[lk_1+(l+1)k_2]\); the two outer equations then give the reported coefficient. For the strict comparison, clearing denominators and dividing the contrast out gives the positive factor \(x^3[(1-x^2)+d(6-5x^2-x^5)/15]\). At the smallest limiting contrast \(d=-1\) the bracket is \((9-10x^2+x^5)/15>0\); its slope as a function of \(d\) is positive on \(0<x<1\). Solving the four equations numerically with pivoting on 210 cases (\(x=0.15,0.25,0.5,0.7,0.95\); \(k_1=0.04,0.15,0.5,1,2,10,100\); \(k_2=0.2,1,3\); \(l=1,2\)) agreed with the closed forms within \(6\times10^{-16}\) absolute error.
+
+**Premises and negative controls.** Replacing the entire inclusion with a homogeneous sphere of conductivity \(K_1\) is exact for the exterior dipole experiment, but would incorrectly predict quadrupole neutrality at \(k_0=K_1\). For \(x=1/2,k_2=1\), the tuned dipoles have \(A_1=0\) in every case, while \(k_1=4,1/4,1\) give \(A_2\simeq 0.05509250,-0.03802443,0\), respectively. Rotating the uniform gradient cannot detect the contrast in this concentric isotropic model; changing the harmonic degree can. Strict non-neutrality does not guarantee a measurable signal: it decays as \(r^{-3}\) and vanishes as the contrast or core volume vanishes, or as the shell disappears. Assumptions are steady conduction, no sources in the transmission regions, perfect interfaces, and a single homogeneous isotropic shell; the result says nothing about multilayer coatings or transient heat flow. No first-answer failure, feature change, apparatus data, or Lean verification.
