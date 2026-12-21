@@ -2673,3 +2673,51 @@ Exact polarization compensation for every launch therefore holds iff \(J_f=cJ_b\
 **Independent check.** The form \(w^TFu\) is alternating and transforms by the determinant; reciprocal propagation pulls back precisely this bilinear form. For a diagonal reciprocal retarder \(J=\operatorname{diag}(e^{i\delta},e^{-i\delta})\), the correct reverse rule gives \(J^TFJ=F\), while substituting \(J^\dagger\) gives off-diagonals \(-e^{-2i\delta},e^{2i\delta}\), generically changing rays. If only the backward traversal has that retardance, use \(u=(1,1)^T/\sqrt2\) at the PBS. The return in its launch channel is \(u^\dagger J_b^TFu=-i\sin\delta\), and the desired channel has power \(\cos^2\delta\). At \(\delta=0.1\) rad the launch channel contains \(0.99667\%\) of the returned power even though both passes are individually lossless. This diagnostic also shows why testing only \(e_1\) does not establish compensation for all states: the mismatched diagonal example still returns that particular input in the desired channel.
 
 **Premises and negative controls.** Compensation means an undistorted return *ray relative to the known mirror action*; it does not guarantee the scalar phase or gain. Neither a circular-coordinate state that returns in the same ray, nor small measured leakage on just one linear input, contradicts the fixed-basis calculation. The two-mode coherent model omits depolarization, mode conversion out of the two-dimensional space, mirror imperfections and time dependence within each individual traversal. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D94 — Reversing thermal layers preserves DC resistance but not AC admittance
+
+**Practical question.** Can a front-only thermal measurement tell which layer faces the probe, when static through-thickness resistance cannot? The transfer-matrix setup follows the physical method used in [thermal quadrupole calculations for multilayer materials](https://www.sciencedirect.com/science/article/pii/S1290072914000416). Here the diagnostic is the *difference* on reversal with a fixed-temperature rear face.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Two homogeneous solid layers, thicknesses L1,L2&gt;0, conductivities k1,k2&gt;0 and volumetric heat capacities c1,c2&gt;0, form a one-dimensional composite slab. The interface has perfect thermal contact, no internal generation, and lateral losses are absent. The rear face is an ideal bath with zero temperature perturbation. At the front prescribe a unit-amplitude sinusoidal temperature perturbation with time convention exp(i omega t), and measure complex heat flux entering the slab (per area). Compare front thermal admittances Y12 and Y21 when either layer is at the front, with all other conditions the same. Is the order invisible because the DC thermal resistance is the same? Derive the first nonzero low-frequency order difference (including its sign convention), and give a necessary and sufficient condition for the two orders to be exactly indistinguishable by this front experiment at every frequency. Justify sufficiency at every frequency, not only for the low-frequency term.
+
+</details>
+
+<details>
+<summary>Unedited first response (independent solver)</summary>
+
+Let \(q=-kT'\) be positive into the slab, and suppress the factor \(e^{i\omega t}\). For layer \(j\), set \(\gamma_j^2=i\omega c_j/k_j\), \(a_j=\cosh(\gamma_jL_j)\), and \(s_j=\sinh(\gamma_jL_j)\). The right-to-left transfer matrix for \((T,q)\) is
+\[
+M_j=\begin{pmatrix}
+a_j&s_j/(k_j\gamma_j)\\
+k_j\gamma_js_j&a_j
+\end{pmatrix}.
+\]
+Since the rear temperature is zero, the front admittance for order \(12\) is \((M_1M_2)_{22}/(M_1M_2)_{12}\). The denominator is common to both orders:
+\[
+B=a_1s_2/(k_2\gamma_2)+a_2s_1/(k_1\gamma_1).
+\]
+Thus
+\[
+Y_{12}-Y_{21}=
+\frac{s_1s_2}{B}\left(\frac{k_1\gamma_1}{k_2\gamma_2}
+-\frac{k_2\gamma_2}{k_1\gamma_1}\right).
+\]
+Here \(B\ne0\) for real \(\omega\): otherwise there would be a nonzero solution with both endpoint temperatures zero, whereas integration by parts and continuity of temperature and flux at the interface give \(-\int k|T'|^2=i\omega\int c|T|^2\), forcing \(T=0\).
+
+Writing \(R_j=L_j/k_j\) and \(C_j=c_jL_j\), the expansion is
+\[
+Y_{12}-Y_{21}=i\omega\frac{C_1R_2-C_2R_1}{R_1+R_2}+O(\omega^2)
+=i\omega\frac{L_1L_2(k_1c_1-k_2c_2)}{k_1k_2(R_1+R_2)}+O(\omega^2).
+\]
+The DC value is \(1/(R_1+R_2)\) for both. With the stated flux and time conventions, the imaginary part of the difference at small positive frequency has the sign of \(k_1c_1-k_2c_2\), unless it vanishes identically.
+
+The orders are indistinguishable at every frequency exactly when the thermal effusivities \(\sqrt{k_jc_j}\) are equal. Necessity follows from the linear term and strictly positive thicknesses. Sufficiency follows from the exact formula: using a common square root, \(k_j\gamma_j=\sqrt{i\omega}\sqrt{k_jc_j}\), so the difference vanishes identically at nonzero frequency, and the DC values already agree.
+
+</details>
+
+**Independent check.** With \(s=i\omega\), differentiating the heat equation at \(s=0\) and integrating by parts with the zero-frequency profile \(T_0\) gives \(dY/ds|_0=\int c T_0^2\,dx\). In thermal resistance coordinate \(r(x)=\int_0^x dx'/k(x')\), \(T_0=1-r/(R_1+R_2)\). Reversing the stack and reflecting back onto the original coordinate replaces \(T_0\) by \(1-T_0\); subtracting the squared profiles yields the same coefficient. For \((k_1,c_1,L_1)=(2,3,1.2)\), \((k_2,c_2,L_2)=(0.8,1.1,0.6)\), the predicted coefficient is \(1.70666667\). Direct multiplication at \(\omega=10^{-4}\) gives a real difference \(8.0782\times10^{-9}\) and an imaginary difference \(1.7066666618\times10^{-4}\). Changing only \(c_2\) to \(7.5\) matches the effusivities without matching the diffusivities, and gives zero difference to roundoff through \(\omega=0.7\). Analytically, in the matched case the two transfer matrices are exponentials of scalar multiples of the same matrix, so they commute.
+
+**Premises and negative controls.** Equality of series resistances only controls DC. Matching diffusivities \(k/c\) is not the criterion: e.g. \(k_1=c_1=1,\ k_2=c_2=2\) gives the same diffusivity but different effusivities. The leading order-dependent signal is in quadrature under the specified time convention, so a measurement of the real part alone does not see it at linear order. The result concerns linear one-dimensional conduction, positive thicknesses, ideal contact, prescribed front temperature, and an ideal rear bath. No first-answer failure, feature change, apparatus data, or Lean verification.
