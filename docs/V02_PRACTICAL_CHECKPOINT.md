@@ -2264,3 +2264,60 @@ Equality gives a zero eigenvalue; above threshold \(P(0)<0\) gives a positive re
 **Independent check.** Writing \(\delta a=X+iY\) gives \(\dot X=-hX-\Delta Y\), \(\dot Y=\Delta X-hY+gx\) and \(\delta F=2\hbar gX\). The determinant of these equations with the mechanical equation yields the same \(P\), without dropping the conjugate optical quadrature or relying on cancellation of optical poles. On the red side at equality, \(P/s\) is a cubic with positive coefficients and the unchanged strict condition \(a_1a_2>a_3\), so the other three modes are stable. Above threshold, the positive real root is unique since the two positive quadratic factors of \(P+C/m\) strictly increase for \(s\ge0\).
 
 **Negative controls and scope.** In dimensionless test units use \(h=|\Delta|=\Omega=m=1\), \(\Delta=-1,\gamma=.1,\hbar g^2=1.5\). Then at \(\omega=\Omega\) the damping increment is \(+1.2\), but \(P(0)=-1\) and bisection gives a growing eigenvalue \(s\simeq0.29732215\). On exact resonance \(\Delta=0\), the force coefficient vanishes because displacement excites only the phase quadrature in this model. The independent static test is susceptibility to slowly varying mechanical force at the same operating point, not merely the linewidth around a mechanical resonance at a different detuning. Premises: one optical and one mechanical mode, positive intrinsic losses, purely dispersive linear coupling, real steady amplitude, no photothermal response or control loop. No first-answer failure, feature change, apparatus data, or Lean verification.
+
+### D86 — Zero linear Hall response does not imply density compensation
+
+**Source and baseline.** [Wang et al., *Tuning magnetotransport in a compensated semimetal at the atomic scale*](https://arxiv.org/abs/1510.04827) use a classical two-carrier model for measured longitudinal and transverse transport. This exercise concerns identifiability of that ideal model from exact low-field coefficients, not an inference about their samples. Draft #28 baseline: `f7f37de939af5c2e42c46374aa5e3c43baec9da25d3181c992274ac69cf630cc`. A fresh solver saw only the prompt below.
+
+<details><summary>Exact blind input</summary>
+
+An isotropic conductor has two independent classical Drude carrier species, holes (+e) and electrons (−e), each with positive density and positive field-independent mobility. A uniform magnetic field B is normal to the plane. Use j_y=0 and define rho_xy=E_y/j_x (positive Hall sign for holes at B>0); exclude other transport mechanisms. Suppose exact low-field measurements provide rho_xx(0), R=lim_{B→0} rho_xy(B)/B, and K=lim_{B→0} (rho_xx(B)/rho_xx(0)−1)/B², with K>0. Can these data determine whether the material is exactly density compensated? Give a quantitative counterexample if not. Would additionally measuring the B³ Hall coefficient make the four microscopic parameters uniquely recoverable within this model, including when R=0? Derive the conclusion and discuss what the assumptions rule out.
+
+</details>
+
+<details><summary>Unedited first solver answer</summary>
+
+No. The three low-field measurements do not in general determine whether the densities are compensated. Adding the cubic Hall coefficient uniquely determines both densities and both mobilities, even if the linear Hall coefficient vanishes.
+
+Let \(a=\mu_h>0\), \(b=\mu_e>0\), and \(S=e(n_h a+n_e b)=1/\rho_{xx}(0)\). Define the zero-field conductivity fractions \(p=e n_h a/S\) and \(q=e n_e b/S=1-p\). In complex notation, with \(j=j_x+ij_y\) and \(E=E_x+iE_y\), the Drude conductivity is
+\[
+\frac{j}{E}=S\left(\frac{p}{1+iaB}+\frac{q}{1-ibB}\right).
+\]
+This sign convention gives positive \(\rho_{xy}=E_y/j_x\) for holes alone. Thus for \(j_y=0\),
+\[
+S(\rho_{xx}+i\rho_{xy})=
+\frac{(1+iaB)(1-ibB)}{1+idB},
+\qquad d=qa-pb=\frac{eab}{S}(n_e-n_h).
+\]
+Putting \(m=pa-qb=a-b-d\), one obtains
+\[
+S\rho_{xx}=1+\frac{KB^2}{1+d^2B^2},\qquad
+S\rho_{xy}=mB-\frac{dKB^3}{1+d^2B^2},
+\qquad K=ab+md=pq(a+b)^2.
+\]
+In particular \(m=SR\), whereas compensation is equivalent to \(d=0\).
+
+For an explicit counterexample, fix a conductivity \(S>0\) and a mobility unit \(u>0\). Take
+\[
+\begin{array}{c|cccc}
+& a/u & b/u & en_hu/S & en_eu/S\\ \hline
+\text{compensated} & 1 & 1 & 1/2 & 1/2\\
+\text{uncompensated} & 2 & 1/2 & 1/10 & 8/5
+\end{array}
+\]
+Both have the same \(\rho_{xx}(0)=1/S,\ R=0,\ K=u^2\). In the second case, \(p=1/5,\ q=4/5\), so the two contributions to the linear Hall response cancel despite the electron density being sixteen times the hole density.
+
+If \(C=\lim_{B\to0}(\rho_{xy}(B)-RB)/B^3\), then \(d=-SC/K\). Therefore \(a-b=m+d\) and \(ab=K-md\) are known. For data consistent with the model the product is positive, and the unique positive pair is
+\[
+a=\frac{D+(m+d)}2,\qquad b=\frac{D-(m+d)}2,\qquad
+D=\sqrt{(m+d)^2+4(K-md)}.
+\]
+Then \(p=(m+b)/(a+b)\), \(q=1-p\), \(n_h=Sp/(ea)\), and \(n_e=Sq/(eb)\). This never divides by \(R\). At \(R=0\), \(ab=K\), and \(C=0\) is equivalent to compensation; in that special case \(a=b=\sqrt K\).
+
+Positive densities and mobilities exclude an invisible species, and \(K>0\) makes the cubic coefficient sensitive to \(d\). The identification uses independent, additive Drude conductivities with constant mobilities and no other Hall or magnetoresistive terms; it does not extend to models where such terms can independently contribute at quadratic or cubic order.
+
+</details>
+
+**Independent check.** Treat \(V\) as the signed mobility taking values \(a,-b\) with conductivity weights \(p,q\), and write \(M_j=E[V^j]\). The real and imaginary entries of the conductivity matrix are obtained by averaging \(1/(1+V^2B^2)\) and \(VB/(1+V^2B^2)\) separately. Inverting the real two-by-two matrix yields \(SR=M_1,\ K=M_2-M_1^2,\ SC=2M_1M_2-M_1^3-M_3\). The signed mobility satisfies \(V^2=(a-b)V+ab\) at both points. Consequently \(SC=K(M_1-(a-b))\), recovering the solver's inversion. Direct double-precision substitution on all 125 triples \(a\in\{.25,.5,1,2,4\}, b\in\{.2,.6,1,1.5,3\},p\in\{.1,.3,.5,.7,.9\}\) recovered \(a,b,p\) with maximum absolute error below \(9\times10^{-16}\), using exact model coefficients computed by arithmetic rather than fitted noisy data.
+
+**Negative controls and scope.** The two displayed samples match \(R,K,\rho_{xx}(0)\), but \(SC/u^3\) is 0 versus \(-1.5\). As another consistency check, the coefficient of \(B^4\) in \(S\rho_{xx}\) must be \(-Kd^2\); it cannot determine the sign of \(d\) on its own. If a single carrier is allowed the model has \(K=0\), and mobility and density of the invisible carrier cannot be inferred. Exact identifiability does not ensure precise estimates: uncertainty in \(SC\) is amplified by \(1/K\) in \(d\), and the cubic signal vanishes near compensation. Real data require a field range and errors sufficient to identify curvature and a check for additional bands, field-dependent scattering, or anomalous Hall terms. No first-answer failure, feature change, apparatus data, or Lean verification.
