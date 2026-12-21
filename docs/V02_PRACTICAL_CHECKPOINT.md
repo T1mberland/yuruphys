@@ -2417,3 +2417,65 @@ A classical population calculation adds the probabilities of the two paths, \(p(
 **Independent check.** Just before the return, the density matrix has diagonal entries \(1-p,p\) and upper-right entry \(\sqrt{p(1-p)}e^{-i\Phi}\). Taking its expectation first, then projecting onto the vector \(U|2\rangle=(-\sqrt p,\sqrt{1-p})\), yields the same fringe without multiplying the two passage probabilities. The maximum absolute error of that population-only calculation over the entire phase sweep is \(2p(1-p)V_\pm\). Using \(\sigma=2,r=.6\) gives \(V_+\simeq0.00166156,V_-\simeq0.201897\), which invert to variance 4 and correlation .6. At the same \(\sigma\), \(r=1\) gives perfect echo contrast; changing to \(r=-1\) gives perfect no-echo contrast instead with identical single-segment visibility. For arbitrary classical phase noise the two fringes probe only two circular characteristic values, not the joint law; adding integer multiples of \(2\pi\) to the random phases can leave the probabilities invariant while changing ordinary covariance.
 
 **Premises and scope.** Known inverse crossing matrices in one fixed gauge, no leakage, no population relaxation, and prescribed phase-only echo with the coherent phase independently calibrated. A separate pair of fits at unequal beam-splitter settings or with imperfect inversion need not admit this simple inverse. Tiny visibility also makes the log inversion sensitive to measurement error. No first-answer failure, software change, hardware data, or Lean verification.
+
+### D89 — Small thermal curvature does not imply small flattening load
+
+**Source and baseline.** [Timoshenko, *Analysis of Bi-Metal Thermostats*](https://doi.org/10.1364/JOSA.11.000233) is the primary source for the bimetal bending setting. Here we test free curvature against restrained curvature for a specified equal-thickness beam. Draft #28 baseline: 0d92e162ce0b3a4a87e40e95decc41f183f00c29f51e45a59e17231f2c9204d0. Only the following text was given to the blind solver.
+
+<details><summary>Exact blind input</summary>
+
+A perfectly bonded long narrow two-layer strip has equal layer thickness h, unit width and Young moduli E_-,E_+>0. The bottom layer spans −h<z<0, the top 0<z<h. In an Euler–Bernoulli small-strain model away from ends, take axial strain ε(z)=ε0+κz. Each layer has uniform stress-free thermal strain b_- or b_+; the axial stress is E_i(ε−b_i). The free strip has zero total axial force and moment. Derive ε0 and κ, including signs and limiting moduli. Now prevent bending with an ideal pure couple but leave axial extension free. Derive the reaction moment and compare with the free-strip curvature as E_+/E_- varies (fix E_-, h, b_± with b_+≠b_-). Can the curvature become arbitrarily small while the flattening moment stays nonzero? Clarify exactly what rigidity and boundary condition assumptions the answer uses.
+
+</details>
+
+<details><summary>Unedited first solver answer</summary>
+
+Let \(\Delta=b_+-b_-\) and \(r=E_+/E_-\). Take positive moment to mean the moment work-conjugate to positive \(\kappa\), so the section moment is \(M=\int_{-h}^h z\sigma(z)\,dz\).
+
+Integrating the stress gives
+\[
+N=A\varepsilon_0+B\kappa-T,\qquad
+M=B\varepsilon_0+D\kappa-U,
+\]
+where
+\[
+\begin{aligned}
+A&=h(E_-+E_+),&
+B&=\tfrac{h^2}{2}(E_+-E_-),&
+D&=\tfrac{h^3}{3}(E_-+E_+),\\
+T&=h(E_-b_-+E_+b_+),&
+U&=\tfrac{h^2}{2}(E_+b_+-E_-b_-).
+\end{aligned}
+\]
+In both experiments \(N=0\), so \(\varepsilon_0=(T-B\kappa)/A\). Thus
+\[
+M=D_{\rm eff}\kappa-M_T,\qquad
+D_{\rm eff}=D-B^2/A
+=\frac{E_-h^3(1+14r+r^2)}{12(1+r)},\qquad
+M_T=U-BT/A=E_-h^2\frac{r}{1+r}\Delta.
+\]
+
+For the **free strip**, \(M=0\), hence
+\[
+\boxed{\kappa_{\rm free}=\frac{12r}{1+14r+r^2}\frac{\Delta}{h}},
+\qquad
+\boxed{\varepsilon_{0,\rm free}=
+\frac{b_-+rb_+}{1+r}
+-\frac{r-1}{2(1+r)}h\kappa_{\rm free}}.
+\]
+The curvature has the sign of \(\Delta\): if the top wants to expand more, the actual axial strain increases with \(z\). As \(r\to0\), \(\varepsilon_{0,\rm free}\to b_-\) and \(\kappa_{\rm free}\sim12r\Delta/h\); as \(r\to\infty\), \(\varepsilon_{0,\rm free}\to b_+\) and \(\kappa_{\rm free}\sim12\Delta/(hr)\). Its magnitude is largest at \(r=1\), where \(\kappa_{\rm free}=3\Delta/(4h)\).
+
+For the **flattened strip**, \(\kappa=0\), so \(\varepsilon_{0,\rm flat}=(b_-+rb_+)/(1+r)\). The applied couple, in the stated section-moment convention, is
+\[
+\boxed{M_{\rm flat}=-M_T=-E_-h^2\frac{r}{1+r}\Delta
+=-D_{\rm eff}\kappa_{\rm free}.}
+\]
+The strip exerts the opposite couple on the fixture. At fixed \(E_-,h,b_\pm\), as \(r\to0\) both the free curvature and the flattening moment vanish. As \(r\to\infty\), the curvature vanishes but the flattening moment tends to \(-E_-h^2\Delta\ne 0\). The difference is that \(D_{\rm eff}\sim E_+h^3/12\) diverges in the second limit.
+
+Here \(D_{\rm eff}\) is the bending rigidity **at zero axial force**, equivalently \(\int E(z)(z-B/A)^2\,dz\), not the rigidity \(D\) at fixed interface strain. The model assumes perfect bonding, a common Euler–Bernoulli strain profile, and a pure couple that holds the interior flat without imposing any axial force or prescribed extension. A fixture that also prevents axial extension gives a different reaction. The infinite-modulus result is a limit of this linear beam model away from the ends; it makes no claim about local fixture stresses.
+
+</details>
+
+**Independent check.** With weighted centroid \(z_c=h(r-1)/(2(1+r))\), expand the strain around \(z_c\) and minimize \(\tfrac12\int E(\varepsilon-b)^2dz\). Extension and curvature decouple. The thermal first moment about \(z_c\) is \(h\,\Delta\) times the reduced axial stiffness \((hE_-)(hE_+)/(hE_-+hE_+)\). The mechanical second moment decomposes into each layer's own \(h^3 E_i/12\) and the positive parallel-axis term \(h^3 E_-E_+/(E_-+E_+)\). These reproduce both equations. In fact \(\kappa_{\rm free}(r)=\kappa_{\rm free}(1/r)\) but \(|M_{\rm flat}(r)|/|M_{\rm flat}(1/r)|=r\) when \(E_-\) is fixed. At \(r=100\) and \(0.01\) the identical normalized free curvature is \(0.1052539\), whereas normalized couple magnitudes are \(0.990099\) and \(0.00990099\).
+
+**Negative controls and scope.** At \(b_+=b_-\) the force-free straight strip has no thermal stress. In contrast, imposing both \(\kappa=0\) and \(\varepsilon_0=0\) creates \(N=-T,\ M=-U\) about the interface; shifting the moment origin then matters because \(N\) need not vanish. Fixing the interface strain is not the stated pure-couple boundary condition. The beam model excludes end stresses, transverse constraint effects, debonding and changes of section modulus with temperature. No first-answer failure, feature change, apparatus data, or Lean verification.
