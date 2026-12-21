@@ -54,3 +54,39 @@ For clarity, a unit **incident** wave at port 1 produces reflected power \(1/9\)
 **Independent check.** Take the hidden coupling columns \((\sqrt8/3,-1/(3\sqrt2))^\mathsf T\) and \((0,\sqrt{7/18})^\mathsf T\). Together with the measured external columns, the two rows are orthonormal and can be completed to a unitary. Their normalized difference has hidden squared coefficients \(25/36,7/36\), totaling \(8/9\); their normalized sum gives \(9/36+7/36=4/9\). Thus independent output noises would falsely give \(2/3\) to both. When the hidden temperatures differ, swapping the hidden columns while keeping temperatures fixed changes the differential PSD even though the external \(S\) does not change.
 
 **Premises and negative controls.** A common temperature across all inputs restores uncorrelated equilibrium outputs, not independent device emission. The differential readout is a matched linear combination without feedback. “Cold” neglects incident classical noise relative to \(k_{\mathrm B}T_d\), not vacuum fluctuations. The first answer was correct; no software change, Lean verification or hardware measurement.
+
+## D99 — Distinct X-ray spectra need not identify two materials
+
+**Source and scope.** [Alvarez, Invertibility of the dual energy x-ray data transform](https://doi.org/10.1002/mp.13255) analyzes when spectral transmission resolves basis coefficients and how noise can be amplified. This trial only considers ideal single-ray, finite-bin normalized transmissions; weights include the instrument's known spectral response. Trial baseline: 26e3f604236c7bf17d3b576b856392c1230ef9daf2fa30f3c0f3e106b6389a29 on Draft #28. No tools or sources were supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently without tools or references and return a complete derivation.
+
+For one ray in a two-material spectral X-ray experiment, the ideal normalized transmissions are I_j(x,y)=sum_i w_{ji} exp(−a_i x−b_i y), j=1,2, with x,y≥0, known a_i,b_i>0, all weights w_{ji}>0, and each row of weights summing to one. The energy bins i are ordered. Assume that the ratios a_i/b_i are strictly decreasing. Determine whether a strictly monotone ratio w_{2i}/w_{1i} is enough to make the joint map globally one-to-one, and justify the global step rather than only checking the local Jacobian. If the monotonic ratio condition is dropped, either prove identifiability still holds for distinct spectra or give an explicit counterexample with three bins, preferably with both attenuation sequences strictly decreasing and exact transmissions. Finally explain whether noiseless uniqueness under the monotonic condition provides an inverse sensitivity bound uniform over the whole nonnegative quadrant.
+
+</details>
+
+<details>
+<summary>Verbatim first complete solver answer</summary>
+
+For at least two bins, either direction of strict monotonicity of the weight ratio suffices for global injectivity. Let \(r_i=a_i/b_i\), \(s_i=w_{2i}/w_{1i}\). For two points \(z,z'\), write \(z_t=(1-t)z+tz'\) and set \(Q_i=w_{1i}b_i\int_0^1e^{-(a_i,b_i)\cdot z_t}\,dt>0\). Integrating along the segment gives
+\[
+I(z')-I(z)=-
+\begin{pmatrix}
+\sum Q_i r_i&\sum Q_i\\
+\sum Q_i r_i s_i&\sum Q_i s_i
+\end{pmatrix}(z'-z).
+\]
+Writing \(p_i=Q_i/\sum Q_i\), the determinant is \(-(\sum Q_i)^2\operatorname{Cov}_p(r,s)\). The identity \(2\operatorname{Cov}_p(r,s)=\sum_{i,k}p_ip_k(r_i-r_k)(s_i-s_k)\) shows the covariance has strictly fixed sign, since every off-diagonal term is nonzero with the same sign. Thus the secant matrix is invertible for every pair, proving global injectivity including the boundary. The one-bin case is not identifiable.
+
+For a three-bin counterexample, take \(a=(6,3,1)\ln 2\), \(b=(5,3,2)\ln 2\), \(w_1=(16,1,1)/18\) and \(w_2=(16,2,1)/19\). Both attenuation sequences and their ratios decrease strictly, but the two distinct spectra yield the same joint transmission \((7/144,1/19)\) at \((1,0)\) and \((0,1)\): each weight row annihilates the binwise difference \((-1/64,0,1/4)\).
+
+There is no uniform inverse sensitivity bound in absolute transmission over the quadrant. The pair \((t,0),(t+1,0)\) stays one unit apart while both transmission vectors tend to zero, so the inverse is not even uniformly continuous. On any bounded box, by contrast, the secant matrix depends continuously on both endpoints and has its smallest singular value bounded away from zero by compactness.
+
+</details>
+
+**Independent sign-change check.** For two distinct samples the sign of the binwise transmission difference is minus the sign of \(r_i(x'-x)+(y'-y)\), where \(r_i=a_i/b_i\). Since \(r_i\) is strictly decreasing, the nonzero differences have at most one change of sign. A zero first-spectrum difference requires both signs. Choose a threshold for the monotone \(s_i=w_{2i}/w_{1i}\) lying strictly between the two signed groups. Subtracting that threshold times the first-spectrum difference from the second makes every nonzero summand have the same sign. This excludes simultaneous equality and works on the boundary. In a different exact counterexample, take \(a=(7,4,1)\), \(b=(3,2,1)\), and normalized rows proportional to \((32,1,1)\), \((32,2,1)\). At \((\log2,0)\) and \((0,2\log2)\), the binwise differences \((-1/128,0,1/4)\) cancel in both rows, yielding exactly \((13/544,1/40)\).
+
+**Premises and negative controls.** The unbounded-domain obstruction concerns errors in absolute transmitted intensity, not errors in its logarithm. Taking logarithms does not automatically fix conditioning: if both material attenuation sequences decrease, at large thickness both transmitted spectra are dominated by the last bin, and the two log-intensity gradient rows approach the same attenuation vector. Bounded-box inverse estimates depend on that box and on bin weights. Scatter, noise, unknown spectra or calibration, and three-dimensional CT reconstruction are outside the model. The first answer was correct; no feature change, Lean verification or apparatus measurement.
