@@ -284,3 +284,44 @@ A reliably measured intrinsic \(n<3\) rules out the stated constant-\(K\) evolut
 \(13/4-n=(1-3x)^2/[4(1+x)^2]\). The matched pair has third indices \(53/3\) and \(157/9\). To check directly against the torque ODE, initialize \(\Omega=1,\ \alpha=\arcsin\sqrt{x},\ K=(1+x)^{-1}\); integrate one RK4 step in each direction with \(h=10^{-4}\), evaluate the spin-down rate at both ends, and take central first and second differences of that rate. The first index was 3.22222245 and 3.22222244, the third index 17.66666782 and 17.44444551. Negative control: the exactly aligned case with \(K=1\) and exactly orthogonal case with \(K=1/2\) instead coincide at every time when initial spins agree. A higher derivative cannot distinguish that pair.
 
 **Premises and verdict.** Constant \(K\), unit coefficients in both torques, fixed moment of inertia implicit in the spin ODE, no glitches or measurement noise. A measured \(n<3\) does not name the missing physics. Formal identifiability from the third derivative does not imply the derivative can be measured with useful precision. First answer correct; no feature change, Lean verification, or data fit.
+
+# D103 — A rotating waveplate cannot always calibrate itself from an unknown beam
+
+Companion to [the v0.2 practical checkpoint](../V02_PRACTICAL_CHECKPOINT.md). Primary experimental reference: [Romerein et al., single-retarder polarimeter calibration](https://doi.org/10.1364/AO.50.005382). This trial concerns an ideal gain-calibrated instrument with an unknown input, not their calibrated data. Baseline: 51de073e01e9427a9556aeb4417cd63b22500b80ca0cd37591cb03f8a3c7791b. No tools or references were supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently without tools or references; give one complete final with reasoning. A lossless linear retarder rotates by a known angle θ before a fixed ideal H/V polarizing splitter with two gain-calibrated detectors. In lab x,y coordinates use R(θ)=[[cosθ,−sinθ],[sinθ,cosθ]], retarder J=R diag(1,exp(iδ)) Rᵀ, and incident Stokes I=⟨|Ex|²+|Ey|²⟩, Q=⟨|Ex|²−|Ey|²⟩, U=2Re⟨Ex*Ey⟩, V=2Im⟨Ex*Ey⟩. The incident state is arbitrary physically valid, not necessarily pure, and stable throughout. Derive the harmonics of detector sum and difference. With unknown constant δ in (0,π), decide whether the exact two traces identify δ and the Stokes vector, give an exact physically valid counterexample when not, and determine which ambiguity a second scan with splitter axes at ±45° removes. Include whether any number of linear analyzer orientations can calibrate δ on an unknown purely circular or unpolarized input, and what changes about the sign of V if the signed retardance is not known to lie in (0,π).
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+Write \(c=\cos 2\theta,\ s=\sin 2\theta\). In the retarder’s axes the input Stokes coordinates are \(Q_r=cQ+sU,\ U_r=-sQ+cU,\ V_r=V\). The phase \(e^{i\delta}\) multiplies the cross-correlation by \(e^{i\delta}\), so \(U_r\) becomes \(U_r\cos\delta-V\sin\delta\), while \(Q_r\) stays fixed. Transforming back gives the splitter signals. With \(a=(1+\cos\delta)/2,\ b=(1-\cos\delta)/2,\ w=V\sin\delta\),
+\[
+\begin{aligned}
+S_{HV}&=I,\\
+D_{HV}&=aQ+bQ\cos4\theta+bU\sin4\theta+w\sin2\theta,\\
+S_{45}&=I,\\
+D_{45}&=aU-bU\cos4\theta+bQ\sin4\theta-w\cos2\theta,
+\end{aligned}
+\]
+where \(D_{45}\) is the \(+45^\circ\) detector minus the \(-45^\circ\) detector. The two individual readings in either scan are \((S\pm D)/2\).
+
+For the H/V scan, let \(A,B,C,W\) denote the constant, \(\cos4\theta,\sin4\theta,\sin2\theta\) coefficients. If \(Q\neq0\), then \(Q=A+B\) and \(\cos\delta=(A-B)/(A+B)\), uniquely determining \(\delta\in(0,\pi)\), and then \(U=C/b,\ V=W/\sin\delta\). If \(Q=0\), only \(bU\) and \(\sin\delta\,V\) are measured. The exact candidate set consists of all \(0<b<1\) satisfying
+\[
+\frac{C^2}{b^2}+\frac{W^2}{4b(1-b)}\le I^2,
+\]
+with \(\delta=\arccos(1-2b)\). This set need not be a singleton, though the physical bound can make it one in special cases. For example, \(\delta=\pi/2\) with \((I,Q,U,V)=(1,0,\tfrac12,0)\) and \(\delta=\pi/3\) with \((1,0,1,0)\) both give \(S=1,\ D=\tfrac14\sin4\theta\).
+
+The \(45^\circ\) scan removes this H/V ambiguity whenever \(U\neq0\): its constant minus its \(\cos4\theta\) coefficient gives \(U\), and their sum gives \(U\cos\delta\). Thus the combined scans identify all parameters whenever \((Q,U)\neq(0,0)\). When \(Q=U=0\), every linear splitter orientation \(\alpha\) measures only \(D_\alpha=w\sin(2\theta-2\alpha)\). In particular, with arbitrary degree of circular polarization one generally cannot separate \(V\) and \(\sin\delta\) by adding linear analyzer orientations. For instance, \(\delta=\pi/6,\ V=1\) and \(\delta=\pi/2,\ V=1/2\), both with \(I=1\), agree at all orientations. The saturated observation \(|w|=I>0\) forces \(\delta=\pi/2\) and \(V=w\). If full circular polarization is independently known, \(|V|=I\) gives \(\sin\delta\), but usually leaves the pair \(\delta,\pi-\delta\). An unpolarized input gives zero difference at every orientation and imposes no constraint on \(\delta\).
+
+Finally, the data are invariant under \((\delta,V)\mapsto(-\delta,-V)\). In \((0,\pi)\), \(W\) gives the sign of \(V\); without knowing the sign of \(\sin\delta\), a nonzero circular signal cannot fix the handedness of the input. If retardances with \(\sin\delta=0\) are admitted, \(V\) is completely invisible at those retardances.
+
+</details>
+
+**Independent check.** Direct complex Jones multiplication for \(E_x=0.7+0.2i,\ E_y=0.4-0.5i,\ \delta=0.9\) rad gives \((I,Q,U,V)=(.94,.12,.36,-.86)\). Over 101 angles \(j\pi/101\) the direct detector difference agrees with the harmonic expression to \(4\times10^{-16}\); the negative \(V\) tests the adopted phase convention. A nonzero-circular negative control that also has linear polarization: \((\delta,U,V)=(\pi/2,.2,.2)\) and \((\pi/3,.4,.4/\sqrt{3})\), both with \(Q=0,I=1\), have identical H/V traces, yet differ at the \(45^\circ\) splitter. The circular-only pair in the first answer is a stronger negative control that survives all linear splitter orientations.
+
+**Premises and verdict.** Exact identifiability is not noise robustness: the retardance ratio can be ill-conditioned near a zero linear component, and recovering \(V\) divides by \(\sin\delta\). A known linear reference with a component along one analyzer axis can calibrate \(\cos\delta\), not an unconstrained retardance sign. A signed phase convention or calibrated circular reference is necessary to fix handedness when the sign is otherwise unknown. First solution correct; no feature change, Lean verification or measurement.
