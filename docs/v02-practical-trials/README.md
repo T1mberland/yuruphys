@@ -90,3 +90,75 @@ There is no uniform inverse sensitivity bound in absolute transmission over the 
 **Independent sign-change check.** For two distinct samples the sign of the binwise transmission difference is minus the sign of \(r_i(x'-x)+(y'-y)\), where \(r_i=a_i/b_i\). Since \(r_i\) is strictly decreasing, the nonzero differences have at most one change of sign. A zero first-spectrum difference requires both signs. Choose a threshold for the monotone \(s_i=w_{2i}/w_{1i}\) lying strictly between the two signed groups. Subtracting that threshold times the first-spectrum difference from the second makes every nonzero summand have the same sign. This excludes simultaneous equality and works on the boundary. In a different exact counterexample, take \(a=(7,4,1)\), \(b=(3,2,1)\), and normalized rows proportional to \((32,1,1)\), \((32,2,1)\). At \((\log2,0)\) and \((0,2\log2)\), the binwise differences \((-1/128,0,1/4)\) cancel in both rows, yielding exactly \((13/544,1/40)\).
 
 **Premises and negative controls.** The unbounded-domain obstruction concerns errors in absolute transmitted intensity, not errors in its logarithm. Taking logarithms does not automatically fix conditioning: if both material attenuation sequences decrease, at large thickness both transmitted spectra are dominated by the last bin, and the two log-intensity gradient rows approach the same attenuation vector. Bounded-box inverse estimates depend on that box and on bin weights. Scatter, noise, unknown spectra or calibration, and three-dimensional CT reconstruction are outside the model. The first answer was correct; no feature change, Lean verification or apparatus measurement.
+
+## D100 — Identical first-photon records, different long-time counts
+
+**Source and scope.** [Dalibard, Castin and Mølmer, Wave-Function Approach to Dissipative Processes in Quantum Optics](https://pro.college-de-france.fr/jean.dalibard/publications/MCWF92.pdf) gives the trajectory description behind this test. Trial baseline: d0536605739e43a1588f9c8665f616601f2d057cf2aa31f4e68636d81432eb74 on Draft #28. The solver had no tools, source or hints.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently without tools or references and return a complete derivation.
+
+A resonantly driven ideal atom has states |g>, |e>, and dark |d>. With hbar=1 the drive is H=(Omega/2)(|e><g|+|g><e|), Omega>0. Two independent spontaneous emission channels have jump operators sqrt((1-q)gamma)|g><e| and sqrt(q gamma)|d><e|, gamma>0 and 0<=q<=1. Start in |g>. A perfect counter records both types without distinguishing them, and there is no drive or decay out of |d>. For two different q, decide whether the complete first-photon waiting law alone can distinguish them; derive that law at least through its survival function and mean. Then determine, for q>0, the law of the total detected photon count over all time, and the weak limit of the dark-entry time rescaled by q as q tends to zero with fixed Omega,gamma. Derive rather than assume the renewal structure, distinguish conditional no-count dynamics from unconditional detection, and give a negative control for a prediction based only on the first-count law.
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+The complete first-photon waiting law is independent of \(q\). It cannot distinguish any two branching probabilities, even with arbitrarily many repetitions starting in \(|g\rangle\).
+
+**First photon.** Let \(J_g=\sqrt{(1-q)\gamma}|g\rangle\langle e|\) and \(J_d=\sqrt{q\gamma}|d\rangle\langle e|\). Over \(dt\), the no-click operation on the state vector is
+\[
+I-iH\,dt-\tfrac12(J_g^\dagger J_g+J_d^\dagger J_d)\,dt+O(dt^2).
+\]
+Since \(J_g^\dagger J_g+J_d^\dagger J_d=\gamma |e\rangle\langle e|\), the unnormalized no-click state \(x|g\rangle-iy|e\rangle\) obeys
+\[
+\dot x=-\tfrac{\Omega}{2}y,\qquad
+\dot y=\tfrac{\Omega}{2}x-\tfrac{\gamma}{2}y,\qquad (x(0),y(0))=(1,0).
+\]
+Writing \(\delta^2=\gamma^2/16-\Omega^2/4\), the solution is
+\[
+x=e^{-\gamma t/4}\left(\cosh(\delta t)+\frac{\gamma}{4}\frac{\sinh(\delta t)}{\delta}\right),\qquad
+y=e^{-\gamma t/4}\frac{\Omega}{2}\frac{\sinh(\delta t)}{\delta}.
+\]
+The quotient is interpreted as \(t\) at \(\delta=0\); for \(\delta=i\nu\) it is \(\sin(\nu t)/\nu\). The survival function and density are
+\[
+S(t)=x(t)^2+y(t)^2,\qquad f(t)=-S'(t)=\gamma y(t)^2.
+\]
+All modes decay for \(\Omega,\gamma>0\), so \(S(\infty)=0\). The excited-state population *conditioned on no count* is \(y^2/S\); hence \(\gamma y^2/S\) is the hazard, not the density. Nor is the unconditional excited population generally \(y^2\): it also includes trajectories on which a photon returned the atom to \(|g\rangle\) and the drive excited it again.
+
+To get the mean, integrate \((x^2)'=-\Omega xy\) and \(S'=-\gamma y^2\); these give \(\int_0^\infty xy\,dt=1/\Omega\) and \(\int_0^\infty y^2\,dt=1/\gamma\). Integrating
+\[
+(xy)'=\tfrac{\Omega}{2}(x^2-y^2)-\tfrac{\gamma}{2}xy
+\]
+then gives \(\int_0^\infty x^2\,dt=1/\gamma+\gamma/\Omega^2\). Thus
+\[
+\mu=\mathbb E[W]=\int_0^\infty S(t)\,dt=\frac{2}{\gamma}+\frac{\gamma}{\Omega^2}.
+\]
+
+**Total count and dark-entry time.** A first click at age \(t\) has joint density \((1-q)f(t)\) with ground reset and \(qf(t)\) with dark entry. Indeed these are the squared jump norms on the unnormalized no-click state. The click operation is an incoherent sum over the independent channels. We may therefore label each click by its latent channel even though the detector does not, and forgetting those labels recovers the observation law. The factorization shows that its channel is independent of the waiting time. A ground-channel click resets the normalized state exactly to \(|g\rangle\), and the time-homogeneous dynamics then generate the same pair of waiting time and channel independently of the past. A dark-channel click leaves \(|d\rangle\), which never yields another click. Iteration gives i.i.d. waits \(W_i\) and independent i.i.d. Bernoulli-\(q\) marks, stopped at the first dark mark. In particular the terminal click itself is counted:
+\[
+\Pr(N=n)=q(1-q)^{n-1},\quad n\ge 1,\qquad
+T_d=\sum_{i=1}^N W_i.
+\]
+For \(\phi(u)=\mathbb E[e^{-uW}]\) and fixed \(s\ge 0\), summing the resulting geometric series gives
+\[
+\mathbb E[e^{-s qT_d}]
+=\frac{q\phi(sq)}{1-(1-q)\phi(sq)}
+\longrightarrow\frac{1}{1+s\mu},
+\]
+using \(\phi(u)=1-\mu u+o(u)\). This proves \(qT_d\Rightarrow\mathrm{Exp}(\text{rate }1/\mu)\). The exact unscaled mean is \(\mu/q\).
+
+**Negative control:** \(q=1\) and \(q=1/2\) have identical first-click laws. Yet the probability of a second click is \(0\) for the former and \(1/2\) for the latter. Treating an unlabelled click as a certain reset would erroneously predict a second click almost surely in both.
+
+</details>
+
+**Independent check.** Direct integration of the squared excited amplitude gives the first-wait transform
+\[
+\phi(u)=\frac{\gamma\Omega^2}{(2u+\gamma)(u^2+\gamma u+\Omega^2)} .
+\]
+Continuity covers the repeated-root case, and the same formula follows from the three linear equations for \(x^2,y^2,xy\). Differentiating at zero reproduces \(-\mu\). In units with \(\Omega=\gamma=1\), \(E[T_d]=3/q\), and the exact transforms at \(s=1\) of \(qT_d\) give \(0.2136752,0.2406739,0.2481266\) for \(q=0.2,0.05,0.01\), approaching \(1/4\). An independent limit argument is \(qN\Rightarrow\mathrm{Exp}(\text{rate }1)\); since \(N\) diverges in probability as \(q\downarrow0\), the sample mean \(T_d/N\) tends in probability to \(\mu\) by the law of large numbers and independence of the branch labels and waits.
+
+**Premises and negative controls.** All emitted photons (including the dark-entry photon) are counted; losing either detection channel changes the first-detected waiting problem. Channel labels can be ignored only after summing their *probabilities* under the stipulated independent channels. At \(q=0\) the atom never enters the dark state and the long-run count rate is \(1/\mu\); at every \(q>0\) the total count is finite almost surely. First-count equality alone would miss even that distinction. Correct first answer; no feature change, Lean verification, or apparatus measurement.
