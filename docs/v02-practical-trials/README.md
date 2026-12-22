@@ -655,3 +655,44 @@ For \(A=\Lambda=\Omega=1\), composite Simpson quadrature with \(65536\) panels o
 **Negative control.** Replacing \(W(t)\) by \(\operatorname{Re}W(t)\) makes its spectrum symmetric. Then the upward and downward coefficients become equal for every real switching envelope. This is a detectable wrong substitution: the true vacuum's long-window upward *rate* vanishes and its downward rate does not. Conversely a nonzero switched upward coefficient is allowed and is not evidence of a thermal bath.
 
 **Disposition.** No reproducible first-answer failure or verifier change. The prescribed vacuum spectrum and switching are model inputs; these are hand and numerical checks of perturbative coefficients, not Lean verification or measurements.
+
+---
+
+# D111 — A rotating return conductor can cancel homopolar EMF
+
+Experimental context: [Resolving the paradox of unipolar induction: new experimental evidence on the influence of the test circuit](https://doi.org/10.1038/s41598-022-21155-x). The present exercise uses prescribed static fields and the specified Lorentz-force model, not an inference about a rotating magnet. Baseline: 431eb2137a2dcbea48b6c53ec81e91d897b849815b8aed5f4fd1a92277fb1cdc. No tools, reference or expected answer supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently without tools or references. A thin annular conducting disk in z=0 spins at Ω_d about its axis, contacted at radii a<b by ideal narrow ring contacts. A thin insulated return conductor with a resistor connects those same two rings along a path (r,z) in a meridional plane; the entire return spins at Ω_w about the same axis. Ring contacts may slide and their segments locally run in the azimuthal direction. The total resistance is R>0. The imposed magnetic field is smooth, axisymmetric, static and divergence-free, and includes whatever radial component its axial variation requires. Work in the laboratory frame, leading nonrelativistic quasistatic order: neglect induced magnetic field, contact effects, material inertia, radiation and external electric EMF, and take the carrier driving force per charge along matter to be E+v×B. Find the oriented loop EMF and steady current (outward in the disk positive), and the axial magnetic torque on each of the two moving assemblies due to that current. Check the drive power balance. Explain why a static geometric loop flux is not enough to infer the result, what changes if Ω_w=Ω_d, and whether a nonzero lab electrostatic potential difference between the rings at zero current contradicts zero co-rotating loop EMF.
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+Write
+\[
+\Delta\psi=\int_a^b rB_z(r,0)\,dr.
+\]
+Axisymmetry and \(\nabla\cdot B=0\) make \(d\psi=rB_z\,dr-rB_r\,dz\) exact. On a conductor rotating at \(\Omega\), the motional driving term is \((v\times B)\cdot d\ell=\Omega\,d\psi\). The disk traverses \(a\to b\), the return traverses \(b\to a\), and the azimuthal contacts contribute zero. Thus
+\[
+\mathcal E=(\Omega_d-\Omega_w)\Delta\psi,\qquad I=\mathcal E/R.
+\]
+
+The current gives axial magnetic torque \(d\tau_z=-I\,d\psi\), so
+\[
+\tau_d=-I\Delta\psi,\qquad \tau_w=+I\Delta\psi.
+\]
+The drives’ net input to sustain both speeds is \(-\Omega_d\tau_d-\Omega_w\tau_w=I^2R\).
+
+Sliding contacts mean the geometric loop is not one material contour. A uniform axial field, for example, gives zero flux through a meridional loop but nonzero EMF when the speeds differ. When the speeds coincide at \(\Omega\), the motional terms cancel, and both current and current-induced torque vanish. The lab voltage can still be \(V_b-V_a=\Omega\Delta\psi\): the electrostatic force balances the local motional force, while its circulation around the loop remains zero.
+
+</details>
+
+**Independent verification.** Use \(\Psi(r,z)=\int_0^r s B_z(s,z)\,ds\) and axis regularity, which gives \(\partial_z\Psi=-rB_r\). The motional-force integral is independent of meridional route at fixed angular speed. A toroidal field contributes neither to \(\mathbf v\times\mathbf B\) nor to the axial torque. An axial segment may contribute via \(B_r\).
+
+For a local field \(B_z=0.8+0.6z+1.2r^2,\ B_r=-0.3r\) in SI units, \(a=0.1,\ b=0.4\), the return climbs to \(z=0.3\) at \(b\), crosses to \(a\), and descends. The three integrals of \(rB_z\,dr-rB_r\,dz\) are \(0.0144,-0.08115,-0.0009\), summing to \(-0.06765\) in Wb, opposite the disk's flux divided by \(2\pi\). Dropping the radial field on the axial segments would miss \(0.0135\), falsely predicting a nonzero loop EMF even at equal nonzero speeds. For \(\Omega_d=25,\Omega_w=7\ {\rm rad\,s^{-1}}\) and \(R=3\,\Omega\), the EMF is \(1.2177\ {\rm V}\), current \(0.4059\ {\rm A}\), and opposite torques have magnitude \(0.027459135\ {\rm N\,m}\). Net drive power and \(I^2R\) agree at \(0.49426443\ {\rm W}\).
+
+**Disposition.** The prescribed stationary field and ideal quasistatic driving law are inputs. A co-rotating circuit's EMF is not the lab electrostatic endpoint voltage. No measured hardware, magnet-motion inference, Lean result, reproducible first-answer failure or verifier change.
