@@ -562,3 +562,52 @@ The observable is a difference of timestamps on one detector clock, given identi
 Independent check: put \(a=c/n,\ d=w-v,\ b=a(1-vw/c^2),\ g=wa/c^2\). The two lab times are \(L(1+g)/(b+d)\) and \(L(1-g)/(b-d)\); validity is \(b>|d|\). Subtracting and converting to detector proper time yields \(2L\sqrt{1-v^2/c^2}(gb-d)/(b^2-d^2)\). The propagation speed is tangent-local, while \(L=2\pi R\) is a lab length; no rotating-frame synchronized length was used. Equal times solve \(v/c=(n^2-1)(w/c)/(n^2-(w/c)^2)\). At cancellation \(d=gb\) with \(|g|<1\), so the lap conditions are automatic. In units \(c=L=1\) with \(n=1.5,v=.12\), direct velocity addition and individual proper times give \(\Delta\tau=.2417468892\) for \(w=v\), .5540490921 for \(w=0\), and 0 at \(w=.2116976731\) (each return proper time 1.5279771422). The test is of pulse return times with the prescribed propagation law, not an interference, apparatus, or Lean test.
 
 Disposition: all requested predictions agree (with `gamma_v = 1/sqrt(1-v^2/c^2)` in the solver's notation). The solver kept the detector timestamp difference separate from carrier phase, and tested lap feasibility on both branches. No reproducible solver failure or verifier change.
+
+---
+
+# D109 — Moving the Stokes boundary to infinity does not recover uniform exterior flow
+
+Primary reference: [Chwang and Wu, Hydromechanics of low-Reynolds-number flow, Part 2, §14, eq. (87a)](https://electronicsandbooks.com/edt/manual/Magazine/J/Journal%20of%20Fluid%20Mechanics/1975%20Volume%2067/S0022112075000614.pdf#page=26). Baseline: ddd47e35d069d268feb7268a2bd546fc202049f4939c2cdf38ec2858cdf8fa76. No tools, reference or expected answer were supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently, without tools or searching: Consider steady incompressible Newtonian Stokes flow in the planar annulus a<r<R, viscosity μ, with velocity zero on r=a and U e_x on r=R (a Dirichlet truncation, not a rigid outer wall). U>0. Derive the exact horizontal force per unit axial length exerted by the fluid on the inner cylinder. Then compare the R/a→∞ velocity limit on fixed compact radial sets to the limit on the ray θ=0 at r=a(R/a)^α, 0<α<1. Explain whether this construction yields the exterior creeping-flow solution with velocity U e_x at infinity, and whether it predicts the drag at small but nonzero Reynolds number without an additional analysis. Give a self-contained derivation including the sign and coefficient of the drag.
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+With \(x=r/a\) and \(\lambda=R/a\), write the streamfunction as \(\psi=Ua\,g(x)\sin\theta\). Then
+\[
+v_r=U(g/x)\cos\theta,\qquad v_\theta=-Ug'\sin\theta.
+\]
+Taking the curl of the Stokes equation gives \(\Delta^2\psi=0\). For this angular mode the radial solutions are \(x,x^{-1},x^3,x\log x\), so write \(g=Ax+B/x+Cx^3+Dx\log x\). The no-slip conditions \(g(1)=g'(1)=0\) give \(A=-B-C\) and \(D=2(B-C)\). The outer conditions \(g(\lambda)/\lambda=g'(\lambda)=1\) give \(C=-B/\lambda^2\) and
+\[
+D=\left(\log\lambda-\frac{\lambda^2-1}{\lambda^2+1}\right)^{-1}.
+\]
+This constructed solution is unique by the Stokes energy identity for the difference of two solutions with zero boundary data.
+
+The pressure is \(p-p_0=(\mu U/a)(8Cx-2D/x)\cos\theta\), obtained by substituting into \(\nabla p=\mu\Delta v\). At the inner cylinder the traction exerted by the fluid on the solid is \(\sigma e_r\). Its radial component is \(-p\), since \(g(1)=g'(1)=0\), and its angular component is \(-(\mu U/a)g''(1)\sin\theta\). Thus the horizontal force per unit length is
+\[
+F_x=\pi\mu U[-8C+2D+g''(1)]
+=\frac{4\pi\mu U}{\log(R/a)-\dfrac{R^2-a^2}{R^2+a^2}}>0.
+\]
+The denominator is positive because it equals \(s-\tanh s\) for \(s=\log\lambda>0\).
+
+All four coefficients vanish as \(\lambda\to\infty\), so the velocity tends to zero uniformly on fixed compact radial sets. On \(\theta=0,\ x=\lambda^\alpha\), the term \(D\log x\) in \(g/x\) tends to \(\alpha\) and the other terms vanish, giving \(\alpha Ue_x\). The limit therefore does not yield an exterior Stokes solution matching \(Ue_x\) at infinity. Indeed, the exterior first angular mode has the same four radial forms; bounded velocity excludes \(C,D\), and no slip then forces \(A=B=0\), contradicting the prescribed uniform flow. At small nonzero Reynolds number, the far-field effect of inertia needs a separate analysis, such as Oseen matching; the annular drag alone does not predict the physical drag.
+
+</details>
+
+**Independent check.** The outer boundary supplies power \(UF_x\): the integrated outer traction on the fluid equals the integrated traction exerted on the inner cylinder because the annulus has no body force. The inner boundary does no work. Independently integrating \(2\mu e:e\) with \(e\) the symmetric velocity gradient gives
+\[
+\frac{\mathcal D}{\pi\mu U^2}=\int_1^\lambda x\left[4h(x)^2+j(x)^2\right]\,dx,\quad
+h=\frac{g'}x-\frac g{x^2}=-\frac{2B}{x^3}+\frac D x+2Cx,\quad
+j=-g''+h=-\frac{4B}{x^3}-4Cx.
+\]
+For reproduction set \(L=\log\lambda,\ D=1/(L-\tanh L),\ C=-D/[2(1+\lambda^2)],\ B=-C\lambda^2\). Apply composite Simpson with 32768 subintervals in \(t=\log x\) to \(x^2(4h^2+j^2)\). The ratio \(\mathcal D/(4\pi\mu U^2D)\) is within \(3\times10^{-14}\) of one at \(\lambda=1.1,2,10,10^6\) in double precision. This tests the total force independently of the pressure/shear split.
+
+**Negative control and scope.** Bounding the velocity on every fixed compact set cannot justify taking the outer velocity condition through the limit. At \(\alpha=1/2\) the limiting velocity remains \(U/2\), neither the zero compact limit nor the imposed outer speed. Also \(L-\tanh L\sim L^3/3\) as \(L\downarrow0\), so dropping the geometric correction to the logarithm does not even give the thin-annulus drag order. Finite-Reynolds-number drag needs a separate model; none was simulated or measured here.
+
+**Disposition.** The first solver's formula matches the published finite-domain result, and both limits and the sign passed the checks. No reproducible solver failure, Lean claim, or verifier change.
