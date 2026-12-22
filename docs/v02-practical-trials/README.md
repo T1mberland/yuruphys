@@ -696,3 +696,39 @@ Sliding contacts mean the geometric loop is not one material contour. A uniform 
 For a local field \(B_z=0.8+0.6z+1.2r^2,\ B_r=-0.3r\) in SI units, \(a=0.1,\ b=0.4\), the return climbs to \(z=0.3\) at \(b\), crosses to \(a\), and descends. The three integrals of \(rB_z\,dr-rB_r\,dz\) are \(0.0144,-0.08115,-0.0009\), summing to \(-0.06765\) in Wb, opposite the disk's flux divided by \(2\pi\). Dropping the radial field on the axial segments would miss \(0.0135\), falsely predicting a nonzero loop EMF even at equal nonzero speeds. For \(\Omega_d=25,\Omega_w=7\ {\rm rad\,s^{-1}}\) and \(R=3\,\Omega\), the EMF is \(1.2177\ {\rm V}\), current \(0.4059\ {\rm A}\), and opposite torques have magnitude \(0.027459135\ {\rm N\,m}\). Net drive power and \(I^2R\) agree at \(0.49426443\ {\rm W}\).
 
 **Disposition.** The prescribed stationary field and ideal quasistatic driving law are inputs. A co-rotating circuit's EMF is not the lab electrostatic endpoint voltage. No measured hardware, magnet-motion inference, Lean result, reproducible first-answer failure or verifier change.
+
+---
+
+# D112 — A swept linear resonance can shift and lower its peak without changing its area
+
+Experimental context: [Cavity Optomechanical Bistability with an Ultrahigh Reflectivity Photonic Crystal Membrane, frequency-swept measurements](https://doi.org/10.1002/lpor.202300008). This exercise assumes the specified linear envelope, not optomechanical bistability. Baseline: 4bedb1ea07070d6034020b8439e6e38b2448c49e0e5da6cd0508f40ce7416bb9. No tools, reference or expected answer were supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently without tools or references. A single linear resonator of amplitude decay rate γ>0 has complex envelope a(t) in the frame of a chirped drive obeying ȧ=−(γ−iβt)a+F, F>0 constant, with the bounded causal solution prepared from the distant past. The drive detuning is δ=βt and β≠0 can be either sign. Derive the exact integral for a as a function of δ and β. In the slow-sweep regime |β|/γ²→0, find the leading signed detuning of the local intensity peak near δ=0, and the first nonzero fractional change of its height relative to the steady resonant value. Does reversing the scan and averaging the two intensity curves remove all bias? Is the area ∫_{−∞}^{∞}|a(δ;β)|²dδ changed by sweeping? Justify the expansions and distinguish the peak shift from a nonlinear change of the resonator's eigenfrequency. The envelope ODE is the model; do not assume thermal or nonlinear feedback.
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+The bounded causal solution is
+\[
+a(\delta;\beta)=F\int_0^\infty e^{-\gamma s+i\delta s-i\beta s^2/2}\,ds.
+\]
+Set \(x=\delta/\gamma\), \(b=\beta/\gamma^2\), and \(z=1-ix\). Taylor expansion gives
+\[
+\frac{\gamma a}{F}=z^{-1}-ibz^{-3}-3b^2z^{-5}+O(b^3).
+\]
+The remainder is uniform in real \(x\), including any fixed number of \(x\)-derivatives, by the integrability of \(e^{-u}u^m\). The normalized intensity has joint Taylor expansion \(1-x^2+4bx-5b^2+O((|x|+|b|)^4)\), with odd total degrees absent by simultaneous sign reversal. Its nondegenerate local maximum therefore occurs at \(x=2b+O(b^3)\), with height \(1-b^2+O(b^4)\). The signed detuning shift is \(2\beta/\gamma+O(\gamma b^3)\): the peak lags the sweep through resonance, without any change to the oscillator’s eigenfrequency.
+
+Averaging opposite sweeps makes the intensity even and restores the central local peak, but its height is \(1-5b^2+O(b^4)\) relative to steady resonance. The even distortion remains. By Parseval the area is exactly \(\pi F^2/\gamma\) for any sweep rate, since the chirp multiplies the causal Fourier kernel by a unit-modulus phase.
+
+</details>
+
+**Independent verification.** The first-order intensity correction at all fixed \(x\) is \(4bx/(1+x^2)^3\). At the origin the second-order term of the squared modulus is \(b^2-6b^2=-5b^2\). The local maximum follows from the implicit function theorem because \(I_{xx}(0,0)=-2\). The symmetry is \(I(-x,-b)=I(x,b)\), not invariance under either separate sign reversal. Substituting the peak location gives \(1+( -4+8-5)b^2=1-b^2\). The area results from the Fourier transform with angular frequency and factor \(2\pi\), not a change of variables in a steady Lorentzian.
+
+Numerical reproduction: calculate \(\int_0^{36}e^{-u+i xu-ibu^2/2}du\) by composite Simpson (8192 panels), maximize squared modulus on \([-0.4,0.4]\) by 35 ternary iterations. At \(b=.03,.01,.003\), peak position divided by \(b\) is \(1.98823,1.99862,1.99986\); height loss divided by \(b^2\) is \(0.97916,0.99752,0.99977\). At the averaged central peak, the same scaled loss is \(4.84333,4.98129,4.99830\). These check the shift and two distinct second-order coefficients.
+
+**Negative control and scope.** Instantaneous steady response would predict zero shift and unchanged peak height for any sweep rate. Reversing the sweep cancels only odd distortions. Full area preservation uses the infinite sweep and constant drive in this model; finite windows, detector response, or nonlinear resonators may give different results. Nothing was measured or Lean verified. No first-answer failure and no verifier change.
