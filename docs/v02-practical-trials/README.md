@@ -611,3 +611,47 @@ For reproduction set \(L=\log\lambda,\ D=1/(L-\tanh L),\ C=-D/[2(1+\lambda^2)],\
 **Negative control and scope.** Bounding the velocity on every fixed compact set cannot justify taking the outer velocity condition through the limit. At \(\alpha=1/2\) the limiting velocity remains \(U/2\), neither the zero compact limit nor the imposed outer speed. Also \(L-\tanh L\sim L^3/3\) as \(L\downarrow0\), so dropping the geometric correction to the logarithm does not even give the thin-annulus drag order. Finite-Reynolds-number drag needs a separate model; none was simulated or measured here.
 
 **Disposition.** The first solver's formula matches the published finite-domain result, and both limits and the sign passed the checks. No reproducible solver failure, Lean claim, or verifier change.
+
+---
+
+# D110 — A vacuum click can come from switching, not temperature
+
+Physical reference: [Sriramkumar and Padmanabhan, response of finite-time particle detectors](https://arxiv.org/abs/gr-qc/9408037). The exercise specifies its own cutoff spectrum and matched switching weights. Baseline: 64fcc6db4cd08be865e364a97f98cc884aa3f0f1ca92f0441b2dc32093b77659. No reference, tools or expected answer were supplied to the solver.
+
+<details>
+<summary>Exact blind prompt</summary>
+
+Solve independently without tools or references. A two-level detector with gap Ω>0 couples weakly to a bosonic vacuum with Wightman function W(t)=∫₀∞ J(ω)e^(−iωt)dω, J(ω)=Aωe^(−ω/Λ), A,Λ>0 fixed. Set ℏ=1. In the interaction picture the coupling is λχ(t)(σ₊e^(iΩt)+σ₋e^(−iΩt))⊗B(t) with real χ. To order λ² derive excitation from the ground and de-excitation from the excited state, including the frequency signs. Compare χ=1 on [−T/2,T/2] and zero elsewhere with χ=e^(−t²/(2σ²)), σ=T/√π, so both have ∫χ²dt=T. At fixed Ω,Λ derive the leading large-T excitation coefficient (including the Gaussian prefactor), the leading de-excitation coefficient and the behavior of their ratio for each switching envelope. Does a positive excitation coefficient diagnose a thermal bath? Distinguish the order-λ² asymptotic from a long-time prediction at fixed finite λ. Give a self-contained argument.
+
+</details>
+
+<details>
+<summary>Verbatim first solver answer</summary>
+
+With \(\widehat\chi(\nu)=\int \chi(t)e^{i\nu t}\,dt\), the excitation and de-excitation probabilities have order-\(\lambda^2\) coefficients
+\[
+ C_\uparrow=\int_0^\infty J(\omega)|\widehat\chi(\omega+\Omega)|^2d\omega,\qquad
+ C_\downarrow=\int_0^\infty J(\omega)|\widehat\chi(\omega-\Omega)|^2d\omega.
+\]
+Indeed the transition amplitudes have \(e^{\pm i\Omega t}B(t)|0\rangle\), and their squared norms pair this with \(\langle0|B(s)B(t)|0\rangle=W(s-t)\), producing the stated signs.
+
+For rectangular switching, \(|\widehat\chi(\nu)|^2=2(1-\cos \nu T)/\nu^2\). Hence \(C_\uparrow=2I+O(T^{-2})\), where \(I=\int_0^\infty J(\omega)(\omega+\Omega)^{-2}d\omega\), by twice integrating the oscillatory term by parts. For Gaussian switching \(|\widehat\chi(\nu)|^2=2\pi\sigma^2e^{-\sigma^2\nu^2}\). Substitution \(u=2\Omega\sigma^2\omega\) in \(C_\uparrow\) gives
+\[
+ C_\uparrow\sim \frac{\pi A}{2\Omega^2\sigma^2}e^{-\Omega^2\sigma^2}
+ =\frac{\pi^2 A}{2\Omega^2T^2}e^{-\Omega^2T^2/\pi};
+\]
+the residual integrand is bounded by \(ue^{-u}\) and tends to it.
+
+Both Fourier-square kernels, divided by \(2\pi T\), have unit mass by Parseval and concentrate at zero as \(T\to\infty\). Thus \(C_\downarrow\sim 2\pi TJ(\Omega)\) in both cases. The upward/downward ratio is asymptotic to \(I/(\pi TJ(\Omega))\) for the rectangle and \(\pi A e^{-\Omega^2T^2/\pi}/(4\Omega^2J(\Omega)T^3)\) for the Gaussian.
+
+Positive excitation is possible in vacuum because the external switching supplies energy; it does not diagnose temperature. These are asymptotics of perturbative coefficients, not long-time probability predictions at fixed \(\lambda\): the downward term grows linearly and eventually exceeds the range of validity of the truncation, and the Gaussian suppression at second order does not bound higher orders.
+
+</details>
+
+**Independent check.** Expanding the first-order amplitude in one-boson final states gives creation frequency \(+\omega\), so the upward transition with a created quantum requires the Fourier component at \(\Omega+\omega\). Only the downward process resonates. For the rectangle, writing \(x=\Omega/\Lambda\) and \(E_1(x)=\int_x^\infty e^{-y}dy/y\), integration by parts yields \(I=A[(1+x)e^xE_1(x)-1]\). The check keeps \(A,\Lambda,\Omega>0\) fixed and does not interchange removal of the UV cutoff and the abrupt switch.
+
+For \(A=\Lambda=\Omega=1\), composite Simpson quadrature with \(65536\) panels on \([0,45]\) gives \(2I=0.3853894493\). Rectangular excitation divided by its limit gives \(1.03369,1.00460,0.99979\) at \(T=8,32,128\). Gaussian excitation is checked after factoring its exponentially small leading term: integrate \(u e^{-u-u/(2\sigma^2)-u^2/(4\sigma^2)}\) on \([0,45]\), obtaining \(0.89259,0.99240,0.99952\) rather than underflowing both coefficient and prediction at large \(T\). Rectangular and Gaussian downward coefficients divided by \(2\pi TJ(\Omega)\) give \(0.99324\) and \(0.99995\) at \(T=128\); in the Gaussian case integrate with \(y=\sigma(\omega-\Omega)\) between \(\max(-\sigma,-12)\) and \(12\).
+
+**Negative control.** Replacing \(W(t)\) by \(\operatorname{Re}W(t)\) makes its spectrum symmetric. Then the upward and downward coefficients become equal for every real switching envelope. This is a detectable wrong substitution: the true vacuum's long-window upward *rate* vanishes and its downward rate does not. Conversely a nonzero switched upward coefficient is allowed and is not evidence of a thermal bath.
+
+**Disposition.** No reproducible first-answer failure or verifier change. The prescribed vacuum spectrum and switching are model inputs; these are hand and numerical checks of perturbative coefficients, not Lean verification or measurements.
